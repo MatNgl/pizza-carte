@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ASSEMBLAGE",
+  "pct": 39,
+  "msg": "Regina : remise à jour avec les derniers ingrédients améliorés.",
+  "at": "2026-12-23T15:36:31Z",
+  "img": "assemblage-153631.webp"
+ },
+ {
   "agent": "VEGETAL",
   "pct": 50,
   "msg": "Oignon rouge, câpres, piment rouge et roquette : première version, de quoi garnir la Tonno, la Diavola et la Parma. En cours : courgette, aubergine, poivron, truffe, puis des champignons entièrement refaits d'après vos photos (plus fins, plus rôtis, coupes variées).",
