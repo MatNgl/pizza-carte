@@ -3,10 +3,10 @@
 import * as THREE from 'three';
 import { baseMaterial, toppingMaterial, ContactSplat } from './materials.js';
 import { motionFor, poseAt, RAIN_START } from './motion.js';
-import { clamp, smooth, rng, TAU } from './util.js';
+import { clamp, hash, smooth, rng, TAU } from './util.js';
 
 const _m = new THREE.Matrix4(); const _p = new THREE.Vector3(); const _q = new THREE.Quaternion(); const _s = new THREE.Vector3();
-const _qt = new THREE.Quaternion();
+const _qt = new THREE.Quaternion(); const _d = new THREE.Matrix4();
 let uid = 0;
 
 export class PizzaActor {
@@ -22,6 +22,7 @@ export class PizzaActor {
     };
     this.focus = new Map(); // ingredient -> { lift, dim, glow }
     this.yaw = 0;           // turntable yaw, copied every frame while on stage
+    this.fold = 0;          // 1 = lid lying flat behind the box
 
     this.root = new THREE.Group();
     this.spin = new THREE.Group();
@@ -48,34 +49,45 @@ export class PizzaActor {
     this.layers = order.length;
     for (const [layer, ing] of order.entries()) {
       const asset = toppings.get(ing.model);
-      const mine = layout.items.filter((i) => i.ing === ing.id).slice(0, maxInstances);
+      const mine = layout.items.filter((i) => i.ing === ing.id && i.p?.length === 3).slice(0, maxInstances);
       this.focus.set(ing.id, { lift: 0, dim: 0, glow: 0 });
       if (!mine.length) continue;
-      const material = toppingMaterial(asset.material, ing.model);
-      this.materials.push({ ing: ing.id, material });
+      const materials = new Map(); // one per source material: some files hold several
+      const materialFor = (source) => {
+        if (!materials.has(source)) {
+          const material = toppingMaterial(source, ing.model);
+          materials.set(source, material);
+          this.materials.push({ ing: ing.id, material });
+        }
+        return materials.get(source);
+      };
       const byVariant = new Map();
       mine.forEach((it) => {
+        // A layout may name a variant this file does not have: any other one does, always the same.
         let v = asset.variants.findIndex((x) => x.name === it.n);
-        if (v < 0) v = Math.max(0, 'abcdefgh'.indexOf(it.n.split('_').pop())) % asset.variants.length;
+        if (v < 0) v = hash(`${it.n}/${it.p}`) % asset.variants.length;
         if (!byVariant.has(v)) byVariant.set(v, []);
         byVariant.get(v).push(it);
       });
       for (const [v, list] of byVariant) {
         const variant = asset.variants[v];
-        const mesh = new THREE.InstancedMesh(variant.geometry, material, list.length);
-        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-        mesh.castShadow = mesh.receiveShadow = true;
-        mesh.frustumCulled = false;
-        mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 4);
-        mesh.userData.ing = ing;
-        this.spin.add(mesh);
-        this.meshes.push(mesh);
+        const parts = variant.parts.map((part) => {
+          const mesh = new THREE.InstancedMesh(part.geometry, materialFor(part.material), list.length);
+          mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+          mesh.castShadow = mesh.receiveShadow = true;
+          mesh.frustumCulled = false;
+          mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 4);
+          mesh.userData.ing = ing;
+          this.spin.add(mesh);
+          this.meshes.push(mesh);
+          return { mesh, matrix: part.matrix };
+        });
         list.forEach((it, i) => {
           const seed = `${pizza.id}/${ing.id}/${v}/${i}`;
           const r = rng(seed + 'x');
           this.items.push({
-            mesh, i, variant, layer, ing: ing.id,
-            p: new THREE.Vector3(...it.p), q: new THREE.Quaternion(...it.q), sc: it.s ?? 1,
+            parts, i, variant, layer, ing: ing.id,
+            p: new THREE.Vector3(...it.p), q: new THREE.Quaternion(...(it.q ?? [0, 0, 0, 1])).normalize(), sc: it.s ?? 1,
             m: motionFor(it, ing.model, seed), ph: r() * TAU, delay: r(),
           });
         });
@@ -166,8 +178,8 @@ export class PizzaActor {
         if (o.ang) _q.premultiply(_qt.setFromAxisAngle(it.m.axis, o.ang));
         const sc = it.sc * Math.max(o.seen, 0.0001) * (1 + f.lift * 0.05);
         _s.set(sc * o.sx, sc * o.sy, sc * o.sx);
-        _m.compose(_p, _q, _s).multiply(it.variant.matrix);
-        it.mesh.setMatrixAt(it.i, _m);
+        _m.compose(_p, _q, _s);
+        for (const part of it.parts) part.mesh.setMatrixAt(it.i, _d.multiplyMatrices(_m, part.matrix));
         this.splat.b.setY(k, o.ao * Math.exp(-(up > 0.004 ? up : 0) * 9));
         // heavy landings push the pizza a little
         const t = s.rain - it.m.land;
@@ -197,7 +209,8 @@ export class PizzaActor {
       const u = this.box.shade.material.uniforms;
       u.k.value = s.inBox * (s.visible > 0 ? 1 : 0) * Math.exp(-Math.max(0, s.y) * 2.6);
       u.spread.value = clamp(s.y * 2);
-      pivot.rotation.set(sign * (s.lid + s.lidFlex), 0, 0);
+      const open = clamp(s.lid / 1.9);
+      pivot.rotation.set(sign * (s.lid + s.lidFlex + this.fold * open * open * 1.27), 0, 0);
     }
   }
 

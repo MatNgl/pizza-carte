@@ -145,29 +145,32 @@ export class Assets {
     let value;
     try {
       const scene = await this.#gltf(`models/toppings/${name}.glb`);
-      const variants = []; let material = null;
+      // One variant per named node. A node with several materials is loaded as a group of meshes.
+      const found = new Map();
       scene.traverse((o) => {
         if (!o.isMesh) return;
-        material ??= o.material;
-        // Quantised files carry their scale on the node: keep it as a matrix.
-        variants.push({ name: o.name, geometry: o.geometry, matrix: o.matrixWorld.clone() });
+        const node = o.parent && o.parent !== scene && o.parent.name ? o.parent : o;
+        if (!found.has(node.name)) found.set(node.name, []);
+        found.get(node.name).push({ geometry: o.geometry, material: o.material, matrix: o.matrixWorld.clone() }); // the matrix undoes quantisation
       });
-      if (!variants.length) throw new Error(`${name}.glb is empty`);
-      value = { variants, material };
+      if (!found.size) throw new Error(`${name}.glb is empty`);
+      value = { variants: [...found].map(([n, parts]) => ({ name: n, parts })) };
     } catch (e) {
       if (!(e instanceof Missing)) throw e;
-      value = placeholderTopping(name);
+      const p = placeholderTopping(name);
+      value = { placeholder: true, variants: p.variants.map((v) => ({ name: v.name, parts: [{ geometry: v.geometry, material: p.material, matrix: v.matrix }] })) };
     }
     for (const v of value.variants) {
-      v.geometry.computeBoundingBox();
-      const b = v.geometry.boundingBox.clone().applyMatrix4(v.matrix);
+      const b = new THREE.Box3();
+      for (const { geometry, matrix } of v.parts) { geometry.computeBoundingBox(); b.union(geometry.boundingBox.clone().applyMatrix4(matrix)); }
       const s = b.getSize(new THREE.Vector3());
       v.height = s.y;
       v.half = [s.x / 2, s.z / 2];
       v.centre = [(b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2];
       v.radius = Math.max(0.012, (s.x + s.z) / 4);
     }
-    return this.#finish(value, value.variants.map((v) => v.geometry), [value.material]);
+    const parts = value.variants.flatMap((v) => v.parts);
+    return this.#finish(value, parts.map((p) => p.geometry), [...new Set(parts.map((p) => p.material))]);
   }
 
   async #prop(name) {

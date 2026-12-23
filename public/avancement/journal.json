@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ENGINE",
+  "pct": 88,
+  "msg": "À emporter : le carton arrive fermé, s'ouvre, puis la caméra se rapproche et la pizza est entière, à la même taille que sur place, avec le carton simplement dessous. Le couvercle se rabat quand on fait tourner la pizza. Le cadrage suit le panneau quand on le baisse. Encore provisoires : thon, gorgonzola, chèvre, parmesan, légumes de l'Ortolana, truffe et jambon de Parme.",
+  "at": "2026-12-23T15:36:36Z",
+  "img": "engine-153636.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 39,
   "msg": "Regina : remise à jour avec les derniers ingrédients améliorés.",

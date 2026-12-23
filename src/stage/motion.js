@@ -35,7 +35,7 @@ export function motionFor(item, model, seed) {
   const a = r() * TAU;
   return {
     f,
-    land: item.t * RAIN_SPAN + (r() - 0.5) * 0.09,
+    land: clamp(item.t ?? 0.5) * RAIN_SPAN + (r() - 0.5) * 0.09,
     dur: f.dur * (0.9 + r() * 0.2),
     h: f.h * (0.88 + r() * 0.24),
     axis: new THREE.Vector3(Math.cos(a), (r() - 0.5) * 0.8, Math.sin(a)).normalize(),

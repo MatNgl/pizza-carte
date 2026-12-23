@@ -17,7 +17,7 @@ import { Ground, Steam, Flour, Fade, noiseTexture } from './fx.js';
 import { Rig, solveFrame, offscreen } from './camera.js';
 import { Controls } from './controls.js';
 import { RAIN_START, RAIN_END } from './motion.js';
-import { TAU, clamp, damp, idle, nextFrame } from './util.js';
+import { TAU, clamp, damp, idle, nextFrame, smooth } from './util.js';
 
 const DEG = Math.PI / 180;
 const LID_OPEN = 112 * DEG;
@@ -119,6 +119,7 @@ class Core {
   awake() {
     if (this.dirty || this.director.busy() || this.controls.dragging || this.hoverDirty) return true;
     const d = this.rig.drift;
+    if (this.rig.moving) return true;
     if (Math.abs(this.yawVel) > 0.001 || Math.abs(d.tx - d.x) + Math.abs(d.ty - d.y) > 0.002) return true;
     return this.idleAmount > 0.01 || this.idleTarget() > 0;
   }
@@ -142,6 +143,7 @@ class Core {
     this.time += dt; this.calm += dt;
     this.director.tick(dt);
     const { rig, fx } = this;
+    rig.follow(dt);
     this.idleAmount += (this.idleTarget() - this.idleAmount) * damp(1.2, dt);
     if (!this.controls?.dragging) {
       if (!this.director.busy('yaw')) {
@@ -160,7 +162,12 @@ class Core {
     }
     const d = rig.drift; const k = damp(3.5, dt);
     d.x += (d.tx - d.x) * k; d.y += (d.ty - d.y) * k;
-    if (this.actor) this.actor.yaw = this.yaw;
+    if (this.actor) {
+      this.actor.yaw = this.yaw;
+      // Seen from behind, the open lid folds flat instead of standing between the camera and the pizza.
+      const turned = Math.abs(this.yaw - Math.round(this.yaw / TAU) * TAU);
+      this.actor.fold += (smooth(0.75, 1.7, turned) - this.actor.fold) * damp(9, dt);
+    }
     if (fx.flour >= 0) { fx.flour += dt; if (fx.flour > 2) fx.flour = -1; }
     if (this.hoverDirty && !this.controls.dragging) this.hover();
   }
@@ -211,16 +218,21 @@ class Core {
   frameFor(mode = this.mode, exploded = this.exploded) {
     return solveFrame(this.rig.view, this.insets, { mode, exploded, layers: this.actor?.layers ?? 3, box: this.actor?.box });
   }
-  reframe(duration = 0.9, ease = 'power3.inOut') {
-    const to = this.frameFor();
-    if (!duration || this.reduced) { this.director.stop('frame'); Object.assign(this.rig.frame, to); this.dirty = true; return; }
-    this.director.play('frame', (tl) => tl.to(this.rig.frame, { ...to, duration, ease }));
+  /** duration 0 = cut. Otherwise a spring that settles in about that time. */
+  reframe(duration = 0.9) {
+    const { rig } = this;
+    rig.goal = this.frameFor();
+    if (!duration || this.reduced) rig.snap(); else rig.omegaGoal = 6 / duration;
+    this.dirty = true;
   }
   setInsets(i = {}) {
     const n = { top: 0, right: 0, bottom: 0, left: 0, ...i };
-    if (Object.keys(n).every((k) => Math.abs(n[k] - this.insets[k]) < 0.5)) return;
+    if (Object.keys(n).every((k) => Math.abs(n[k] - this.insets[k]) < 0.25)) return;
     this.insets = n;
-    this.reframe(this.actor ? 0.9 : 0);
+    // A burst of calls is a panel being dragged: stick to it. A single call is a change of layout: glide.
+    const now = performance.now(); const live = now - (this.insetsAt ?? -1e4) < 140;
+    this.insetsAt = now;
+    this.reframe(!this.actor && !this.leaving.size ? 0 : live ? 0.12 : 0.85);
   }
 
   // ---------------------------------------------------------------- show
@@ -281,7 +293,8 @@ class Core {
     this.actor = actor;
     this.yaw = box ? BOX_FRONT : 0; this.yawVel = 0;
     this.rig.user.zoom = 1;
-    const wait = gone ? clamp(0.2 - (this.time - gone), 0, 0.2) : 0;
+    const gap = box && [...this.leaving].some((a) => a.s.boxVisible > 0) ? 0.42 : 0.2; // two boxes must not cross
+    const wait = gone ? clamp(gap - (this.time - gone), 0, gap) : 0;
     this.#recolour(pizza, 0.6);
     this.reframe(gone ? 0.8 : 0);
     const end = box ? this.#enterBox(actor, wait) : this.#enterTable(actor, wait, !!gone);
@@ -366,28 +379,36 @@ class Core {
 
   // ---------------------------------------------------------------- box
 
-  #offX() { return offscreen(this.rig.view, this.rig.frame) + 1.7; }
+  /** How much wider than the final framing the shot must be to hold the whole closed box. */
+  #reveal(box) {
+    const wide = solveFrame(this.rig.view, this.insets, { mode: 'closed-box', box });
+    return Math.max(1, wide.dist / this.rig.goal.dist);
+  }
+  #offX(zoom = 1) { return offscreen(this.rig.view, this.rig.goal) * Math.max(zoom, this.rig.cine.zoom) + 1.7; }
 
   #enterBox(actor, wait) {
     const { s } = actor; const { cine } = this.rig; const { fx, director } = this;
-    const drop = 1.62; const hit = drop + 0.5;
+    const drop = 1.26; const hit = drop + 0.5;
+    // Wide enough to show the whole printed lid, then the camera closes in on the pizza.
+    const reveal = this.#reveal(actor.box);
     Object.assign(s, {
-      boxVisible: 1, boxX: this.#offX(), boxY: 0, boxZ: 0.2, boxYaw: 2.5, lid: 0, lidFlex: 0,
+      boxVisible: 1, boxX: this.#offX(reveal), boxY: 0, boxZ: 0.2, boxYaw: 2.5, lid: 0, lidFlex: 0,
       visible: 0, x: 0, y: 2.7, z: 0, yaw: -4.6, tiltX: 0.3, tiltZ: 0.1, scale: 0.97, squash: 0, ground: 1, inBox: 1, rain: RAIN_START, explode: 0,
     });
     this.#rain(actor, wait + hit - 0.5);
     return director.play('main', (tl) => {
       tl.addLabel('in', wait)
-        .fromTo(cine, { pitch: cine.pitch, zoom: cine.zoom, yaw: cine.yaw, roll: cine.roll, lift: cine.lift }, { pitch: 20 * DEG, zoom: 1.02, yaw: 0, roll: 0, lift: 0, duration: 0.5, ease: 'power2.out' }, 0)
+        .fromTo(cine, { pitch: cine.pitch, zoom: cine.zoom, yaw: cine.yaw, roll: cine.roll, lift: cine.lift }, { pitch: 14 * DEG, zoom: reveal, yaw: 0, roll: 0, lift: 0, duration: 0.5, ease: 'power2.out' }, 0)
         .to(fx, { side: 1, duration: 0.5 }, 0)
         .to(fx, { steam: 0, duration: 0.25 }, 0)
         // the closed box slides in and turns to show its lid
         .to(s, { boxX: 0, boxZ: 0, duration: 1.0, ease: 'power3.out' }, 'in')
         .to(s, { boxYaw: 0, duration: 1.35, ease: 'power3.out' }, 'in');
-      this.#openLid(tl, s, 'in+=1.0');
-      tl.call(() => this.#phase('lid', actor), null, 'in+=1.0')
+      this.#openLid(tl, s, 'in+=0.86');
+      tl.call(() => this.#phase('lid', actor), null, 'in+=0.86')
         .to(fx, { steam: 0.9, duration: 0.45, ease: 'power2.out' }, 'in+=1.15')
-        .to(cine, { pitch: 0, zoom: 1, duration: 1.7, ease: 'power3.inOut' }, 'in+=0.95')
+        .to(cine, { pitch: 0, duration: 1.7, ease: 'power3.inOut' }, 'in+=0.95')
+        .to(cine, { zoom: 1, duration: 1.75, ease: 'power2.inOut' }, 'in+=1.05')
         .set(s, { visible: 1 }, `in+=${drop}`)
         .call(() => this.#phase('base', actor), null, `in+=${drop}`);
       this.#dropIn(tl, s, `in+=${drop}`, 0.5);
@@ -425,7 +446,7 @@ class Core {
     if (!a) return;
     this.actor = null;
     this.director.stop('main'); this.director.stop('rain'); this.director.stop('focus'); this.director.stop('explode');
-    const { s } = a; const boxed = s.boxVisible > 0; const off = this.#offX();
+    const { s } = a; const boxed = s.boxVisible > 0; const off = this.#offX(boxed ? this.#reveal(a.box) : 1);
     if (!boxed && s.visible < 0.001) { a.dispose(); return; }
     this.leaving.add(a);
     // Never more pizzas in flight than the ground shader can shade.
@@ -445,10 +466,10 @@ class Core {
         const inside = s.visible > 0 && s.inBox && s.y < 1.4;
         if (!inside) tl.set(s, { visible: 0 }, 0);
         tl.to(s, { y: 0, tiltX: 0, tiltZ: 0, squash: 0, duration: 0.18, ease: 'power2.in' }, 0)
-          .to(s, { lid: 0, duration: 0.34, ease: 'power2.in' }, 0)
+          .to(s, { lid: 0, duration: 0.27, ease: 'power2.in' }, 0)
           .to(s, { lidFlex: 0, duration: 0.2 }, 0)
-          .to(s, { boxX: -off, x: -off, duration: 0.5, ease: 'power2.in' }, 0.26)
-          .to(s, { boxYaw: s.boxYaw + 0.5, yaw: s.yaw + 0.5, duration: 0.5, ease: 'power1.in' }, 0.26);
+          .to(s, { boxX: -off, x: -off, duration: 0.42, ease: 'power2.in' }, 0.18)
+          .to(s, { boxYaw: s.boxYaw + 0.5, yaw: s.yaw + 0.5, duration: 0.42, ease: 'power1.in' }, 0.18);
       }
     }).then(() => this.#gone(a));
   }
@@ -496,9 +517,10 @@ class Core {
 
   #lift(tl, s) {
     const d = s.visible < 0.5 ? 0 : 0.5;
-    if (!d) { s.visible = 1; s.y = Math.max(s.y, 2); }
-    tl.to(s, { y: 1.5, duration: d || 0.1, ease: 'power2.inOut' }, 0)
-      .to(s, { x: 0, z: 0, squash: 0, scale: 1, duration: 0.4, ease: 'power2.out' }, 0)
+    if (!d) { s.visible = 1; s.y = Math.max(s.y, 2.6); }
+    // above the arc the lid describes when it moves
+    tl.to(s, { y: 2.65, duration: d || 0.1, ease: 'power2.inOut' }, 0)
+      .to(s, { x: 0, z: 0.3, squash: 0, scale: 1, duration: 0.4, ease: 'power2.out' }, 0)
       .to(s, { tiltX: 0.16, tiltZ: -0.05, duration: 0.5, ease: 'power2.inOut' }, 0)
       .to(s, { yaw: Math.round(s.yaw / TAU) * TAU, duration: 1.5, ease: 'power2.inOut' }, 0);
     return d;
@@ -514,25 +536,26 @@ class Core {
 
   #tableToBox(actor) {
     const { s } = actor; const { fx } = this; const { cine } = this.rig;
-    if (s.boxVisible < 0.5) Object.assign(s, { boxVisible: 1, boxX: this.#offX(), boxZ: 0, boxYaw: 1.7, lid: 0, lidFlex: 0 });
+    const back = Math.max(1.2, this.#reveal(actor.box) * 1.08); // back off enough to see the box arrive
+    if (s.boxVisible < 0.5) Object.assign(s, { boxVisible: 1, boxX: this.#offX(back), boxZ: 0, boxYaw: 1.7, lid: 0, lidFlex: 0 });
     const rain = this.#resumeRain(actor, 1.55);
     return this.director.play('main', (tl) => {
       this.#lift(tl, s);
-      tl.to(cine, { pitch: 0, zoom: 1.16, yaw: 0, roll: 0, lift: 0, duration: 0.55, ease: 'power2.inOut' }, 0)
-        .to(cine, { zoom: 1, duration: 0.9, ease: 'power2.inOut' }, 0.7)
+      tl.to(cine, { pitch: 0, zoom: back, yaw: 0, roll: 0, lift: 0, duration: 0.6, ease: 'power2.inOut' }, 0)
+        .to(cine, { zoom: 1, duration: 1.3, ease: 'power2.inOut' }, 0.95)
         .to(fx, { side: 1, duration: 0.9 }, 0).to(fx, { steam: 0.25, duration: 0.4 }, 0)
         .to(s, { boxX: 0, boxZ: 0, duration: 0.95, ease: 'power3.out' }, 0.18)
         .to(s, { boxYaw: 0, duration: 1.1, ease: 'power3.out' }, 0.18)
-        .call(() => this.#phase('lid', actor), null, 0.62);
-      this.#openLid(tl, s, 0.62);
-      tl.set(s, { inBox: 1 }, 0.9).call(() => this.#phase('base', actor), null, 1.12);
-      this.#dropIn(tl, s, 1.12, 0.42);
-      tl.to(fx, { steam: 1.1, duration: 0.7, ease: 'power2.out' }, 1.4).set({}, {}, Math.max(2.3, rain));
+        .call(() => this.#phase('lid', actor), null, 0.8);
+      this.#openLid(tl, s, 0.8);
+      tl.set(s, { inBox: 1 }, 0.9).call(() => this.#phase('base', actor), null, 1.24);
+      this.#dropIn(tl, s, 1.24, 0.46);
+      tl.to(fx, { steam: 1.1, duration: 0.7, ease: 'power2.out' }, 1.5).set({}, {}, Math.max(2.4, rain));
     });
   }
 
   #boxToTable(actor) {
-    const { s } = actor; const { fx } = this; const { cine } = this.rig; const off = -this.#offX();
+    const { s } = actor; const { fx } = this; const { cine } = this.rig; const off = -this.#offX(1.3);
     const rain = this.#resumeRain(actor, 1.5);
     return this.director.play('main', (tl) => {
       this.#lift(tl, s);
@@ -546,9 +569,9 @@ class Core {
         .to(s, { boxX: off, duration: 0.6, ease: 'power2.in' }, 0.66)
         .to(s, { boxYaw: -0.9, duration: 0.6, ease: 'power1.in' }, 0.66)
         .set(s, { boxVisible: 0 }, 1.27)
-        .call(() => this.#phase('base', actor), null, 1.08);
-      this.#dropIn(tl, s, 1.08, 0.4);
-      tl.call(() => { fx.flour = 0; }, null, 1.48)
+        .call(() => this.#phase('base', actor), null, 1.04);
+      this.#dropIn(tl, s, 1.04, 0.46);
+      tl.call(() => { fx.flour = 0; }, null, 1.5)
         .to(fx, { steam: 1.1, duration: 0.7, ease: 'power2.out' }, 1.5).set({}, {}, Math.max(2.2, rain));
     });
   }

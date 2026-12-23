@@ -1,7 +1,7 @@
 // Camera framing: finds the distance and the lens shift that put the subject,
 // seen from a given pitch, right in the part of the screen the UI leaves free.
 import * as THREE from 'three';
-import { clamp, lerp, TAU } from './util.js';
+import { clamp, damp, lerp, TAU } from './util.js';
 
 export const FOV = 27;
 const DEG = Math.PI / 180;
@@ -9,15 +9,13 @@ const DEG = Math.PI / 180;
 const ring = (r, y, n = 20) => Array.from({ length: n }, (_, i) => [Math.cos((i / n) * TAU) * r, y, Math.sin((i / n) * TAU) * r]);
 
 function subject({ mode, exploded, layers, box }) {
-  if (mode === 'box') {
+  const floor = mode === 'box' ? box?.floor ?? 0.03 : 0;
+  if (exploded) return { points: [...ring(1.0, floor), ...ring(0.8, 0.34 + 0.33 * layers + floor)], lookAt: 0.15 + 0.17 * layers };
+  if (mode === 'closed-box') { // the reveal of the printed lid
     const w = (box?.width ?? 2.25) / 2; const h = box?.height ?? 0.3; const d = (box?.depth ?? 2.25) / 2;
-    // corners of the box turned a little, and most of the open lid
-    const yaw = 0.2; const c = Math.cos(yaw); const s = Math.sin(yaw);
-    const pts = [[-w, 0, d], [w, 0, d], [-w, 0, -d], [w, 0, -d], [-w, h, d], [w, h, d], [-w * 0.92, h + 1.25, -d - 0.3], [w * 0.92, h + 1.25, -d - 0.3]];
-    return { points: pts.map(([x, y, z]) => [c * x + s * z, y, -s * x + c * z]), lookAt: 0.3 };
+    return { points: [[-w, 0, d], [w, 0, d], [-w, h, -d], [w, h, -d], [-w, h, d], [w, h, d]], lookAt: 0.06 };
   }
-  if (exploded) return { points: [...ring(1.0, 0), ...ring(0.8, 0.34 + 0.33 * layers)], lookAt: 0.15 + 0.17 * layers };
-  return { points: [...ring(1.0, 0.0), ...ring(0.97, 0.16)], lookAt: 0.06 };
+  return { points: [...ring(1.0, floor), ...ring(0.97, 0.16 + floor)], lookAt: 0.06 + floor };
 }
 
 export function solveFrame(view, insets, what) {
@@ -27,10 +25,13 @@ export function solveFrame(view, insets, what) {
   const fw = Math.max(80, w - L - R); const fh = Math.max(80, h - T - B);
   const aspect = fw / fh;
   const wide = clamp((aspect - 0.8) / 0.7);
-  const box = what.mode === 'box';
-  let pitch = lerp(box ? 47 : 53, box ? 41 : 39, wide) * DEG;
-  if (what.exploded && !box) pitch = lerp(34, 24, wide) * DEG;
-  const fillW = box ? 1.0 : 0.965; const fillH = box ? 0.98 : 0.92;
+  const box = what.mode !== 'table';
+  // Tall free areas are seen from higher up, so that the disc fills them better.
+  let pitch = (aspect < 0.8 ? lerp(60, 53, clamp((aspect - 0.5) / 0.3)) : lerp(53, 39, wide)) * DEG;
+  if (box) pitch += lerp(0, 4, wide) * DEG; // look into the box rather than at its front
+  if (what.exploded) pitch = lerp(34, 24, wide) * DEG;
+  // The box is only a setting: the pizza keeps the size it has on the table, the cardboard bleeds.
+  const fillW = 0.965; const fillH = 0.92;
   const { points, lookAt } = subject(what);
   const F = h / 2 / Math.tan((FOV * DEG) / 2);
   const sp = Math.sin(pitch); const cp = Math.cos(pitch);
@@ -65,11 +66,29 @@ export function offscreen(view, frame) {
 export class Rig {
   constructor() {
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 80);
-    this.frame = { pitch: 0.7, dist: 6, lookAt: 0.06, ox: 0, oy: 0 }; // where the shot rests (tweened)
+    this.frame = { pitch: 0.7, dist: 6, lookAt: 0.06, ox: 0, oy: 0 }; // where the shot rests, follows goal
+    this.goal = { ...this.frame };
+    this.speed = { pitch: 0, dist: 0, lookAt: 0, ox: 0, oy: 0 };
+    this.omega = 8; this.omegaGoal = 8;
     this.cine = { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0 };       // camera moves of the entrances
     this.user = { pitch: 0, zoom: 1 };
     this.drift = { x: 0, y: 0, tx: 0, ty: 0 };                        // pointer parallax
     this.view = { w: 1, h: 1 };
+  }
+  /** Critically damped spring towards goal: can be retargeted at every frame, keeps its velocity. */
+  follow(dt) {
+    this.omega += (this.omegaGoal - this.omega) * damp(30, dt);
+    const w = this.omega; const e = Math.exp(-w * dt);
+    for (const k in this.goal) {
+      const x = this.frame[k] - this.goal[k]; const v = this.speed[k]; const c = v + w * x;
+      this.frame[k] = this.goal[k] + (x + c * dt) * e;
+      this.speed[k] = (v - w * c * dt) * e;
+    }
+  }
+  snap() { Object.assign(this.frame, this.goal); for (const k in this.speed) this.speed[k] = 0; }
+  get moving() {
+    const { frame: f, goal: g } = this;
+    return Math.abs(f.dist - g.dist) > 0.002 || Math.abs(f.ox - g.ox) + Math.abs(f.oy - g.oy) > 0.3 || Math.abs(f.pitch - g.pitch) > 0.0005;
   }
   apply() {
     const { camera: c, frame: f, cine, user, drift, view } = this;
