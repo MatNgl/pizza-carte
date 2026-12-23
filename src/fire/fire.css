@@ -1,0 +1,115 @@
+@import '@fontsource-variable/anybody/wdth.css';
+@import '@fontsource-variable/instrument-sans/index.css';
+
+:root {
+  --soot: #0c0806;
+  --ash: #cdb9a4;
+  --cream: #ffe9c8;
+  --flame: #ffb35a;
+  --ember: #e0793a;
+  --pad: clamp(1.25rem, 4vw, 4rem);
+  --flick: 0;
+  --fire: 0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html { background: var(--soot); -webkit-text-size-adjust: 100%; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+body { color: var(--cream); font: 450 1.0625rem/1.5 'Instrument Sans Variable', system-ui, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--flame); outline-offset: 4px; border-radius: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: fixed; z-index: 9; left: var(--pad); top: -4rem; background: var(--cream); color: #2a1208; padding: .6rem 1rem; }
+.skip:focus { top: 1rem; }
+
+/* fond de secours : des braises en dégradé, aussi visibles avant que le four soit chargé */
+.hearth { position: fixed; inset: 0; height: 100lvh; z-index: 0; overflow: hidden; background:
+  radial-gradient(38vmax 9vmax at 62% 60%, #e4672455, #9c330f33 45%, transparent 72%),
+  radial-gradient(70vmax 46vmax at 62% 56%, #5a200c88, #2b100877 45%, transparent 75%), var(--soot); }
+#feu { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.1s ease-out; }
+.ready #feu { opacity: 1; }
+
+.top { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: max(1rem, env(safe-area-inset-top)) var(--pad) 1rem; }
+.top::before { content: ''; position: absolute; inset: 0 0 -1.5rem; z-index: -1; background: linear-gradient(#0c0806c4, #0c080600); pointer-events: none; }
+.brand { font: 800 1.25rem/1 'Anybody Variable', sans-serif; font-stretch: 84%; text-decoration: none; letter-spacing: -.01em; padding: .6rem 0; }
+.top nav { display: flex; align-items: center; gap: clamp(1.1rem, 2.4vw, 2rem); }
+.top nav a, .sound { font: 550 1rem/1 'Instrument Sans Variable', sans-serif; color: var(--cream); background: none; border: 0; padding: .85rem 0; cursor: pointer; text-decoration: none; }
+.menu { border-bottom: 2px solid var(--ember) !important; }
+.menu, .cta { transition: border-color .25s, background-color .25s, color .25s; }
+.sound { opacity: .8; display: inline-flex; gap: .55em; align-items: center; }
+.sound[hidden] { display: none; }
+.sound::before { content: ''; width: .55em; height: .55em; border-radius: 50%; border: 1.5px solid currentColor; }
+.sound[aria-pressed='true'] { opacity: 1; }
+.sound[aria-pressed='true']::before { background: var(--flame); border-color: var(--flame); box-shadow: 0 0 calc(8px + 6px * var(--flick)) var(--ember); }
+@media (hover: hover) { .top nav a:hover, .sound:hover { color: var(--flame); opacity: 1; } .cta:hover { background: var(--cream); } }
+
+main { position: relative; z-index: 2; }
+h1, h2, .huge, .big, .count, .line { font-family: 'Anybody Variable', sans-serif; font-weight: 800; letter-spacing: -.02em; text-wrap: balance; }
+.huge { font-size: clamp(3.4rem, min(12.5vw, 21svh), 12rem); line-height: .86; font-stretch: 78%; }
+.big { font-size: clamp(2.5rem, min(6.4vw, 12svh), 6.2rem); line-height: .92; font-stretch: 82%; font-weight: 750; }
+.line { font-size: clamp(1.75rem, min(3.5vw, 7svh), 3.4rem); line-height: 1.02; font-stretch: 88%; font-weight: 700; letter-spacing: -.012em; }
+.note { font-size: clamp(1.0625rem, 1.35vw, 1.35rem); line-height: 1.42; max-width: 27ch; text-wrap: pretty; }
+.count { font-size: clamp(5rem, min(17vw, 30svh), 17rem); line-height: .8; font-weight: 850; display: flex; align-items: baseline; letter-spacing: 0; }
+.count i { font-style: normal; display: inline-block; text-align: center; }
+.unit { font-size: .3em; font-stretch: 80%; font-weight: 700; margin-left: .22em; }
+
+/* sans WebGL : une page simple, tout se lit dans l'ordre */
+.hold { padding: 0 var(--pad); }
+.beat { min-height: 88svh; display: flex; align-items: center; }
+.beat .hold { display: grid; gap: 1.5rem; padding-block: 5rem; }
+html:not(.fx) [data-digits]:empty { display: none; }
+html:not(.fx) .count { display: none; }
+address { font-style: normal; font-size: 1.125rem; line-height: 1.7; }
+address a { display: inline-block; padding: .35rem 0; text-decoration-color: var(--ember); text-underline-offset: .25em; text-decoration-thickness: 2px; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: .3rem 1.4rem; font-size: 1.0625rem; }
+dt { color: var(--ash); } dd { font-variant-numeric: tabular-nums; }
+.cta { justify-self: start; background: var(--flame); color: #2a1006; font-weight: 650; text-decoration: none; padding: .95rem 1.5rem; border-radius: 3px; }
+.foot { color: var(--ash); font-size: .9375rem; }
+.table { display: grid; gap: clamp(1rem, 2.4svh, 1.6rem); }
+
+/* avec le feu : les textes sont posés autour du foyer et éclairés par lui */
+.fx .beat { display: block; min-height: 0; height: calc(var(--h) * 1svh); }
+.fx .beat .hold { position: fixed; inset: 0; height: 100svh; padding: 0; display: block; pointer-events: none; }
+.fx .t { position: absolute; opacity: 0; will-change: opacity, transform; }
+.fx .t.on a, .fx .t.on button { pointer-events: auto; }
+.fx .lit { background-image: radial-gradient(circle 95vmax at var(--gx, 50%) var(--gy, 50%), #fff0d2 0, #ffd295 22%, #f7a452 52%, #d98246 100%); -webkit-background-clip: text; background-clip: text; color: transparent; padding-block: .08em; margin-block: -.08em; }
+
+.at-low-left { left: var(--pad); bottom: 9svh; }
+.at-high-left { left: var(--pad); top: 17svh; }
+.at-low-right { right: var(--pad); bottom: 10svh; }
+.at-mouth { left: var(--pad); bottom: 12svh; }
+.at-vault { right: var(--pad); top: 24svh; display: grid; gap: 1.4rem; }
+.at-clock { right: var(--pad); top: 17svh; }
+.at-step { right: var(--pad); bottom: 11svh; max-width: 13ch; text-align: right; }
+.at-table { right: var(--pad); top: 50%; translate: 0 -50%; width: min(27rem, 38vw); }
+.foot { right: var(--pad); bottom: 1.4rem; }
+.fx h1.at-low-left { max-width: 5em; }
+.fx .big.at-high-left { max-width: 8.2em; }
+
+@media (max-aspect-ratio: 1/1) {
+  .huge { font-size: clamp(3.4rem, min(21vw, 15svh), 11rem); }
+  .big { font-size: clamp(2.4rem, min(12vw, 8svh), 6rem); }
+  .line { font-size: clamp(1.7rem, min(8.4vw, 5.2svh), 3.6rem); }
+  .count { font-size: clamp(5rem, min(30vw, 17svh), 15rem); }
+  .fx h1.at-low-left { bottom: 21svh; }
+  .at-low-right { right: auto; left: var(--pad); bottom: 6svh; }
+  .at-low-left { bottom: 8svh; }
+  .at-high-left { top: 13svh; }
+  .at-vault { right: auto; left: var(--pad); top: auto; bottom: 6svh; gap: 1rem; }
+  .at-clock { right: auto; left: var(--pad); top: 12svh; }
+  .at-step { right: auto; left: var(--pad); bottom: 7svh; text-align: left; max-width: 12ch; }
+  .at-table { right: auto; left: var(--pad); top: auto; bottom: 4.2rem; translate: none; width: calc(100% - 2 * var(--pad)); max-width: 30rem; }
+  .foot { right: auto; left: var(--pad); bottom: 1.1rem; }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .at-table { top: 4rem; bottom: 1rem; translate: none; gap: .5rem; }
+  .table .big { font-size: 2rem; } .foot { right: auto; left: var(--pad); } dl, address { font-size: .95rem; line-height: 1.4; }
+}
+
+/* passage d'une page à l'autre : la braise envahit l'écran puis retombe */
+.veil { position: fixed; inset: -10%; z-index: 20; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 62%, #ffb866 0, #e8692a 16%, #8a2c0d 38%, #2a0e07 66%, var(--soot) 100%); }
+.js:not(.arrived) .veil { opacity: 1; }
+.leaving .veil { pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) { #feu { transition-duration: .3s; } }

@@ -1,5 +1,12 @@
 [
  {
+  "agent": "FIRE",
+  "pct": 45,
+  "msg": "La page Le four est visible : l’allumette, le feu qui prend, l’entrée sous la voûte, la Margherita qui cuit 90 secondes, puis l’adresse et les horaires. Encore à faire : l’arc de briques autour de la bouche est invisible (éclairage en cours de calcul), le lit de braises est trop maigre, le mur trop noir, et la version téléphone n’est pas encore vérifiée.",
+  "at": "2026-12-23T15:17:57Z",
+  "img": "fire-151757.webp"
+ },
+ {
   "agent": "VEGETAL",
   "pct": 35,
   "msg": "Olives noires (rondelles et entières) et tomates cerises rôties en demi-sphères. À corriger : petit jour entre la peau et la chair des tomates, plis de peau trop marqués, coupe des olives un peu brune.",
