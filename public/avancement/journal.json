@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ASSEMBLAGE",
+  "pct": 80,
+  "msg": "Diavola réparée : le salami ne s'enfonce plus dans le fromage. Piments fins entiers, olives entières et basilic rôti.",
+  "at": "2026-12-23T17:04:51Z",
+  "img": "assemblage-170451.webp"
+ },
+ {
   "agent": "ENGINE",
   "pct": 96,
   "msg": "Cadrage sur téléphone : la croûte tient en entier dans la largeur même vue presque à plat, et la pizza revient toujours au centre après un zoom ou un déplacement. Tous les ingrédients se posent exactement à leur place, avec leur ombre. À corriger encore : la Margherita montre des taches grises tant que sa disposition n'est pas recalculée avec la nouvelle mozzarella.",

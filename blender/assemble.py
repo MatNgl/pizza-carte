@@ -56,7 +56,7 @@ def build(p):
     hf = np.nan_to_num(hf[np.ix_(ix, ix)]); field = hf.copy()
     gx = (np.arange(N) + .5) * cell - H; X, Z = np.meshgrid(gx, gx); F = field.ravel(); xr, zr = X.ravel(), Z.ravel()
     layers = [i for i in p['ing'] if i['model']]; items = []; objs = []
-    occupancy = np.zeros(N * N); solid = np.zeros(N * N); skipped = 0; hovers = []
+    occupancy = np.zeros(N * N); solid = np.zeros(N * N); skipped = 0; hovers = []; vis = []
     # les grosses pièces choisissent leur place en premier ; l'ordre de chute (t) reste celui de la recette
     for L, ing in sorted(enumerate(layers), key=lambda e: e[1]['model'] != 'goat_cheese'):
         m = ing['model']; cnt, outer, s0, s1, sink, tilt = R[p['id']][m]
@@ -105,14 +105,16 @@ def build(p):
                 if free.sum() > 8:
                     y = float(np.quantile(gap[free], .55 if m == 'mozzarella' else .72)) - sink
                     if (rim & free).sum() > 6: y = min(y, float(np.quantile(gap[rim & free], .35)))  # le contour touche
-                    y = max(y, float(np.quantile(gap[free], .45)) - .022)
+                    soft = {'tuna': .012, 'mozzarella': .012, 'parmesan': .008, 'truffle': .008, 'ham': .008, 'red_onion': .006}.get(m, .002)
+                    y = max(y, float(np.quantile(gap[free], .72)) - sink - soft)  # une rondelle creusée garde son bord relevé
                 else: y = -9.
                 if on.any(): y = max(y, float(np.quantile(gap[on], .6 if m == 'mozzarella' else .85)))
-                hover = float(np.median(np.maximum(0, y - gap[rim]))) if rim.any() else 0
+                y = max(y, float(np.quantile(F[k] - hi, .5 if m == 'mozzarella' else .92)) + .003)  # garde-fou : la pièce reste visible
+                hover = float(np.quantile(np.maximum(0, y - gap), .12))
                 if keepbest is None or hover < keepbest[0]: keepbest = (hover, x, y, z, q, s, rad, k, hi)
                 if hover < .008: break
             if keepbest is None or keepbest[0] > .03: skipped += 1; continue
-            hover, x, y, z, q, s, rad, k, hi = keepbest; placed.append((x, z, rad)); hovers.append(hover)
+            hover, x, y, z, q, s, rad, k, hi = keepbest; placed.append((x, z, rad)); hovers.append(hover); vis.append((float(np.mean(hi + y > F[k] + .001)), m))
             F[k] = np.maximum(F[k], hi + y); occupancy[k] += 1
             if m not in ('ham', 'prosciutto', 'mozzarella'): solid[k] = 1
             t = (L + (order[i] + rng.random() * .6) / cnt) / len(layers)
@@ -120,7 +122,8 @@ def build(p):
             o = vs[vi].copy(); bpy.context.scene.collection.objects.link(o)
             M = Matrix.Translation((x, y, z)) @ q.to_matrix().to_4x4() @ Matrix.Scale(s, 4); o.matrix_world = C @ M @ C.inverted(); objs.append(o)
         for v in vs: bpy.data.objects.remove(v)
-    print('OK pose', p['id'], 'écartés', skipped, 'jour sous le contour max %.3f moyen %.3f' % (max(hovers), sum(hovers) / len(hovers)))
+    print('OK pose', p['id'], 'écartés', skipped, 'jour sous le contour max %.3f moyen %.3f' % (max(hovers), sum(hovers) / len(hovers)), 'visible min %.2f %s' % min(vis))
+    if min(vis)[0] < .8: raise SystemExit('ingrédient enfoui : %s' % (min(vis),))
     return base, objs, items
 
 def cycles(spp):
