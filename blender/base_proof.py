@@ -5,7 +5,7 @@ from mathutils import Vector
 ap = argparse.ArgumentParser(); ap.add_argument('glb'); ap.add_argument('out'); ap.add_argument('views', nargs='?', default='hero,crust')
 ap.add_argument('--hdri', default='apartment'); ap.add_argument('--res', type=int, default=900); ap.add_argument('--spp', type=int, default=48)
 ap.add_argument('--board'); ap.add_argument('--rot', type=float, default=0); ap.add_argument('--key', type=float, default=1); ap.add_argument('--env', type=float, default=1)
-ap.add_argument('--view', default='AgX')
+ap.add_argument('--view', default='Khronos PBR Neutral')
 a = ap.parse_args()
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = a.spp; sc.cycles.use_denoising = True
@@ -13,6 +13,7 @@ sc.render.threads_mode = 'FIXED'; sc.render.threads = 2
 sc.cycles.max_bounces = 5
 sc.view_settings.view_transform = a.view
 if a.view == 'AgX': sc.view_settings.look = 'AgX - Medium High Contrast'
+else: sc.view_settings.exposure = -.15
 bpy.ops.import_scene.gltf(filepath=a.glb)
 piz = [o for o in bpy.context.selected_objects if o.type == 'MESH'][0]
 if a.board:

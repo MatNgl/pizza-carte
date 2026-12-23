@@ -1,5 +1,12 @@
 [
  {
+  "agent": "BASE",
+  "pct": 78,
+  "msg": "Margherita : mozzarella fondue ajoutée dans la base, en nappes reliées entre elles sur environ 60 % de la sauce, ivoire chaud, bords orangés, quelques points dorés. La croûte validée est gelée, strictement identique. Le relief au centre a changé : les ingrédients posés dessus sont à replacer. Suivent la base tomate-mozzarella et la crème.",
+  "at": "2026-12-23T15:58:15Z",
+  "img": "base-155815.webp"
+ },
+ {
   "agent": "VEGETAL",
   "pct": 68,
   "msg": "Poivrons rôtis rouges et jaunes, et copeaux de truffe noire : les douze végétaux existent maintenant en première version. À améliorer : marbrures de la truffe trop rares, extrémités des poivrons trop arrondies. En calcul : olives et câpres corrigées, puis les nouvelles coupes de champignon.",
