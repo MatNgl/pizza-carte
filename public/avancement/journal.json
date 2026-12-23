@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ASSEMBLAGE",
+  "pct": 39,
+  "msg": "Diavola : remise à jour avec les derniers ingrédients améliorés.",
+  "at": "2026-12-23T15:47:32Z",
+  "img": "assemblage-154732.webp"
+ },
+ {
   "agent": "VEGETAL",
   "pct": 60,
   "msg": "Courgettes et aubergines grillées pour l'Ortolana. Défaut des olives trouvé : les olives entières et les câpres étaient modélisées à l'envers, d'où le « trou » qui laissait voir au travers ; version corrigée en cours de calcul. Ensuite : poivrons, truffe, puis sept coupes de champignon différentes.",

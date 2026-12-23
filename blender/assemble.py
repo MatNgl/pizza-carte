@@ -13,11 +13,11 @@ C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))  # glTF ->
 
 # par pizza et par modèle : nombre, rayon max des centres, échelle min/max, enfoncement, inclinaison aléatoire
 R = {
- 'margherita': {'mozzarella': (12, .68, .8, 1.1, .014, .0), 'basil': (8, .60, .85, 1.1, 0, .22)},
- 'tonno': {'tuna': (16, .70, .85, 1.2, .012, .25), 'red_onion': (11, .68, .75, 1.1, .004, .12), 'olive': (12, .74, .9, 1.1, .006, .2), 'caper': (24, .70, .85, 1.15, .006, .5)},
- 'regina': {'ham': (7, .52, .85, 1.05, .010, .03), 'mushroom': (12, .70, .85, 1.15, .006, .16), 'olive': (12, .74, .9, 1.1, .006, .2)},
+ 'margherita': {'mozzarella': (13, .66, .8, 1.15, .010, .0), 'basil': (8, .60, .85, 1.1, 0, .22)},
+ 'tonno': {'tuna': (22, .70, .85, 1.15, .014, .12), 'red_onion': (11, .68, .75, 1.1, .006, .10), 'olive': (10, .72, .9, 1.1, .006, .12), 'caper': (20, .72, .85, 1.15, .006, .4)},
+ 'regina': {'ham': (7, .52, .85, 1.05, .010, .03), 'mushroom': (21, .52, .62, 1.18, .005, .06), 'olive': (12, .74, .9, 1.1, .006, .2)},
  'quattro': {'goat_cheese': (5, .50, .95, 1.05, .014, .03), 'gorgonzola': (8, .64, .8, 1.15, .010, .04), 'parmesan': (9, .60, .8, 1.15, .004, .10)},
- 'diavola': {'salami': (13, .64, .92, 1.08, .008, .05), 'chili': (20, .72, .6, .95, .003, .25), 'basil': (5, .5, .8, 1.0, 0, .22)},
+ 'diavola': {'salami': (14, .68, .92, 1.08, .008, .05), 'olive': (8, .66, .85, 1.0, .010, .3), 'chili': (13, .68, .7, 1.0, .003, .12), 'basil': (5, .5, .8, 1.0, 0, .22)},
  'ortolana': {'eggplant': (6, .56, .9, 1.08, .006, .08), 'zucchini': (10, .62, .9, 1.1, .006, .1), 'pepper': (12, .62, .85, 1.15, .004, .2), 'cherry_tomato': (10, .64, .9, 1.1, .012, .15)},
  'tartufo': {'mushroom': (16, .66, .85, 1.15, .006, .16), 'parmesan': (11, .6, .75, 1.1, 0, .3), 'truffle': (18, .64, .8, 1.2, 0, .2)},
  'parma': {'cherry_tomato': (10, .64, .9, 1.1, .012, .15), 'prosciutto': (6, .46, .9, 1.08, .004, .06), 'arugula': (20, .54, .8, 1.15, 0, .35), 'parmesan': (11, .55, .75, 1.15, 0, .35)},
@@ -56,42 +56,57 @@ def build(p):
     hf = np.nan_to_num(hf[np.ix_(ix, ix)]); field = hf.copy()
     gx = (np.arange(N) + .5) * cell - H; X, Z = np.meshgrid(gx, gx); F = field.ravel(); xr, zr = X.ravel(), Z.ravel()
     layers = [i for i in p['ing'] if i['model']]; items = []; objs = []
-    occupancy = np.zeros(N * N)
+    occupancy = np.zeros(N * N); solid = np.zeros(N * N); skipped = 0
     for L, ing in enumerate(layers):
         m = ing['model']; cnt, outer, s0, s1, sink, tilt = R[p['id']][m]
         vs = sorted(load(src('top', m)), key=lambda o: o.name)
-        if m == 'parmesan':
-            pick = [o for o in vs if ('shred' in o.name) == (p['id'] == 'quattro')] or vs
-            for o in set(vs) - set(pick): bpy.data.objects.remove(o)
-            vs = pick
+        # variantes préférées selon la pizza (repli : toutes)
+        want = {('parmesan', 'quattro'): lambda n: 'shred' in n, ('olive', 'diavola'): lambda n: 'whole' in n or n[:7] in ('olive_d', 'olive_e'),
+                ('olive', 'tonno'): lambda n: 'whole' not in n and n[:7] not in ('olive_d', 'olive_e'), ('chili', 'diavola'): lambda n: 'whole' in n,
+                ('basil', 'diavola'): lambda n: 'roast' in n}.get((m, p['id'])) or (lambda n: 'shred' not in n and 'roast' not in n and 'whole' not in n if m in ('parmesan', 'basil') else True)
+        pick = [o for o in vs if want(o.name)] or vs
+        for o in [o for o in vs if o not in pick]: bpy.data.objects.remove(o)
+        vs = pick
         pts = [surface_points(o, 9000, rng) for o in vs]
         placed = []; order = rng.permutation(cnt)
         for i in range(cnt):
-            vi = i % len(vs); P = pts[vi]; s = rng.uniform(s0, s1); rad = np.quantile(np.hypot(P[:, 0], P[:, 2]), .97) * s
-            best, bs = None, -1e9
-            for _ in range(110):
-                a = rng.random() * math.tau; d = math.sqrt(rng.random()) * min(outer, max(.2, .87 - rad * .75)); x, z = d * math.cos(a), d * math.sin(a)
-                near = min([math.hypot(x - q[0], z - q[1]) - .5 * (rad + q[2]) for q in placed] or [.5])
-                disc = (xr - x) ** 2 + (zr - z) ** 2 < (rad * .8) ** 2
-                sc = min(near, .35) - 1.0 * occupancy[disc].mean() - .15 * abs(d - .42) * (len(placed) < 2)
-                if sc > bs: bs, best = sc, (x, z)
-            if m == 'goat_cheese':
-                a = math.tau * (i + .12 * rng.normal()) / cnt + .5; d = .46 + .03 * rng.normal(); best = (d * math.cos(a), d * math.sin(a))
-            x, z = best; placed.append((x, z, rad))
-            disc = (xr - x) ** 2 + (zr - z) ** 2 < (rad * .85) ** 2
-            G = np.c_[xr[disc] - x, zr[disc] - z, np.ones(disc.sum())]; c, *_ = np.linalg.lstsq(G, F[disc], rcond=None)
+            # empreinte réelle : on cherche une place libre ; sinon on rétrécit, sinon on renonce
+            vi = i % len(vs); P = pts[vi]; s = rng.uniform(s0, s1); found = None
+            lim = {'arugula': .8, 'basil': .35, 'parmesan': .3, 'truffle': .3, 'mozzarella': .3, 'ham': .2, 'prosciutto': .25}.get(m, .03)
+            for shrink in (1, .88, .76):
+                S = s * shrink; rad = np.quantile(np.hypot(P[:, 0], P[:, 2]), .97) * S; best, bs = None, -1e9
+                for _ in range(5):
+                    yaw = rng.random() * math.tau; cy, sy = math.cos(yaw), math.sin(yaw)
+                    qx = (P[:, 0] * cy + P[:, 2] * sy) * S; qz = (-P[:, 0] * sy + P[:, 2] * cy) * S
+                    foot = np.unique(np.c_[np.round(qx / cell), np.round(qz / cell)].astype(int), axis=0); fr = np.quantile(np.hypot(foot[:, 0], foot[:, 1]), .98) * cell
+                    for _ in range(70):
+                        a = rng.random() * math.tau; d = rng.random() ** (.75 if (p['id'], m) == ('regina', 'mushroom') else .5) * min(outer, max(.12, .85 - fr * .9))
+                        if m == 'goat_cheese': a = math.tau * (i + .12 * rng.normal()) / cnt + .5; d = .46 + .03 * rng.normal()
+                        x, z = d * math.cos(a), d * math.sin(a)
+                        fi = foot[:, 0] + int((x + H) / cell); fj = foot[:, 1] + int((z + H) / cell); ok = (fi >= 0) & (fi < N) & (fj >= 0) & (fj < N)
+                        ov = solid[fj[ok] * N + fi[ok]].mean()
+                        near = min([math.hypot(x - q[0], z - q[1]) - .5 * (rad + q[2]) for q in placed] or [.4])
+                        sc = min(near, .3) - 6 * max(0, ov - lim * .3) - .4 * ov
+                        if sc > bs: bs, best = sc, (x, z, yaw, ov, fj[ok] * N + fi[ok])
+                if best[3] <= lim: found = best; s = S; break
+            if not found: skipped += 1; continue
+            x, z, yaw, ov, k0 = found; placed.append((x, z, rad))
+            G = np.c_[xr[k0] - x, zr[k0] - z, np.ones(len(k0))]; c, *_ = np.linalg.lstsq(G, F[k0], rcond=None)
             up = Vector((-c[0], 1, -c[1])).normalized(); up = up.lerp(Vector((0, 1, 0)), .15).normalized()
             q = Vector((0, 1, 0)).rotation_difference(up); ta = rng.random() * math.tau
-            q = q @ quat((math.cos(ta), 0, math.sin(ta)), (rng.random() - .5) * 2 * tilt) @ quat((0, 1, 0), rng.random() * math.tau)
+            q = q @ quat((math.cos(ta), 0, math.sin(ta)), (rng.random() - .5) * 2 * tilt) @ quat((0, 1, 0), yaw)
             Q = P * s @ np.array(q.to_matrix()).T; Q = Q + [x, 0, z]; k, lo, hi = raster(Q)
-            gap = F[k] - lo; edge = m == 'mozzarella'
-            y = float(np.quantile(gap, .55 if edge else .93)) - sink
+            gap = F[k] - lo; on = occupancy[k] > 0; melt = m == 'mozzarella'
+            y = float(np.quantile(gap[~on], .55 if melt else .9)) - sink if (~on).any() else -9
+            if on.any(): y = max(y, float(np.quantile(gap[on], .6 if melt else .97)))  # posé SUR l'autre, jamais au travers
             F[k] = np.maximum(F[k], hi + y); occupancy[k] += 1
+            if m not in ('ham', 'prosciutto', 'mozzarella'): solid[k] = 1
             t = (L + (order[i] + rng.random() * .6) / cnt) / len(layers)
             items.append({'n': vs[vi].name.split('.')[0], 'ing': ing['id'], 'p': [round(float(v), 4) for v in (x, y, z)], 'q': [round(v, 4) for v in (q.x, q.y, q.z, q.w)], 's': round(float(s), 3), 't': round(float(min(t, 1)), 3)})
             o = vs[vi].copy(); bpy.context.scene.collection.objects.link(o)
             M = Matrix.Translation((x, y, z)) @ q.to_matrix().to_4x4() @ Matrix.Scale(s, 4); o.matrix_world = C @ M @ C.inverted(); objs.append(o)
         for v in vs: bpy.data.objects.remove(v)
+    print('écartés faute de place :', skipped)
     return base, objs, items
 
 def cycles(spp):
@@ -110,6 +125,7 @@ def contact(p, base, objs):
         bpy.ops.object.select_all(action='DESELECT'); base.select_set(True); bpy.context.view_layer.objects.active = base
         sc.render.bake.margin = 8; bpy.ops.object.bake(type='AO'); out.append(np.array(im.pixels[:]).reshape(S, S, 4)[::-1, :, 0])
     r = np.clip(gaussian_filter(out[1], .9) / np.maximum(gaussian_filter(out[0], .9), .06), 0, 1)
+    r = .30 + .70 * r  # jamais de noir pur : pas de cerne autour des ingrédients
     base.data.materials[0] = keep; os.makedirs(f'{ROOT}/public/textures/contact', exist_ok=True)
     Image.fromarray((r * 255).astype(np.uint8)).save(f"{ROOT}/public/textures/contact/{p['id']}.webp", quality=82)
 
@@ -136,6 +152,7 @@ for p in PIZZAS:
     json.dump({'base': p['base'], 'contact': con if os.path.exists(f'{ROOT}/public/{con}') else None, 'items': items}, open(f"{ROOT}/public/models/layouts/{p['id']}.json", 'w'), separators=(',', ':'))
     if A.proof or A.still:
         sc = cycles(A.spp if A.still else 24); look(sc)
+        if A.proof: shoot(sc, f"{WORK}/{p['id']}_top.png", (0, -.01, 5), (0, 0, 0), 82, 560)
         f = f"{WORK}/{p['id']}.png"; shoot(sc, f, (0, -3.35, 2.75), (0, -.03, .03), 71, A.res if A.still else 640)
         if A.still:
             from PIL import Image; os.makedirs(f'{ROOT}/public/img', exist_ok=True); Image.open(f).save(f"{ROOT}/public/img/{p['id']}.webp", quality=86)

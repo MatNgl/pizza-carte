@@ -63,7 +63,8 @@ export const PIZZAS = [
       { id: 'tomate', label: 'Tomate San Marzano', model: null },
       { id: 'mozzarella', label: 'Mozzarella', model: null },
       { id: 'spianata', label: 'Spianata piquante', model: 'salami' },
-      { id: 'piment', label: 'Piment rouge frais', model: 'chili' },
+      { id: 'olive', label: 'Olives noires', model: 'olive' },
+      { id: 'piment', label: 'Piment rouge rôti', model: 'chili' },
       { id: 'basilic', label: 'Basilic frais', model: 'basil' },
     ] },
   { id: 'ortolana', name: 'Ortolana', price: 13, base: 'rosso', tags: ['Végétarienne'],
@@ -91,6 +92,7 @@ export const PIZZAS = [
     colors: { stage: '#1D6A61', panel: '#D7ECE6', ink: '#06302B', accent: '#125A51' },
     ing: [
       { id: 'tomate', label: 'Tomate San Marzano', model: null },
+      { id: 'mozzarella', label: 'Mozzarella', model: null },
       { id: 'prosciutto', label: 'Jambon de Parme', model: 'prosciutto' },
       { id: 'cerise', label: 'Tomates cerises', model: 'cherry_tomato' },
       { id: 'parmesan', label: 'Copeaux de parmesan', model: 'parmesan' },
