@@ -1,6 +1,13 @@
 [
  {
   "agent": "ASSEMBLAGE",
+  "pct": 94,
+  "msg": "Tartufo : truffe en fines tranches rondes et marbrées, posées à plat. Regina : les champignons reposent bien sur le jambon.",
+  "at": "2026-12-23T17:30:50Z",
+  "img": "assemblage-173050.webp"
+ },
+ {
+  "agent": "ASSEMBLAGE",
   "pct": 93,
   "msg": "Plus aucune feuille transpercée par la mozzarella. Quattro Formaggi : râpé plus abondant, plus fin, fondu en voile doré. Regina : champignons aux coupes variées, jambon sans plis gris. Base tomate : mozzarella ivoire.",
   "at": "2026-12-23T17:29:01Z",
