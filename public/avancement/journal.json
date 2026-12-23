@@ -2,6 +2,13 @@
  {
   "agent": "ASSEMBLAGE",
   "pct": 71,
+  "msg": "Diavola : remise à jour avec les derniers ingrédients améliorés.",
+  "at": "2026-12-23T16:59:46Z",
+  "img": "assemblage-165946.webp"
+ },
+ {
+  "agent": "ASSEMBLAGE",
+  "pct": 71,
   "msg": "Tonno : remise à jour avec les derniers ingrédients améliorés.",
   "at": "2026-12-23T16:56:30Z",
   "img": "assemblage-165630.webp"
