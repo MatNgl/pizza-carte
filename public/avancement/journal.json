@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ASSEMBLAGE",
+  "pct": 12,
+  "msg": "Première vraie pizza assemblée dans Blender : pâte, sauce, mozzarella et basilic définitifs ou presque. Rendu Blender fixe ; la version animée du site la reprend au fur et à mesure.",
+  "at": "2026-12-23T15:09:27Z",
+  "img": "assemblage-150927.webp"
+ },
+ {
   "agent": "BASE",
   "pct": 35,
   "msg": "Première version des trois pizzas nues (tomate, tomate et mozzarella, crème) modélisées en 3D : bords gonflés, taches de cuisson, farine, sauce brillante. À améliorer : la mozzarella est encore trop découpée et trop peu couvrante, la sauce trop orangée par endroits. Photo : la base tomate et mozzarella.",
