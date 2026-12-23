@@ -76,16 +76,13 @@ export function doughPath(cx, cy, r, { seed = 0, wobble = 0.05, turn = 0, points
   return d + 'Z';
 }
 
-// coupe des noms pour les lettres géantes
+// coupe des noms pour les lettres géantes ; sur mobile, les longs noms prennent plus de lignes
 const SPLIT = {
-  margherita: ['Marghe', 'rita'], tonno: ['Ton', 'no'], regina: ['Re', 'gina'], quattro: ['Quattro', 'Formaggi'],
-  diavola: ['Dia', 'vola'], ortolana: ['Orto', 'lana'], tartufo: ['Tar', 'tufo'], parma: ['Par', 'ma'],
+  margherita: 'Marghe rita', tonno: 'Ton no', regina: 'Re gina', quattro: 'Quattro Formaggi',
+  diavola: 'Dia vola', ortolana: 'Orto lana', tartufo: 'Tar tufo', parma: 'Par ma',
 };
-export const splitName = (p) => {
-  const s = SPLIT[p.id] ?? (p.name.includes(' ') ? p.name.split(/ (.*)/).slice(0, 2)
-    : [p.name.slice(0, Math.ceil(p.name.length / 2)), p.name.slice(Math.ceil(p.name.length / 2))]);
-  return s.map((x) => x.toUpperCase());
-};
+const SPLIT_NARROW = { margherita: 'Mar ghe rita', quattro: 'Quat tro For maggi' };
+export const splitName = (p, wide) => ((!wide && SPLIT_NARROW[p.id]) || SPLIT[p.id] || p.name).toUpperCase().split(' ');
 
 export const stretch = (el, wdth, wght) => {
   el.style.fontStretch = clamp(wdth, WMIN, WMAX).toFixed(1) + '%';

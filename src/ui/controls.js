@@ -33,7 +33,7 @@ export function createTools({ onLayers }) {
   const layers = h('button', { type: 'button', class: 'tool', onclick: onLayers });
   return {
     el: h('div', { class: 'tools' }, layers),
-    set(exploded, zoomed) { layers.textContent = zoomed ? 'Vue entière' : exploded ? 'Rassembler' : 'Voir les couches'; },
+    set(exploded) { layers.textContent = exploded ? 'Rassembler' : 'Voir les couches'; },
   };
 }
 

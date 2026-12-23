@@ -17,7 +17,8 @@
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 <script type="module" src="/src/main.js"></script>
 </head>
-<body>
+<!-- l’image vide empêche Brave et les WebKit anciens de figer la barre d’état sur la couleur de la première pizza -->
+<body style="background-image:linear-gradient(transparent,transparent)">
 <canvas id="scene" aria-hidden="true"></canvas>
 <div id="app"><noscript><p style="font:18px/1.5 sans-serif;color:#fff;padding:24px;max-width:34em">Cette carte s’affiche avec JavaScript. Brace Viva, 14 rue des Forgerons, Vieille-Ville. Restaurant fictif, projet de démonstration.</p></noscript></div>
 </body>

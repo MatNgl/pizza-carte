@@ -11,6 +11,7 @@
   --safe-r: env(safe-area-inset-right, 0px);
   --panel-w: 0px;
   --card-h: 0px;
+  --up: 0;
   --open: 0; /* 0 panneau normal, 1 plein écran */
   --gut: 20px;
   --turn: .55s;
@@ -35,7 +36,9 @@ ol, ul { list-style: none; }
 #scene[hidden] { display: none; }
 .sheets { contain: strict; }
 .sheet__rim { background: var(--panel); }
-.sheet__panel { position: absolute; z-index: 1; opacity: calc(1 - clamp(0, (var(--open) - .45) / .35, 1)); background: var(--panel); left: 0; right: 0; bottom: 0; height: var(--card-h); }
+.sheet__panel { position: absolute; z-index: 1; opacity: calc(1 - clamp(0, (var(--open) - .42) / .3, 1)); background: var(--panel); left: 0; right: 0; bottom: 0; height: var(--card-h); }
+.sheet__panel--top { bottom: auto; top: 0; height: var(--edge-h, 48px); }
+.is-wide .sheet__panel--top { display: none; }
 .sheet__stage { position: absolute; background: var(--stage); overflow: hidden; inset: 0; }
 .is-wide .sheet__panel { opacity: 1; top: 0; right: auto; height: auto; width: var(--panel-w); }
 .is-wide .sheet__stage { left: var(--panel-w); bottom: 0; }
@@ -43,6 +46,8 @@ ol, ul { list-style: none; }
   position: absolute; white-space: pre; line-height: 1; color: var(--big);
   font-family: var(--display); font-kerning: normal; user-select: none; will-change: transform;
 }
+
+.big b { display: inline-block; font-weight: inherit; transform-origin: 0 0; }
 
 .still {
   position: fixed; left: calc(var(--free-x) - var(--free-d) * .56); top: calc(var(--free-y) - var(--free-d) * .56);
@@ -166,17 +171,28 @@ html:not(.is-wide) {
   --name-rest: clamp(26px, min(7.4vw, 4.2dvh), 54px);
   --name-open: clamp(34px, min(10.4vw, 5.8dvh), 84px);
 }
-html:not(.is-wide) .front .brand { position: absolute; left: 0; right: 0; top: 0; padding: calc(2px + var(--safe-t)) var(--gut) 2px; color: var(--ink);
-  /* bandeau plein : le couvercle du carton passe derrière sans toucher au texte */
-  background: color-mix(in srgb, var(--panel), var(--stage) calc(clamp(0, (var(--open) - .2) / .5, 1) * 100%)); }
+html:not(.is-wide) .front .brand { position: absolute; left: 0; right: 0; top: 0; padding: calc(2px + var(--safe-t)) var(--gut) 2px; color: var(--ink); z-index: 1; }
 html:not(.is-wide) .brand > * { opacity: clamp(0, max(1 - var(--open) / .5, (var(--open) - .6) / .4), 1); }
 html:not(.is-wide) .brand.is-bare { color: var(--on); }
-html:not(.is-wide) .brand::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 26px; opacity: var(--open); background: linear-gradient(var(--stage), transparent); pointer-events: none; }
 html:not(.is-wide) .strip { position: absolute; left: 0; right: 0; bottom: var(--card-h); padding: 0 var(--gut) 4px; display: flex; z-index: 1; pointer-events: none; }
 
-/* là où la pizza mord sur le panneau, elle s’y fond au lieu d’être tranchée net */
-.lip { position: absolute; left: 0; right: 0; bottom: calc(var(--card-h) - 21px); height: 21px; pointer-events: none !important; background: linear-gradient(transparent, var(--panel) 92%); opacity: calc(1 - clamp(0, (var(--open) - .3) / .35, 1)); }
-.is-wide .lip { display: none; }
+/* ---------- verre dépoli devant la 3D ----------
+   `glass` floute, `tint` colore. `main` : le panneau ; `edge` : l’en-tête (mobile) ou le bas de scène (bureau).
+   Tant que la pizza ne passe pas derrière, la teinte tombe sur sa propre couleur et le verre ne se voit pas. */
+.pane { --dir: to bottom; --soft: 0px; position: fixed; pointer-events: none !important; }
+.glass { --fade: rgb(0 0 0 / .1) calc(var(--soft) * .1), rgb(0 0 0 / .25) calc(var(--soft) * .25), rgb(0 0 0 / .5) calc(var(--soft) * .5), rgb(0 0 0 / .75) calc(var(--soft) * .75); --lum: calc(1 - (1 - var(--dim)) * clamp(0, (var(--open) - .42) / .3, 1)); -webkit-backdrop-filter: blur(20px) brightness(var(--lum)); backdrop-filter: blur(20px) brightness(var(--lum)); }
+.tint { --fade: rgb(0 0 0 / var(--m1)) calc(var(--soft) * .1), rgb(0 0 0 / var(--m2)) calc(var(--soft) * .25), rgb(0 0 0 / var(--m3)) calc(var(--soft) * .5), rgb(0 0 0 / var(--m4)) calc(var(--soft) * .75); background: color-mix(in srgb, color-mix(in srgb, var(--glass-panel), var(--glass-stage) calc(clamp(0, (var(--open) - .42) / .3, 1) * 100%)), var(--panel) calc(var(--up) * 100%)); }
+html:not(.is-wide) .pane--main { left: 0; right: 0; bottom: 0; --soft: calc(var(--open) * 40px); height: calc(var(--card-h) + var(--soft)); -webkit-mask: linear-gradient(var(--dir), transparent, var(--fade), #000 var(--soft)); mask: linear-gradient(var(--dir), transparent, var(--fade), #000 var(--soft)); }
+html:not(.is-wide) .pane--edge { left: 0; right: 0; top: 0; --dir: to top; --soft: calc(var(--open) * 24px); height: calc(var(--edge-h, 48px) + var(--soft)); -webkit-mask: linear-gradient(var(--dir), transparent, var(--fade), #000 var(--soft)); mask: linear-gradient(var(--dir), transparent, var(--fade), #000 var(--soft)); }
+.is-wide .pane--main { left: 0; top: 0; bottom: 0; width: var(--panel-w); }
+.is-wide .pane--main.glass { --fade: rgb(0 0 0 / .1) calc(var(--soft) * .1), rgb(0 0 0 / .25) calc(var(--soft) * .25), rgb(0 0 0 / .5) calc(var(--soft) * .5), rgb(0 0 0 / .75) calc(var(--soft) * .75); --lum: 1; }
+.is-wide .pane--main.tint { --fade: rgb(0 0 0 / var(--m1)) calc(var(--soft) * .1), rgb(0 0 0 / var(--m2)) calc(var(--soft) * .25), rgb(0 0 0 / var(--m3)) calc(var(--soft) * .5), rgb(0 0 0 / var(--m4)) calc(var(--soft) * .75); background: var(--glass-panel); }
+.is-wide .pane--edge { left: var(--panel-w); right: 0; bottom: 0; --soft: 34px; height: var(--edge-h, 140px); -webkit-mask: linear-gradient(var(--dir), transparent, var(--fade), #000 var(--soft)); mask: linear-gradient(var(--dir), transparent, var(--fade), #000 var(--soft)); }
+.is-wide .pane--edge.glass { --fade: rgb(0 0 0 / .1) calc(var(--soft) * .1), rgb(0 0 0 / .25) calc(var(--soft) * .25), rgb(0 0 0 / .5) calc(var(--soft) * .5), rgb(0 0 0 / .75) calc(var(--soft) * .75); --lum: var(--dim); }
+.is-wide .pane--edge.tint { --fade: rgb(0 0 0 / var(--m1)) calc(var(--soft) * .1), rgb(0 0 0 / var(--m2)) calc(var(--soft) * .25), rgb(0 0 0 / var(--m3)) calc(var(--soft) * .5), rgb(0 0 0 / var(--m4)) calc(var(--soft) * .75); background: var(--glass-stage); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root, .front { --glass-panel: var(--panel) !important; --glass-stage: var(--stage) !important; --veil: var(--stage) !important; }
+}
 
 /* le bord du panneau : un trait, toute la largeur se tire */
 .grip { position: fixed; left: 0; right: 0; top: 0; height: 30px; z-index: 4; display: grid; justify-items: center; padding-top: 10px; cursor: grab; touch-action: none;
@@ -186,55 +202,37 @@ html:not(.is-wide) .strip { position: absolute; left: 0; right: 0; bottom: var(-
 .grip:focus-visible { outline-offset: -4px; }
 .is-wide .grip { display: none; }
 
-.card {
-  position: fixed; left: 0; right: 0; bottom: 0; color: var(--ink); transition: color .25s;
-  padding: 30px 0 calc(12px + var(--safe-b)); touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform;
+/* nom, prix, ingrédients : le même bloc dans le panneau et en plein écran, seules ses couleurs changent */
+.info {
+  --k: calc(clamp(0, (var(--open) - .5) / .14, 1) * 100%);
+  --fg: color-mix(in srgb, var(--ink), var(--on) var(--k)); --bg: color-mix(in srgb, var(--panel), var(--stage) var(--k));
+  position: absolute; left: 0; right: 0; bottom: 0; padding: 28px var(--gut) calc(10px + var(--safe-b)); color: var(--fg);
+  cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform;
 }
-.card *, .quiet * { touch-action: none; }
-.card__cols { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 0 18px; padding: 0 var(--gut); }
-.names { display: grid; font: 800 34px/1 var(--display); }
-.names > span { grid-area: 1/1; display: flex; flex-direction: column; align-self: start; white-space: nowrap; will-change: transform; }
-.names b { font-weight: inherit; }
+.info *, .card, .card * { touch-action: none; }
+.info[inert] { pointer-events: none; }
+.info__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 16px; }
+.names { display: grid; font: 800 clamp(28px, 8.2vw, 52px)/1.12 var(--display); }
+.names > span { grid-area: 1/1; align-self: baseline; justify-self: start; white-space: nowrap; will-change: transform; }
 .stack { display: grid; }
 .stack > * { grid-area: 1/1; visibility: hidden; opacity: 0; }
 .stack > .is-on { visibility: visible; }
-.card .names { font-size: clamp(30px, 8.8vw, 52px); }
-.card__price { align-self: flex-start; margin-top: 7px; font-weight: 800; font-stretch: 84%; font-size: clamp(22px, 6vw, 32px); line-height: 1.1; }
-.card .ings { display: grid; grid-auto-rows: 27px; align-content: start; font-size: clamp(14px, 3.9vw, 19px); line-height: 1.2; }
-.card .ings li { display: grid; }
-.card .ing { min-height: 0; }
-.card__bar { display: grid; grid-template-columns: 52px minmax(0,1fr) 52px; gap: 8px; padding: 12px var(--gut) 0; }
+.info__head .stack { justify-items: end; align-items: baseline; }
+.info__price { font-weight: 700; font-stretch: 84%; font-size: clamp(20px, 5.6vw, 32px); line-height: 1.12; }
+.info__ings { padding-top: 8px; }
+.info .ings { font-size: clamp(14px, 4.1vw, 20px); line-height: 1.2; align-content: flex-start; min-height: 64px; }
+.info .ing { min-height: 32px; }
+.info .ing.is-lit span, .info .ing[aria-pressed="true"] span { background: var(--fg); color: var(--bg); }
+
+.card {
+  position: fixed; left: 0; right: 0; bottom: 0; color: var(--ink); transition: color .25s; will-change: transform;
+  display: grid; grid-template-columns: 52px minmax(0,1fr) 52px; gap: 8px; padding: 10px var(--gut) calc(12px + var(--safe-b));
+}
 .step { height: 48px; display: grid; place-items: center; border: 2px solid currentColor; }
 .step svg { width: 24px; height: 24px; }
 .step:active { background: var(--ink); color: var(--panel); }
 .card .mode__btn { height: 44px; }
 .works { white-space: nowrap; display: inline-block; padding: 5px 0; text-underline-offset: .25em; }
-
-/* plein écran : les informations, en petit, à même la couleur de scène */
-.quiet { position: absolute; left: 0; right: 0; bottom: 0; color: var(--on); opacity: 0; user-select: none; -webkit-user-select: none; padding: 26px var(--gut) calc(8px + var(--safe-b)); }
-.quiet::before { content: ''; position: absolute; z-index: -1; inset: -40px 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--stage) 88%, transparent) 44px, var(--stage) 72px); }
-.front-old .quiet, .quiet[inert], .quiet[inert] * { pointer-events: none !important; }
-.quiet { cursor: grab; touch-action: none; }
-.quiet__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; }
-.quiet .names { font-size: clamp(24px, 6.9vw, 40px); }
-.quiet__head .stack { justify-items: end; }
-.quiet__price { font-weight: 700; font-stretch: 84%; font-size: clamp(18px, 5vw, 28px); line-height: 1.1; }
-.quiet__ings { padding-top: 2px; }
-.quiet .ings { gap: 0 12px; font-size: clamp(13px, 3.6vw, 18px); line-height: 1.2; align-content: flex-start; }
-.quiet .ing { min-height: 28px; }
-.quiet .ing.is-lit span, .quiet .ing[aria-pressed="true"] span { background: var(--on); color: var(--stage); }
-
-/* pizza agrandie : place à la pizza. Le bloc descend d’une hauteur d’ingrédients, l’en-tête s’efface (il revient au focus) */
-.quiet, .quiet__ings, .strip, .grip { transition: translate .35s cubic-bezier(.2,.8,.2,1); }
-html:not(.is-wide).is-zoomed :is(.quiet, .strip, .grip) { translate: 0 var(--sink, 0px); }
-.quiet__ings { transition: opacity .25s; }
-.is-zoomed .quiet__ings { opacity: 0; }
-html:not(.is-wide) .brand.is-bare { transition: opacity .25s; }
-html:not(.is-wide).is-zoomed .brand.is-bare:not(:focus-within) { opacity: 0; pointer-events: none; }
-.is-wide #scene { clip-path: inset(0 0 0 0); transition: clip-path .35s cubic-bezier(.2,.8,.2,1); }
-.is-wide.is-zoomed #scene { clip-path: inset(0 0 0 var(--menu-w, 33.3vw)); }
-.is-wide .strip::before { content: ''; position: absolute; z-index: -1; inset: -60px 0 0; pointer-events: none; opacity: 0; transition: opacity .25s; background: linear-gradient(transparent, var(--stage) 60px); }
-.is-wide.is-zoomed .strip::before { opacity: 1; }
 
 /* la liste occupe la même feuille que le panneau : pas de fond propre, la couleur est déjà dessous */
 html:not(.is-wide) .menu { position: fixed; left: 0; right: 0; bottom: 0; padding-top: 30px; z-index: 3; visibility: hidden; opacity: 0; will-change: transform; display: grid; grid-template-rows: minmax(0, 1fr); }

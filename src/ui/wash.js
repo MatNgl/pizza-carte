@@ -4,7 +4,7 @@
 //   par l’extérieur du contour ; le vrai est découpé par l’intérieur. Le texte change donc de couleur
 //   exactement au passage du bord, et chaque encre reste sur son propre fond.
 import { gsap } from 'gsap';
-import { h, lerp } from './format.js';
+import { clamp, h, lerp } from './format.js';
 import { doughPath, fitWdth, emWidth, fontMetrics, splitName, stretch, WMIN } from './dough.js';
 import { setTokens } from './palette.js';
 
@@ -17,34 +17,39 @@ export function createWash({ sheets, frontRoot, front, geometry, reduced }) {
 
   /* ---------- feuilles ---------- */
   function makeSheet(pizza) {
-    const lines = splitName(pizza).map((t) => h('span', { class: 'big' }, t));
+    const lines = splitName(pizza, geometry().wide).map((t) => h('span', { class: 'big' }, h('b', {}, t)));
     const el = h('div', { class: 'sheet' },
       h('div', { class: 'sheet__rim' }),
-      h('div', { class: 'sheet__in' }, h('div', { class: 'sheet__panel' }), h('div', { class: 'sheet__stage' }, ...lines)));
+      h('div', { class: 'sheet__in' }, h('div', { class: 'sheet__panel' }), h('div', { class: 'sheet__panel sheet__panel--top' }), h('div', { class: 'sheet__stage' }, ...lines)));
     setTokens(el, pizza.id);
     const s = { pizza, el, lines, rim: el.firstChild, inner: el.lastChild, k: 1, target: [] };
     fit(s);
     return s;
   }
 
-  // chaque ligne prend toute la largeur de la scène grâce à l’axe wdth, puis déborde un peu
+  // des lignes de même hauteur, serrées, chacune d’un bord à l’autre et jamais au-delà : l’axe wdth fait
+  // l’essentiel, un léger étirement (sx, sy) rattrape ce que ses bornes ne permettent pas
   function solve(s, g) {
-    const m = fontMetrics();
-    const W = g.stage.width * 1.035, { top, bottom } = g.big; // zone des lettres, repère de la scène
+    const m = fontMetrics(), n = s.lines.length;
+    const edge = Math.max(10, g.stage.width * 0.026), W = g.stage.width - edge * 2;
+    const { top, bottom } = g.big, gap = Math.max(6, (bottom - top) * 0.018);
+    const cap = (bottom - top - gap * (n - 1)) / n;
     return s.lines.map((el, i) => {
       const text = el.textContent;
-      const size = Math.min(((bottom - top) * (g.wide ? 0.5 : 0.46)) / m.cap, W / emWidth(text, WMIN, BIG_W));
-      const cap = m.cap * size;
-      const y = i === 0 ? top - (g.wide ? cap * 0.07 : 0) : bottom - cap;
-      return { size, wdth: fitWdth(text, size, BIG_W, W), left: -g.stage.width * 0.0175, top: y - (m.base - m.cap) * size };
+      const size = Math.min(cap / m.cap, W / emWidth(text, WMIN, BIG_W));
+      const sy = clamp(cap / (m.cap * size), 1, 1.45);
+      const wdth = fitWdth(text, size, BIG_W, W), sx = clamp(W / (emWidth(text, wdth, BIG_W) * size), 0.9, 1.35);
+      const y = top + i * (cap + gap) + (cap - m.cap * size * sy) / 2;
+      return { size, wdth, sx, sy, left: edge, top: y - (m.base - m.cap) * size * sy };
     });
   }
   function apply(s, fits) {
     fits.forEach((f, i) => {
       const el = s.lines[i];
       el.style.fontSize = f.size.toFixed(1) + 'px';
-      el.style.left = f.left + 'px';
+      el.style.left = f.left.toFixed(1) + 'px';
       el.style.top = f.top.toFixed(1) + 'px';
+      el.firstChild.style.transform = `scale(${f.sx.toFixed(3)},${f.sy.toFixed(3)})`;
       s.target[i] = f.wdth;
     });
     pull(s, s.k);

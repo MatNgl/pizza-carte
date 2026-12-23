@@ -1,19 +1,18 @@
 // Le panneau mobile : une seule feuille, trois hauteurs.
 //   menu : toute la carte ; card : la pizza choisie ; full : la pizza en plein écran, trois lignes de texte.
 // Son bord supérieur (le trait) suit le doigt sur tout le trajet, dans les deux sens ; le contenu se fond
-// d’un état à l’autre. La couleur du panneau est peinte sous le canvas (feuilles du lavage), lequel est
-// rogné au bord du panneau : la pizza ne passe donc jamais sur le texte.
+// d’un état à l’autre. La couleur du panneau est peinte sous le canvas (feuilles du lavage) ; devant lui, un
+// verre dépoli : agrandie, la pizza passe derrière le texte, floue, et rien d’autre ne bouge.
 import { gsap } from 'gsap';
 import { clamp, h as make } from './format.js';
 
 export const ramp = (t, a, b) => { const k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
-const BLEED = 20; // la pizza peut mordre un peu sur le bord, pas plus
 const ORDER = ['full', 'card', 'menu'];
 const LABEL = {
   card: 'Voir toute la carte', menu: 'Voir la pizza en plein écran', full: 'Rouvrir le panneau de la pizza',
 };
 
-export function createPanel({ root, scene, card, menu, strip, brand, isWide, reduced, onPlace, onAt }) {
+export function createPanel({ root, card, menu, strip, brand, isWide, reduced, onPlace, onAt }) {
   const grip = make('button', { type: 'button', class: 'grip', 'aria-expanded': 'false', onclick: () => snap({ card: 'menu', menu: 'full', full: 'card' }[at]) }, make('i', {}));
   const H = { full: 1, card: 2, menu: 3 };
   const s = { h: 0 };
@@ -28,24 +27,25 @@ export function createPanel({ root, scene, card, menu, strip, brand, isWide, red
     root.style.setProperty('--card-h', h.toFixed(1) + 'px');
     root.style.setProperty('--open', t.toFixed(3));
     grip.style.transform = `translate3d(0,${(W - h).toFixed(1)}px,0)`;
+    card.info.style.transform = y(H.full - h);
+    card.info.style.opacity = u ? 1 - ramp(u, 0, 0.3) : '';
+    card.info.style.visibility = u > 0.3 ? 'hidden' : '';
     card.el.style.transform = y(H.card - h);
-    card.el.style.opacity = (1 - ramp(t, 0.12, 0.56)) * (1 - ramp(u, 0, 0.3));
-    card.el.style.visibility = t > 0.56 || u > 0.3 ? 'hidden' : '';
-    card.quiet.style.transform = y(H.full - h);
-    card.quiet.style.opacity = ramp(t, 0.5, 0.9);
+    card.el.style.opacity = (1 - ramp(t, 0.15, 0.7)) * (1 - ramp(u, 0, 0.3));
+    card.el.style.visibility = t > 0.7 || u > 0.3 ? 'hidden' : '';
     menu.el.style.transform = y(H.menu - h);
     menu.el.style.opacity = ramp(u, 0.12, 0.55);
     menu.el.style.visibility = u > 0.12 ? 'visible' : 'hidden';
     strip.style.opacity = u ? 1 - ramp(u, 0, 0.25) : '';
-    const cut = Math.max(0, h - BLEED * (1 - ramp(u, 0, 0.15))) * (1 - ramp(t, 0.3, 0.75));
-    scene.forEach((el) => { el.style.clipPath = cut > 0.5 ? `inset(0 0 ${cut.toFixed(1)}px 0)` : 'none'; });
+    root.style.setProperty('--up', u.toFixed(3));
     brand.classList.toggle('is-bare', t > 0.55);
     onPlace(t);
   }
   /** un seul état reçoit les gestes et le focus */
   function hold() {
-    const had = [card.el, card.quiet, menu.el].find((el) => el.contains(document.activeElement));
-    card.el.inert = at !== 'card'; card.quiet.inert = at !== 'full'; menu.el.inert = at !== 'menu'; strip.inert = at === 'menu';
+    const had = [card.el, card.info, menu.el].find((el) => el.contains(document.activeElement));
+    card.el.inert = at !== 'card'; card.info.inert = at === 'menu'; menu.el.inert = at !== 'menu'; strip.inert = at === 'menu';
+    root.classList.toggle('is-full', at === 'full');
     if (had?.inert) grip.focus({ preventScroll: true });
     grip.setAttribute('aria-label', LABEL[at]); grip.setAttribute('aria-expanded', at === 'menu');
   }
@@ -64,18 +64,20 @@ export function createPanel({ root, scene, card, menu, strip, brand, isWide, red
     grip, snap, place,
     get at() { return at; },
     get height() { return H[at]; },
+    get heights() { return H; },
     measure() {
       H.menu = window.innerHeight - brand.offsetHeight;
       menu.el.style.height = H.menu + 'px';
-      H.card = card.el.offsetHeight; H.full = card.quiet.offsetHeight;
+      H.full = card.info.offsetHeight;
+      H.card = H.full - parseFloat(getComputedStyle(card.info).paddingBottom) + card.el.offsetHeight;
     },
     /** après un changement de taille */
     settle() { gsap.killTweensOf(s); hold(); place(H[at]); },
     leave() { // vers la version grand écran
       gsap.killTweensOf(s);
-      for (const el of [card.el, card.quiet, menu.el, strip]) { el.inert = false; el.removeAttribute('style'); }
-      scene.forEach((el) => { el.style.clipPath = ''; }); root.style.setProperty('--card-h', '0px'); root.style.setProperty('--open', 0);
-      brand.classList.remove('is-bare');
+      for (const el of [card.el, card.info, menu.el, strip]) { el.inert = false; el.removeAttribute('style'); }
+      root.style.setProperty('--up', 0); root.style.setProperty('--card-h', '0px'); root.style.setProperty('--open', 0);
+      brand.classList.remove('is-bare'); root.classList.remove('is-full');
     },
     /* le doigt tient le bord */
     grab() { gsap.killTweensOf(s); from = s.h; if (at !== 'menu') menu.reveal(null, true); },
