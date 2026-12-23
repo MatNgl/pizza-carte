@@ -1,5 +1,12 @@
 [
  {
+  "agent": "UI",
+  "pct": 80,
+  "msg": "La carte et la pizza 3D sont réunies : la pizza chevauche son nom géant, l’attente est une boule de pâte qui s’ouvre, le carton passe derrière le bandeau sur téléphone. Reste à régler : finitions des transitions et essais sur toutes les tailles d’écran.",
+  "at": "2026-12-23T15:13:47Z",
+  "img": "ui-151347.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 12,
   "msg": "Première vraie pizza assemblée dans Blender : pâte, sauce, mozzarella et basilic définitifs ou presque. Rendu Blender fixe ; la version animée du site la reprend au fur et à mesure.",

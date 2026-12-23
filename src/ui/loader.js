@@ -37,10 +37,10 @@ export function createLoader({ reduced, onStretch }) {
       gone = true;
       return new Promise((ok) => {
         gsap.timeline({ onComplete: () => { gsap.ticker.remove(tick); el.remove(); } })
-          .to(s, { p: 1, duration: reduced() ? 0.1 : 0.55, ease: 'power2.inOut', overwrite: true })
           .add(ok)
-          .to(num, { opacity: 0, duration: 0.15 })
-          .to(svg, { scale: reduced() ? 1 : 0.2, opacity: 0, duration: 0.45, ease: 'power3.in' }, '<');
+          .to(s, { p: 1, duration: 0.2, ease: 'power2.out', overwrite: true })
+          .to(num, { opacity: 0, duration: 0.12 }, 0)
+          .to(svg, { scale: reduced() ? 1 : 0.2, opacity: 0, duration: 0.36, ease: 'power2.in' }, '<');
       });
     },
   };

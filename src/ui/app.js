@@ -54,6 +54,11 @@ canvas.after(still);
 document.getElementById('app').replaceWith(main, drawer.scrim, menu.el, live);
 
 /* ---------- géométrie réelle ---------- */
+// un peu d’air autour de la pizza : les lettres géantes doivent rester lisibles derrière elle
+const air = (i, W, H, k) => {
+  const a = Math.round(Math.min(W - i.left - i.right, H - i.top - i.bottom) * k);
+  return { top: i.top + a, right: i.right + a, bottom: i.bottom + a, left: i.left + a };
+};
 let geo = null;
 function geometry() { return geo ?? measureGeometry(); }
 function measureGeometry() {
@@ -61,15 +66,15 @@ function measureGeometry() {
   if (isWide()) {
     const left = menu.el.offsetWidth, sh = strip.offsetHeight;
     geo = { wide: true, stage: { left, top: 0, width: W - left, height: H }, big: { top: 0, bottom: H - sh - 6 },
-      insets: { top: 0, right: 0, bottom: sh, left } };
+      insets: air({ top: 0, right: 0, bottom: sh, left }, W, H, 0.055) };
   } else {
     const ch = card.el.offsetHeight, bh = brand.offsetHeight, th = tools.el.offsetHeight;
     geo = { wide: false, stage: { left: 0, top: 0, width: W, height: H - ch }, big: { top: bh + 4, bottom: H - ch - th - 2 },
-      insets: { top: bh, right: 0, bottom: ch + Math.round(th * 0.35), left: 0 } };
+      insets: air({ top: bh, right: 0, bottom: ch + Math.round(th * 0.8), left: 0 }, W, H, 0.02) };
   }
   root.style.setProperty('--card-h', (isWide() ? 0 : card.el.offsetHeight) + 'px');
   const i = geo.insets, w = W - i.left - i.right, hh = H - i.top - i.bottom;
-  geo.free = { x: i.left + w / 2, y: i.top + hh / 2, d: Math.min(w, hh) * 0.84 };
+  geo.free = { x: i.left + w / 2, y: i.top + hh / 2, d: Math.min(w, hh) * 0.92 };
   root.style.setProperty('--free-x', geo.free.x + 'px');
   root.style.setProperty('--free-y', geo.free.y + 'px');
   root.style.setProperty('--free-d', geo.free.d + 'px');
@@ -109,7 +114,7 @@ function paintNote() {
 function paintPage() {
   const p = pizzaById(state.id), t = TOKENS[p.id];
   for (const el of [menu.el, card.el, root]) setTokens(el, p.id);
-  document.querySelector('meta[name="theme-color"]').content = t.stage;
+  document.querySelector('meta[name="theme-color"]').content = isWide() ? t.stage : t.panel;
   document.title = `${p.name}, ${euros(priceOf(p, state.mode))} | Brace Viva`;
 }
 function announce() {
@@ -121,6 +126,7 @@ function announce() {
 const mid = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 let lastShow = 0, showTimer = 0;
 function showOnStage() {
+  if (standIn) { standIn = false; still.hidden = true; }
   still3d();
   if (!stageOn) return;
   clearTimeout(showTimer);
@@ -136,7 +142,7 @@ function select(id, { origin, handle } = {}) {
   markIngredient(null); stage?.highlight(null);
   const p = pizzaById(id);
   if (handle) handle.commit();
-  else wash.run(p, origin ?? (isWide() ? mid(menu.row(id).btn) : geometry().free), paintFront, { enter: !loader });
+  else wash.run(p, origin ?? (isWide() ? mid(menu.row(id).btn) : geometry().free), paintFront, { enter: !booting });
   paintPage(); writeHash(); announce();
   menu.select(id); menu.reveal(id);
   card.go(index(id));
@@ -272,12 +278,14 @@ window.addEventListener('hashchange', () => { const n = readHash(); if (n.id) { 
 
 /* ---------- scène 3D, ou image fixe à défaut ---------- */
 let stage = null, stageOn = false, loader = null, flat = false;
+let waitTimer = 0, booting = true;
+let standIn = false; // image fixe provisoire, scène encore vivante
 function still3d(again) {
-  if (!flat) return;
+  if (!flat && !standIn) return;
   const src = `${import.meta.env.BASE_URL}img/${state.id}.webp`;
   still.alt = `Pizza ${pizzaById(state.id).name}`;
   still.onerror = () => { still.hidden = true; };
-  still.onload = () => { still.hidden = false; };
+  still.onload = () => { still.hidden = !(flat || standIn); };
   if (still.getAttribute('src') !== src) still.src = src; else if (!again) return;
   gsap.fromTo(still, reduced() ? { opacity: 0 } : { opacity: 0, scale: 0.72, rotate: -38, yPercent: -14 },
     { opacity: 1, scale: 1, rotate: 0, yPercent: 0, duration: reduced() ? 0.3 : 1.1, ease: 'expo.out', delay: reduced() ? 0 : 0.18 });
@@ -293,9 +301,17 @@ const ratio = (e) => {
   const v = typeof e === 'number' ? e : e?.progress ?? e?.value ?? e?.ratio ?? (e?.total ? e.loaded / e.total : null);
   return Number.isFinite(v) ? clamp(v, 0, 1) : null;
 };
+/** la pâte de l’attente laisse la place */
 async function opened() {
+  clearTimeout(waitTimer); waitTimer = 0; booting = false;
   if (!loader) return;
-  const l = loader; await l.done(); loader = null;
+  const l = loader; loader = null; await l.done();
+}
+/** pizza longue à charger : la boule de pâte revient, mais seulement si l’attente se remarque */
+function waiting(p) {
+  if (loader) return loader.progress(p);
+  if (p >= 1) return;
+  if (!waitTimer) waitTimer = setTimeout(() => { loader = createLoader({ reduced, onStretch() {} }); loader.progress(0.05); canvas.before(loader.el); }, 450);
 }
 const hasGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 
@@ -306,14 +322,27 @@ async function startStage() {
     if (!load) return goFlat();
     const { createPizzaStage } = await load();
     stage = createPizzaStage(canvas, { quality: 'auto', reducedMotion: reduced() });
-    stage.on('progress', (e) => { const p = ratio(e); if (p != null) loader?.progress(p); });
-    stage.on('error', (e) => { console.warn('Scène 3D indisponible, image fixe affichée.', e?.message ?? ''); goFlat(); });
+    if (import.meta.env.DEV) window.__stage = stage;
+    let started = false;
+    stage.on('progress', (e) => {
+      const p = ratio(e);
+      if (p == null || (e?.id && e.id !== state.id)) return;
+      waiting(started ? p : 0.12 + p * 0.88);
+    });
+    // 'webgl' et 'init' sont définitifs ; une pizza qui ne charge pas ou un contexte perdu, non
+    stage.on('error', (e) => {
+      console.warn('Scène 3D :', e?.code ?? '', e?.message ?? '');
+      if (!e?.code || e.code === 'webgl' || e.code === 'init') return goFlat();
+      if (e.code === 'load' || e.code === 'context-lost') { opened(); standIn = true; still3d(); }
+    });
+    stage.on('restored', () => { standIn = false; still.hidden = true; });
     stage.on('hover', (e) => { const id = typeof e === 'string' ? e : e?.ingredient ?? e?.ing ?? e?.id ?? null; markIngredient(id ?? state.pin); });
-    stage.on('phase', (e) => { if ((e?.phase ?? e?.name ?? e) === 'toppings') wash.thud(); });
+    stage.on('phase', (e) => { if ((e?.phase ?? e?.name ?? e) === 'base') { started = true; opened(); setTimeout(() => wash.thud(), 640); } });
+    stage.on('settled', () => { started = true; opened(); });
     stage.setInsets(geometry().insets);
     await stage.ready;
     if (flat) return;
-    await opened();
+    loader?.progress(0.12);
     stageOn = true; showOnStage();
   } catch (err) { console.warn('Scène 3D indisponible, image fixe affichée.', err?.message ?? err); goFlat(); }
 }
@@ -333,7 +362,7 @@ export async function start() {
   if (location.hash) writeHash();
   bindSwipe();
   loader = createLoader({ reduced, onStretch: (p) => wash.pull(p) });
-  canvas.after(loader.el);
+  canvas.before(loader.el);
   root.classList.add('is-on');
   if (!reduced()) {
     gsap.from(menu.rows.map((r) => r.el), { y: 26, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.035, clearProps: 'transform,opacity' });

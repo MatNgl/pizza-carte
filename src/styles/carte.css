@@ -126,8 +126,8 @@ ol, ul { list-style: none; }
 .is-wide {
   --panel-w: max(33.333vw, 264px);
   --gut: clamp(18px, 2.3vw, 44px);
-  --name-rest: clamp(22px, min(3.75dvh, 2.36vw), 46px);
-  --name-open: clamp(38px, min(6.7dvh, 4.2vw), 86px);
+  --name-rest: clamp(22px, min(3.75dvh, 2.36vw), 64px);
+  --name-open: clamp(38px, min(6.7dvh, 4.2vw), 120px);
 }
 .is-wide .menu {
   position: fixed; left: 0; top: 0; bottom: 0; width: var(--panel-w);
@@ -138,10 +138,10 @@ ol, ul { list-style: none; }
 .is-wide .menu__scroll { margin: 0 calc(var(--gut) * -1); padding: 0 var(--gut); }
 .is-wide .menu__list { min-height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
 .is-wide .menu__foot { padding: clamp(6px, 1.2dvh, 14px) 0 clamp(10px, 1.8dvh, 20px); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
-.is-wide .row__btn { padding: clamp(4px, .75dvh, 10px) 0; }
+.is-wide .row__btn { padding: clamp(3px, .6dvh, 10px) 0; }
 .is-wide .row__btn:focus-visible { outline-offset: 2px; }
-.is-wide .menu .ing { min-height: 32px; }
-.is-wide .row__more .ings { padding: 0 0 8px; }
+.is-wide .menu .ing { min-height: 30px; }
+.is-wide .row__more .ings { padding: 0 0 4px; }
 .is-wide .card, .is-wide .scrim { display: none; }
 
 .is-wide .strip {
@@ -157,13 +157,17 @@ ol, ul { list-style: none; }
 .is-wide .strip .tools { display: flex; justify-content: space-between; gap: 20px; grid-column: 2; }
 .is-wide .strip .mode { width: clamp(250px, 22vw, 380px); grid-column: 2; }
 
+
+.is-wide .works { padding: 0; }
 /* ========== mobile et portrait ========== */
 html:not(.is-wide) {
   --gut: clamp(16px, 5vw, 44px);
   --name-rest: clamp(30px, 8.6vw, 54px);
   --name-open: clamp(46px, 14.4vw, 92px);
 }
-html:not(.is-wide) .front .brand { position: absolute; left: 0; right: 0; top: 0; padding: calc(4px + var(--safe-t)) var(--gut) 0; }
+html:not(.is-wide) .front .brand { position: absolute; left: 0; right: 0; top: 0; padding: calc(2px + var(--safe-t)) var(--gut) 2px;
+  /* bandeau plein : le couvercle du carton passe derrière sans toucher au texte */
+  background: var(--panel); color: var(--ink); }
 html:not(.is-wide) .strip { position: absolute; left: 0; right: 0; bottom: var(--card-h); padding: 0 var(--gut); pointer-events: none; }
 html:not(.is-wide) .tools { display: flex; justify-content: space-between; pointer-events: none; }
 html:not(.is-wide) .tool { pointer-events: auto; }
