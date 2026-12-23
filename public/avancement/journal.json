@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ENGINE",
+  "pct": 94,
+  "msg": "La pizza se manipule vraiment : on la tourne d'un doigt, on la voit de dessus ou presque à plat, on zoome à deux doigts là où l'on veut (jusqu'à 2,6 fois), double appui pour zoomer ou revenir. À emporter : la pizza arrive dès que le couvercle se lève. Plus de contour noir autour du salami. Encore provisoires : thon, parmesan, truffe et jambon de Parme.",
+  "at": "2026-12-23T15:53:26Z",
+  "img": "engine-155326.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 47,
   "msg": "Ortolana : première version complète avec ses vrais ingrédients.",

@@ -5,7 +5,7 @@
 // Nothing here ever throws: when WebGL is missing or something breaks, an
 // 'error' event is emitted ({ code, message }) and every method is a no-op.
 
-const EVENTS = ['progress', 'phase', 'settled', 'hover', 'error', 'restored'];
+const EVENTS = ['progress', 'phase', 'settled', 'hover', 'zoom', 'error', 'restored'];
 
 function hasWebGL2() {
   try {
@@ -64,6 +64,7 @@ export function createPizzaStage(canvas, opts = {}) {
     highlight: call('highlight'),
     setExploded: call('setExploded'),
     setInsets: call('setInsets'),
+    resetView: call('resetView'),
     pause: call('pause'),
     resume: call('resume'),
     dispose() {

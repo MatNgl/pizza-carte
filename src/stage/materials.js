@@ -35,16 +35,33 @@ const SOFT = {
   mozzarella: [0.3, '#fff0e0'], gorgonzola: [0.3, '#fff0dc'], goat_cheese: [0.3, '#fff4e6'], parmesan: [0.45, '#ffd89a'],
   basil: [0.45, '#b9e06a'], arugula: [0.45, '#b9e06a'], cherry_tomato: [0.4, '#ff6a3c'], pepper: [0.35, '#ff8a4a'],
   ham: [0.5, '#ffb09a'], prosciutto: [0.5, '#ff9a80'], red_onion: [0.45, '#ffb6cf'], tuna: [0.35, '#ffd9b8'],
-  mushroom: [0.4, '#ffe6c4'], zucchini: [0.4, '#e8f0a0'], chili: [0.35, '#ff7a5a'], salami: [0.25, '#ff7a52'],
+  mushroom: [0.4, '#ffe6c4'], zucchini: [0.4, '#e8f0a0'], chili: [0.35, '#ff7a5a'], salami: [0.3, '#ff8a5e'],
+  eggplant: [0.3, '#f0dca0'], olive: [0.12, '#ffd0a8'], caper: [0.3, '#d8dc8a'], truffle: [0.2, '#ffe0bc'],
 };
+
+/** Thin slices lie on an uneven cheese: they win over a base that pokes through by less than this. */
+const PROUD = { salami: 0.03, ham: 0.022, prosciutto: 0.022, zucchini: 0.02, eggplant: 0.02, truffle: 0.016 };
 
 export function toppingMaterial(source, model) {
   const m = source.clone();
   const [soft, tint] = SOFT[model] ?? [0.2, '#ffd0a8'];
-  const u = { uDim: { value: 0 }, uGlow: { value: 0 }, uSoft: { value: soft }, uSoftTint: { value: new THREE.Color(tint) } };
+  const u = {
+    uDim: { value: 0 }, uGlow: { value: 0 }, uSoft: { value: soft }, uSoftTint: { value: new THREE.Color(tint) },
+    uProud: { value: PROUD[model] ?? 0.006 },
+  };
   m.userData = { u };
-  m.onBeforeCompile = (s) => common(s, u);
-  m.customProgramCacheKey = () => 'topping-1';
+  m.onBeforeCompile = (s) => {
+    common(s, u);
+    // Only the depth moves, towards the eye: the picture itself is unchanged.
+    s.vertexShader = s.vertexShader
+      .replace('void main() {', 'uniform float uProud;\nvoid main() {')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+  {
+    vec4 near = projectionMatrix * vec4( mvPosition.xyz * ( 1.0 - uProud / length( mvPosition.xyz ) ), 1.0 );
+    gl_Position.z = near.z / near.w * gl_Position.w;
+  }`);
+  };
+  m.customProgramCacheKey = () => 'topping-2';
   return m;
 }
 
@@ -73,7 +90,7 @@ export function baseMaterial(source, matrix, splat, contact) {
     vec3 warm = pow( vec3( max( occ, 0.02 ) ), vec3( 0.86, 1.08, 1.2 ) );
     reflectedLight.indirectDiffuse *= warm;
     reflectedLight.indirectSpecular *= occ * occ;
-    reflectedLight.directDiffuse *= mix( vec3( 1.0 ), warm, 0.6 );
+    reflectedLight.directDiffuse *= mix( vec3( 1.0 ), warm, 0.25 );
     reflectedLight.directSpecular *= occ;
   }`);
   };

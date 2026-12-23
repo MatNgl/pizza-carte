@@ -14,7 +14,7 @@ import { PizzaActor } from './actor.js';
 import { Director } from './director.js';
 import { Lighting } from './light.js';
 import { Ground, Steam, Flour, Fade, noiseTexture } from './fx.js';
-import { Rig, solveFrame, offscreen } from './camera.js';
+import { Rig, solveFrame, offscreen, PITCH_MIN, PITCH_MAX } from './camera.js';
 import { Controls } from './controls.js';
 import { RAIN_START, RAIN_END } from './motion.js';
 import { TAU, clamp, damp, idle, nextFrame, smooth } from './util.js';
@@ -56,8 +56,12 @@ class Core {
     this.rig = new Rig();
     this.director = new Director();
     this.assets = new Assets({
-      budgetMB: coarse ? 170 : 420, maxTexture: this.low ? 1024 : 4096,
-      anisotropy: Math.min(coarse ? 4 : 8, r.capabilities.getMaxAnisotropy()),
+      budgetMB: coarse ? 170 : 420,
+      // Phones: a base weighs 64 MB with its three 2048 maps. Colour carries the look, the others are halved.
+      limits: coarse || this.low
+        ? { base: { color: 2048, data: 1024 }, prop: { color: 1024, data: 1024 }, topping: { color: 1024, data: 1024 } }
+        : { base: { color: 4096, data: 4096 }, prop: { color: 4096, data: 4096 }, topping: { color: 4096, data: 4096 } },
+      anisotropy: Math.min(8, r.capabilities.getMaxAnisotropy()),
     });
     this.light = new Lighting(r, this.scene, { shadowSize: this.low ? 1024 : coarse ? 1536 : 2048 });
     this.noise = noiseTexture();
@@ -72,7 +76,7 @@ class Core {
     this.mode = 'table'; this.exploded = false; this.focused = null;
     this.insets = { top: 0, right: 0, bottom: 0, left: 0 };
     this.run = 0; this.time = 0;
-    this.yaw = 0; this.yawVel = 0; this.idleAmount = 0; this.calm = 0;
+    this.yaw = 0; this.yawVel = 0; this.pitchVel = 0; this.idleAmount = 0; this.calm = 0;
     this.wanted = null; this.playing = null;
     this.paused = false; this.lost = false; this.dirty = true;
   }
@@ -83,10 +87,17 @@ class Core {
     const { canvas } = this;
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(canvas);
     this.controls = new Controls(canvas, {
-      grab: () => { this.calm = 0; this.yawVel = 0; },
-      drag: (dx, dy) => { this.calm = 0; this.yaw += dx; this.rig.user.pitch = clamp(this.rig.user.pitch + dy, 20 * DEG - this.rig.frame.pitch, 82 * DEG - this.rig.frame.pitch); },
-      release: (v) => { this.yawVel = this.reduced ? 0 : v; },
-      zoom: (k) => { this.calm = 0; this.rig.user.zoom = clamp(this.rig.user.zoom * k, 0.85, 1.5); },
+      grab: () => { this.calm = 0; this.yawVel = 0; this.pitchVel = 0; },
+      drag: (dx, dy) => { this.calm = 0; this.yaw += dx; this.#tilt(dy); this.#viewChanged(); },
+      release: (vx, vy) => { this.yawVel = this.reduced ? 0 : vx; this.pitchVel = this.reduced ? 0 : vy; },
+      pinch: (k, x, y, dx, dy) => { this.calm = 0; this.rig.lens.pinch(k, x, y, dx, dy); this.#viewChanged(); },
+      pinchEnd: () => { this.rig.lens.settle(); this.#viewChanged(); },
+      wheel: (k, x, y) => { this.calm = 0; const { lens } = this.rig; lens.zoomTo(lens.to.z * k, x, y, 18); this.#viewChanged(); },
+      doubleTap: (x, y) => {
+        this.calm = 0; const { lens } = this.rig;
+        if (lens.to.z > 1.1 || lens.to.z < 0.95) return this.resetView();
+        lens.zoomTo(2.1, x, y, this.reduced ? 1e3 : 8); this.#viewChanged();
+      },
       hover: (e) => { this.hoverAt = e ? { x: e.clientX, y: e.clientY } : null; this.hoverDirty = true; },
       parallax: (x, y) => { if (this.reduced) return; this.rig.drift.tx = x; this.rig.drift.ty = y; this.wake(); },
     });
@@ -110,7 +121,8 @@ class Core {
     const raw = this.last ? now - this.last : 16.7;
     this.last = now;
     this.watchSpeed(raw);
-    if (!this.awake()) return;
+    if (!this.awake()) { this.sharpen(true); return; }
+    this.sharpen(false);
     // A slow frame slows the scene down instead of jumping.
     this.step(Math.min(raw, 90) / 1000);
     this.render();
@@ -119,15 +131,49 @@ class Core {
   awake() {
     if (this.dirty || this.director.busy() || this.controls.dragging || this.hoverDirty) return true;
     const d = this.rig.drift;
-    if (this.rig.moving) return true;
+    if (this.rig.moving || this.rig.lens.moving || this.untilt || Math.abs(this.pitchVel) > 0.002) return true;
     if (Math.abs(this.yawVel) > 0.001 || Math.abs(d.tx - d.x) + Math.abs(d.ty - d.y) > 0.002) return true;
     return this.idleAmount > 0.01 || this.idleTarget() > 0;
   }
   wake() { this.dirty = true; }
 
+  /** At rest nothing is drawn any more, so the last picture can afford more pixels. */
+  sharpen(on) {
+    if (!!this.sharp === on || (on && (!this.actor || this.low))) return;
+    this.sharp = on;
+    this.resize();
+    if (on) { this.render(); this.dirty = false; }
+  }
+
+  // ---------------------------------------------------------------- the visitor's own view
+
+  #tilt(d) {
+    const { user, frame } = this.rig;
+    // with an open box, stay high enough to see over its front
+    const low = this.mode === 'box' ? 24 * DEG : PITCH_MIN;
+    user.pitch = clamp(user.pitch + d, low - frame.pitch, PITCH_MAX - frame.pitch);
+    this.untilt = false;
+  }
+  get zoomed() { return this.rig.lens.to.z > 1.12; }
+  #viewChanged() {
+    const { lens } = this.rig; const { insets, rig: { view } } = this;
+    this.viewArea = (view.w - insets.left - insets.right) * (view.h - insets.top - insets.bottom);
+    const zoom = Math.round(lens.to.z * 100) / 100;
+    if (zoom === this.zoomSent) return;
+    this.zoomSent = zoom;
+    this.emit('zoom', { zoom, zoomed: this.zoomed });
+  }
+  /** Back to the framing of the page, smoothly. */
+  resetView() {
+    this.rig.lens.reset(this.reduced ? 1e3 : 7);
+    this.untilt = true; this.pitchVel = 0; this.dirty = true;
+    this.#viewChanged();
+  }
+
   /** Phones rest after a while: rotation and steam fade out, then rendering stops. */
   idleTarget() {
     if (!this.actor || this.reduced) return 0;
+    if (this.zoomed && !this.director.busy('main')) return 0; // inspecting: hold still, no steam in the way
     return this.mobile && this.calm > 25 ? 0 : 1;
   }
 
@@ -143,22 +189,22 @@ class Core {
     this.time += dt; this.calm += dt;
     this.director.tick(dt);
     const { rig, fx } = this;
-    rig.follow(dt);
-    this.idleAmount += (this.idleTarget() - this.idleAmount) * damp(1.2, dt);
+    rig.follow(dt); rig.lens.follow(dt);
+    this.idleAmount += (this.idleTarget() - this.idleAmount) * damp(this.zoomed ? 3.5 : 1.2, dt);
     if (!this.controls?.dragging) {
       if (!this.director.busy('yaw')) {
         if (this.mode === 'box' && !this.reduced) {
           // the lid is at the back: come back to the front and sway
           const front = Math.round(this.yaw / TAU) * TAU + BOX_FRONT + Math.sin(this.time * 0.32) * 0.16 * this.idleAmount;
-          const pull = this.calm > 2.5 ? 1 : 0;
+          const pull = this.calm > 8 && !this.zoomed ? 1 : 0;
           this.yawVel += (pull * (front - this.yaw) * 1.1 - this.yawVel) * damp(2.2, dt);
         } else {
           this.yawVel += ((this.reduced ? 0 : 0.1 * this.idleAmount) - this.yawVel) * damp(2.4, dt);
         }
         this.yaw += this.yawVel * dt;
       }
-      const back = this.calm > 5 ? damp(0.8, dt) : 0;
-      rig.user.pitch -= rig.user.pitch * back; rig.user.zoom += (1 - rig.user.zoom) * back;
+      if (Math.abs(this.pitchVel) > 0.002) { this.#tilt(this.pitchVel * dt); this.pitchVel *= 1 - damp(4.5, dt); }
+      if (this.untilt) { rig.user.pitch -= rig.user.pitch * damp(this.reduced ? 1e3 : 5, dt); if (Math.abs(rig.user.pitch) < 0.0008) { rig.user.pitch = 0; this.untilt = false; } }
     }
     const d = rig.drift; const k = damp(3.5, dt);
     d.x += (d.tx - d.x) * k; d.y += (d.ty - d.y) * k;
@@ -203,14 +249,15 @@ class Core {
 
   resize() {
     const w = this.canvas.clientWidth || innerWidth; const h = this.canvas.clientHeight || innerHeight;
-    const dpr = Math.min(devicePixelRatio || 1, this.dprCap) * DPR_STEPS[this.dprStep];
+    let dpr = Math.min(devicePixelRatio || 1, this.dprCap) * DPR_STEPS[this.dprStep];
+    if (this.sharp) dpr = Math.max(dpr, Math.min(clamp(devicePixelRatio || 1, 2, 3), Math.sqrt(7e6 / (w * h))));
     const v = this.rig.view; const moved = v.w !== w || v.h !== h;
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
     v.w = w; v.h = h;
     if (moved) this.reframe(this.actor ? 0.35 : 0);
     this.dirty = true;
-    if (!this.manual && this.actor && !this.lost && !this.paused) this.render(); // setSize clears the canvas
+    if (!this.manual && this.actor && !this.lost && !this.paused && !this.sharp) this.render(); // setSize clears the canvas
   }
 
   // ---------------------------------------------------------------- framing
@@ -229,6 +276,9 @@ class Core {
     const n = { top: 0, right: 0, bottom: 0, left: 0, ...i };
     if (Object.keys(n).every((k) => Math.abs(n[k] - this.insets[k]) < 0.25)) return;
     this.insets = n;
+    // The panel comes back over a zoomed pizza: return to the plain framing.
+    const { view, lens } = this.rig; const area = (view.w - n.left - n.right) * (view.h - n.top - n.bottom);
+    if (lens.to.z !== 1 && area < this.viewArea * 0.8) this.resetView();
     // A burst of calls is a panel being dragged: stick to it. A single call is a change of layout: glide.
     const now = performance.now(); const live = now - (this.insetsAt ?? -1e4) < 140;
     this.insetsAt = now;
@@ -266,6 +316,7 @@ class Core {
     const box = mode === 'box';
     this.director.stop('main');
     this.mode = mode; this.calm = 0;
+    this.resetView();
     this.#clearFocus();
 
     const ready = this.assets.keysFor(pizza, box).every((k) => this.assets.has(k));
@@ -292,7 +343,6 @@ class Core {
     leave();
     this.actor = actor;
     this.yaw = box ? BOX_FRONT : 0; this.yawVel = 0;
-    this.rig.user.zoom = 1;
     const gap = box && [...this.leaving].some((a) => a.s.boxVisible > 0) ? 0.42 : 0.2; // two boxes must not cross
     const wait = gone ? clamp(gap - (this.time - gone), 0, gap) : 0;
     this.#recolour(pizza, 0.6);
@@ -388,12 +438,12 @@ class Core {
 
   #enterBox(actor, wait) {
     const { s } = actor; const { cine } = this.rig; const { fx, director } = this;
-    const drop = 1.26; const hit = drop + 0.5;
+    const drop = 0.9; const fall = 0.52; const hit = drop + fall; // enters the frame as the lid passes vertical, above its arc
     // Wide enough to show the whole printed lid, then the camera closes in on the pizza.
     const reveal = this.#reveal(actor.box);
     Object.assign(s, {
       boxVisible: 1, boxX: this.#offX(reveal), boxY: 0, boxZ: 0.2, boxYaw: 2.5, lid: 0, lidFlex: 0,
-      visible: 0, x: 0, y: 2.7, z: 0, yaw: -4.6, tiltX: 0.3, tiltZ: 0.1, scale: 0.97, squash: 0, ground: 1, inBox: 1, rain: RAIN_START, explode: 0,
+      visible: 0, x: 0, y: 3.6, z: 0, yaw: -4.6, tiltX: 0.3, tiltZ: 0.1, scale: 0.97, squash: 0, ground: 1, inBox: 1, rain: RAIN_START, explode: 0,
     });
     this.#rain(actor, wait + hit - 0.5);
     return director.play('main', (tl) => {
@@ -411,7 +461,7 @@ class Core {
         .to(cine, { zoom: 1, duration: 1.75, ease: 'power2.inOut' }, 'in+=1.05')
         .set(s, { visible: 1 }, `in+=${drop}`)
         .call(() => this.#phase('base', actor), null, `in+=${drop}`);
-      this.#dropIn(tl, s, `in+=${drop}`, 0.5);
+      this.#dropIn(tl, s, `in+=${drop}`, fall, 'power1.in');
       tl.to(s, { yaw: 0, duration: 2.3, ease: 'expo.out' }, `in+=${drop}`)
         .to(s, { scale: 1, duration: 0.5 }, `in+=${drop}`)
         .call(() => this.#phase('steam', actor), null, `in+=${hit + 0.9}`)
@@ -428,11 +478,11 @@ class Core {
       .to(s, { lidFlex: 0, duration: 0.9, ease: 'elastic.out(1.1,0.22)' }, '>');
   }
 
-  #dropIn(tl, s, at, d) {
+  #dropIn(tl, s, at, d, ease = 'power2.in') {
     tl.addLabel('drop', at);
     const after = `drop+=${d}`;
     tl.to(s, { x: 0, z: 0, duration: d * 0.8, ease: 'power2.out' }, at)
-      .to(s, { y: 0, duration: d, ease: 'power2.in' }, at)
+      .to(s, { y: 0, duration: d, ease }, at)
       .to(s, { tiltX: 0, tiltZ: 0, duration: d, ease: 'power2.inOut' }, at)
       .to(s, { squash: 0.11, duration: 0.06, ease: 'power2.out' }, after)
       .to(s, { squash: 0, duration: 0.55, ease: 'elastic.out(1,0.4)' }, '>');
@@ -507,6 +557,7 @@ class Core {
       if (run !== this.run) return 'interrupted';
     }
     this.mode = mode; this.calm = 0;
+    this.resetView();
     this.director.stop('main');
     const front = Math.round(this.yaw / TAU) * TAU + (mode === 'box' ? BOX_FRONT : 0);
     this.director.play('yaw', (tl) => tl.to(this, { yaw: front, duration: 0.9, ease: 'power2.inOut' }));
@@ -548,8 +599,8 @@ class Core {
         .to(s, { boxYaw: 0, duration: 1.1, ease: 'power3.out' }, 0.18)
         .call(() => this.#phase('lid', actor), null, 0.8);
       this.#openLid(tl, s, 0.8);
-      tl.set(s, { inBox: 1 }, 0.9).call(() => this.#phase('base', actor), null, 1.24);
-      this.#dropIn(tl, s, 1.24, 0.46);
+      tl.set(s, { inBox: 1 }, 0.9).call(() => this.#phase('base', actor), null, 1.1);
+      this.#dropIn(tl, s, 1.1, 0.46);
       tl.to(fx, { steam: 1.1, duration: 0.7, ease: 'power2.out' }, 1.5).set({}, {}, Math.max(2.4, rain));
     });
   }
@@ -618,6 +669,7 @@ class Core {
   #clearFocus() { if (this.focused) this.highlight(null); this.focused = null; }
 
   setExploded(on) {
+    if (this.exploded !== !!on) this.resetView();
     this.exploded = !!on; this.calm = 0;
     if (!this.actor) return;
     this.reframe(1.1);

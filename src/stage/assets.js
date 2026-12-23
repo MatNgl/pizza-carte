@@ -14,6 +14,25 @@ export function texturesOf(material) {
   return [...new Set(TEX_SLOTS.map((k) => material[k]).filter(Boolean))];
 }
 
+/** Replaces the image of a texture source by a smaller one and frees the original. */
+async function shrink(source, max) {
+  const im = source.data;
+  if (!im?.width || Math.max(im.width, im.height) <= max) return;
+  const k = max / Math.max(im.width, im.height);
+  const w = Math.round(im.width * k); const h = Math.round(im.height * k);
+  let small = null;
+  try {
+    small = await createImageBitmap(im, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  } catch { /* resize options not supported */ }
+  if (small?.width !== w) {
+    small?.close?.();
+    small = document.createElement('canvas'); small.width = w; small.height = h;
+    const g = small.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, w, h);
+  }
+  source.data = small; source.needsUpdate = true;
+  im.close?.();
+}
+
 class Missing extends Error {}
 
 /** Fetch that tells "not there" (404, or an HTML fallback page) from a network failure. */
@@ -34,9 +53,9 @@ async function withRetry(fn) {
 
 export class Assets {
   entries = new Map();
-  constructor({ budgetMB, maxTexture, anisotropy }) {
+  constructor({ budgetMB, limits, anisotropy }) {
     this.budget = budgetMB * 1048576;
-    this.maxTexture = maxTexture;
+    this.limits = limits;
     this.anisotropy = anisotropy;
     this.loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   }
@@ -97,16 +116,18 @@ export class Assets {
     return gltf.scene;
   }
 
-  #finish(value, geometries, materials) {
-    const textures = new Set();
+  /** limit: largest side in pixels, { color, data } (data = normal, roughness, occlusion...). */
+  async #finish(value, geometries, materials, limit = this.limits.topping) {
+    const textures = new Set(); const sources = new Map(); // some textures share one image
     let bytes = 0;
-    for (const m of materials) for (const t of texturesOf(m)) textures.add(t);
-    for (const t of textures) {
-      this.#shrink(t);
-      t.anisotropy = this.anisotropy;
-      const im = t.image;
-      if (im?.width) bytes += im.width * im.height * 5.34;
+    for (const m of materials) for (const t of texturesOf(m)) {
+      textures.add(t);
+      const max = t === m.map ? limit.color : limit.data;
+      sources.set(t.source, Math.max(max, sources.get(t.source) ?? 0));
     }
+    await Promise.all([...sources].map(([s, max]) => shrink(s, max)));
+    for (const t of textures) { t.anisotropy = this.anisotropy; t.needsUpdate = true; }
+    for (const { data: im } of sources.keys()) if (im?.width) bytes += im.width * im.height * 5.34;
     for (const g of geometries) for (const a of Object.values(g.attributes)) bytes += a.array.byteLength;
     return Object.assign(value, {
       bytes,
@@ -118,22 +139,13 @@ export class Assets {
       },
     });
   }
-  #shrink(t) {
-    const im = t.image;
-    if (!im?.width || im.width <= this.maxTexture) return;
-    const c = document.createElement('canvas');
-    c.width = this.maxTexture; c.height = Math.round((im.height * this.maxTexture) / im.width);
-    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
-    if (t.flipY === false && im instanceof ImageBitmap) { g.drawImage(im, 0, 0, c.width, c.height); im.close(); } else g.drawImage(im, 0, 0, c.width, c.height);
-    t.image = c; t.needsUpdate = true;
-  }
 
   async #base(name) {
     try {
       const scene = await this.#gltf(`models/base/${name}.glb`);
       let mesh = null;
       scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
-      return this.#finish({ geometry: mesh.geometry, material: mesh.material, matrix: mesh.matrixWorld.clone() }, [mesh.geometry], [mesh.material]);
+      return this.#finish({ geometry: mesh.geometry, material: mesh.material, matrix: mesh.matrixWorld.clone() }, [mesh.geometry], [mesh.material], this.limits.base);
     } catch (e) {
       if (!(e instanceof Missing)) throw e;
       const p = placeholderBase(name);
@@ -183,7 +195,7 @@ export class Assets {
     }
     const g = new Set(); const m = new Set();
     scene.traverse((o) => { if (o.isMesh) { g.add(o.geometry); m.add(o.material); } });
-    return this.#finish({ scene, placeholder }, [...g], [...m]);
+    return this.#finish({ scene, placeholder }, [...g], [...m], this.limits.prop);
   }
 
   async #texture(path) {

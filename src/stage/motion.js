@@ -5,9 +5,9 @@ import { rng, TAU, smooth, clamp } from './util.js';
 
 const KIND = {
   basil: 'leaf', arugula: 'leaf', parmesan: 'flake', truffle: 'flake',
-  mozzarella: 'pool', gorgonzola: 'pool', goat_cheese: 'thud', tuna: 'thud', mushroom: 'thud', pepper: 'thud',
+  mozzarella: 'pool', gorgonzola: 'pool', goat_cheese: 'slab', tuna: 'thud', mushroom: 'thud', pepper: 'strip',
   salami: 'slap', zucchini: 'slap', eggplant: 'slap', ham: 'drape', prosciutto: 'drape',
-  olive: 'bounce', caper: 'bounce', cherry_tomato: 'bounce', chili: 'bounce', red_onion: 'ring',
+  olive: 'bounce', caper: 'seed', cherry_tomato: 'bounce', chili: 'hoop', red_onion: 'ring',
 };
 
 // dur: fall time · h: drop height · spin: tumble in rad · hop: rebound height ·
@@ -17,9 +17,13 @@ const FEEL = {
   flake: { dur: 0.68, h: 2.0, spin: 5, hop: 0.018, sq: 0, sway: 0.08, hit: 0, end: 0.4 },
   pool: { dur: 0.46, h: 2.4, spin: 0.5, hop: 0, sq: 1, sway: 0, hit: 0.5, end: 0.75 },
   thud: { dur: 0.46, h: 2.3, spin: 3.4, hop: 0.03, sq: 0.2, sway: 0.03, hit: 0.5, end: 0.5 },
-  slap: { dur: 0.48, h: 2.4, spin: 4.2, hop: 0.022, sq: 0.1, sway: 0.02, hit: 0.9, end: 0.5 },
+  slap: { dur: 0.5, h: 2.4, spin: 3.8, hop: 0.016, sq: 0.16, sway: 0.02, hit: 0.9, end: 0.5 },
   drape: { dur: 0.62, h: 2.1, spin: 1.5, hop: 0, sq: 0.55, sway: 0.08, hit: 0.6, end: 0.7 },
   bounce: { dur: 0.42, h: 2.2, spin: 7, hop: 0.085, sq: 0.08, sway: 0.03, hit: 0.15, end: 0.6 },
+  slab: { dur: 0.44, h: 2.4, spin: 1.5, hop: 0.012, sq: 0.24, sway: 0, hit: 1, end: 0.55 },       // round of goat cheese: heavy, soft, lands flat
+  strip: { dur: 0.52, h: 2.2, spin: 2.8, hop: 0.012, sq: 0.38, sway: 0.05, hit: 0.35, end: 0.6 },  // roasted pepper: limp
+  seed: { dur: 0.4, h: 2.1, spin: 8, hop: 0.055, sq: 0, sway: 0.02, hit: 0, end: 0.5 },
+  hoop: { dur: 0.46, h: 2.1, spin: 6, hop: 0.04, sq: 0.06, sway: 0.05, hit: 0.05, end: 0.5 },
   ring: { dur: 0.6, h: 2.0, spin: 5.5, hop: 0.03, sq: 0.1, sway: 0.08, hit: 0.1, end: 0.5 },
 };
 
