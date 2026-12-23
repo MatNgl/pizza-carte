@@ -6,7 +6,7 @@ def basil_leaf(L, W, seed, kappa, across, asym=0., share=None, ds=.0092, xf=None
     # outline: ovate, pointed tip, faintly toothed. y=0 at blade base, petiole goes to -pet
     t = np.linspace(0, 1, 90)
     prof = (np.sin(np.pi * t ** .72) ** .78) * (1 - .18 * t)
-    prof = np.where(t > .82, prof * (1 - .25 * (np.maximum(t - .82, 0) / .18) ** 1.5), prof)
+    prof = np.where(t > .72, prof * (1 - .34 * sstep(.72, .97, t)), prof)
     prof /= prof.max()
     mx = lambda y: asym * L * .10 * np.sin(np.pi * np.clip(y / L, 0, 1)) * 1.0      # curved midrib
     pw = .0052
@@ -48,7 +48,7 @@ def basil_leaf(L, W, seed, kappa, across, asym=0., share=None, ds=.0092, xf=None
             col = mix(col, rgb('86ad3a'), .55 * np.clip(fbm(X, Y, 5, seed + 7, 2), 0, 1))
             col = mix(col, rgb('2c5714'), .22 * np.exp(-(ds_ / .0055) ** 2) * (1 - vs))
             col = mix(col, rgb('86a94c'), np.clip(.30 * vs + .12 * vt, 0, 1)); col = mix(col, rgb('9dbb63'), np.clip(vm * (.8 - .5 * tm), 0, 1))
-            col = mix(col, rgb('8fb04e'), .55 * (1 - sstep(.0005, .0032, D)) * blade)                     # thin lit margin
+            col = mix(col, rgb('86a848'), .35 * (1 - sstep(.0002, .0018, D)) * blade)                     # thin lit margin
             br = sstep(.35, .8, fbm(X, Y, 14, seed + 20, 3)) * (1 - sstep(0, .012, D)); col = mix(col, rgb('4a4a1a'), .5 * br)
             rough = .36 + .10 * fbm(X, Y, 30, seed, 3) + .14 * vm + .06 * (1 - q2)
         else:
@@ -57,8 +57,8 @@ def basil_leaf(L, W, seed, kappa, across, asym=0., share=None, ds=.0092, xf=None
             rough = .62 + 0 * X
         col = mix(rgb('8aa84f') * (1 - .12 * fbm(X, Y, 60, 3)[..., None]), col, sstep(-.006, .014, Y))
         return dict(col=col, rough=rough, h=h)
-    th = lambda x, y: .0042 + .0062 * np.exp(-((x - mx(y)) / .006) ** 2) * (1 - .8 * np.clip(y / L, 0, 1))
-    return Slab(cont, paint, th=th, mid=spine_mid(kappa, across, twist=twist), ds=ds, rim=.6, rows=1, follow=True, kbot=.5, share=share, xf=xf, margin=.012)
+    th = lambda x, y: .0026 + .0070 * np.exp(-((x - mx(y)) / .006) ** 2) * (1 - .8 * np.clip(y / L, 0, 1))
+    return Slab(cont, paint, th=th, mid=spine_mid(kappa, across, twist=twist), ds=ds, rim=.4, rows=1, follow=True, kbot=.5, share=share, xf=xf, margin=.012)
 
 def basil():
     def cross(k, w, amp, f, ph, fold=0., kl=0.):
@@ -69,13 +69,13 @@ def basil():
             e = (np.abs(x) / w) ** 2
             return xx, zz + fold * (np.sqrt(x * x + .0002) - .0141) + amp * e * np.sin(f * y + ph + (x > 0) * 1.7)
         return g
-    a = basil_leaf(.33, .215, 11, lambda y: -2.6 + 9 * np.exp(-((y - .02) / .05) ** 2) - 1.5 * sstep(.2, .33, y), cross(-6.5, .1, .012, 26, .4, .28), asym=.7)
+    a = basil_leaf(.33, .215, 11, lambda y: -1.8 + 9 * np.exp(-((y - .02) / .05) ** 2) - 1.5 * sstep(.2, .33, y), cross(-6.5, .1, .012, 26, .4, .28), asym=.7)
     b = basil_leaf(.285, .175, 23, lambda y: 2.2 + 3 * sstep(.15, .3, y), cross(1.5, .085, .010, 30, 2.0, .62, 2.5), asym=-.8, twist=1.0)
     c = basil_leaf(.375, .235, 37, lambda y: -1.2 - 3 * sstep(.24, .36, y) + 4 * np.exp(-((y - .10) / .05) ** 2), cross(-4.5, .115, .016, 21, 1.1, .12, 3.0), asym=.5, twist=-.9)
     # sprig: three leaves around one stem, reusing the painted leaves with other bends
     s1 = basil_leaf(.33, .215, 11, lambda y: -4.2 + 14 * np.exp(-((y + .01) / .04) ** 2), cross(-5, .1, .010, 26, 1.4, .35), asym=.7, share=a, ds=.0125, xf=euler(.10, .1, .5, 1, (-.012, .015, .012)))
     s2 = basil_leaf(.285, .175, 23, lambda y: -3.0 + 14 * np.exp(-((y + .01) / .04) ** 2), cross(-3, .085, .012, 30, 2.6, .5), asym=-.8, share=b, ds=.0125, xf=euler(.16, -.1, -1.45, .95, (.012, 0, .014)))
-    s3 = basil_leaf(.285, .175, 23, lambda y: 1.5 + 5 * np.exp(-((y - .02) / .05) ** 2), cross(6, .085, .010, 30, .6, .8), asym=-.8, share=b, ds=.0125, xf=euler(.55, .15, -.35, .62, (.0, .012, .022)))
+    s3 = basil_leaf(.285, .175, 23, lambda y: 1.5 + 5 * np.exp(-((y - .02) / .05) ** 2), cross(6, .085, .010, 30, .6, .8), asym=-.8, share=b, ds=.0125, xf=euler(.30, .15, -.35, .60, (.0, .012, .018)))
     bake('basil', {'a': [a], 'b': [b], 'c': [c], 'd': [s1, s2, s3]}, ao_dist=.06)
 
 BUILD = {'basil': basil}

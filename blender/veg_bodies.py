@@ -10,7 +10,7 @@ def section(v, w, h, p=.62):
     return w / 2 * np.sign(c) * np.abs(c) ** p, h / 2 * np.sign(s) * np.abs(s) ** p
 
 # ================================================================= olives
-OL = dict(skin0='140d12', skin1='34202c', skin2='5b3a34', cut0='6d4c42', cut1='94705a', pit='3a2420')
+OL = dict(skin0='140d12', skin1='34202c', skin2='5b3a34', cut0='54393b', cut1='8b6a5b', pit='3a2420')
 
 def olive_ring(R, wall, h, seed, oval=.1, tilt=(0, 0), skew=0., pinch=0., xf=None):
     def P(u, v):
@@ -31,8 +31,8 @@ def olive_ring(R, wall, h, seed, oval=.1, tilt=(0, 0), skew=0., pinch=0., xf=Non
         ct = mix(ct, rgb('4a2a30'), .8 * rim); ct = mix(ct, rgb('3a241c'), .35 * sstep(.1, .7, fbm3(Q, 40, seed + 9, 3)))
         col = mix(sk, ct, cut); col = mix(col, rgb(OL['pit']), .7 * hole); col = col * (1 + .07 * fine[..., None])
         wr = ridge(fbm3(Q * [1, 1, .55], 34, seed + 12, 3)) ** 3
-        h_ = .0016 * n + .0007 * n1 + .00018 * fine - .0014 * wr * (1 - cut) + .0009 * edge - .0008 * cut * n1
-        rough = np.where(cut > .5, .40, .20) + .10 * n1 + .10 * hole
+        h_ = .0016 * n + .0009 * n1 + .0003 * fine - .0014 * wr * (1 - cut) + .0009 * edge - .0008 * cut * n1
+        rough = np.where(cut > .5, .33, .20) + .10 * n1 + .10 * hole
         return dict(col=col, rough=rough, h=h_)
     f = euler(tilt[0], tilt[1], 0) if any(tilt) else None
     return Tube(P, paint, 50, 18, (2 * math.pi * R, 2 * (wall + h)), wrap=True, xf=f if xf is None else xf)
@@ -233,16 +233,17 @@ def tomato_half(R, depth, seed, nl=3, up=True, sx=1., tilt=(0, 0), burn=.4):
             q = -k * np.log(np.exp(-side / k) + np.exp(-rin / k) + np.exp(-rout / k) + 1e-9); f = np.maximum(f, q)
         f = f + .0022 * n; g = sstep(-.0035, .0025, f); wall_ = np.exp(-((f + .001) / .0028) ** 2)
         sd, su = seeds_field(X, Y, S); s1 = sstep(-.02, .25, sd) * g; halo = sstep(-.75, .0, sd) * g
-        fib = .5 + .5 * n2(A * 14, r * 3, 1, seed + 8)
-        flesh = mix(rgb('c93a1c'), rgb('e0633a'), np.clip(.5 + .7 * n + .25 * (fib - .5), 0, 1)); core = sstep(.30, .08, r + .06 * n); flesh = mix(flesh, rgb('eda27a'), .65 * core)
-        flesh = mix(flesh, rgb('b01c0c'), .75 * sstep(.86, .97, r)); flesh = mix(flesh, rgb('ef9a72'), .35 * wall_)
+        fib = .5 + .5 * n2(np.cos(A) * 5 + 9, np.sin(A) * 5 + r * 1.2, 1, seed + 8); fib = .5 + (fib - .5) * sstep(.12, .4, r)
+        flesh = mix(rgb('bf2f13'), rgb('d9532a'), np.clip(.5 + .7 * n + .25 * (fib - .5), 0, 1)); core = sstep(.30, .08, r + .06 * n); flesh = mix(flesh, rgb('eda27a'), .65 * core)
+        flesh = mix(flesh, rgb('b01c0c'), .75 * sstep(.86, .97, r)); flesh = mix(flesh, rgb('ea8a5c'), .32 * wall_)
         gel = mix(rgb('9c1c08'), rgb('cc4a12'), np.clip(.5 + .8 * n, 0, 1)); gel = mix(gel, rgb('b8791c'), .40 * halo); gel = mix(gel, rgb('6e1004'), .4 * sstep(.012, .0, f) )
         sdc = mix(rgb('e6c67c'), rgb('c99544'), np.clip(.5 + .5 * su + .5 * n1, 0, 1)); col = mix(mix(flesh, gel, g), sdc, .88 * s1)
         b = np.clip(sstep(.90, 1.0, r + .05 * n) * .6 + sstep(.2, .8, fbm(X, Y, 14, seed + 12, 4)) * (1 - g * .7), 0, 1) * burn * 1.4; col = mix(col, rgb('7a2008'), .7 * np.clip(b, 0, 1)); col = mix(col, rgb('1f0c06'), .8 * sstep(.6, 1, b + .2 * n1))
         col = np.where((D < 0)[..., None], mix(rgb('9e1408'), rgb('c4240e'), np.clip(.5 + n, 0, 1)), col)
         dish = -.010 * (1 - r ** 2)
         h = dish + .0016 * n + .0006 * n1 + .00018 * fine - .0052 * g * (1 - .45 * halo) + .0042 * s1 + .0010 * wall_ + .0005 * (fib - .5) * (1 - g)
-        return dict(col=col, rough=np.clip(.34 - .22 * g + .08 * n1 + .06 * s1 + .12 * sstep(.5, 1, b), .06, 1), h=h)
+        h = h * sstep(.0, .008, D)
+        return dict(col=col, rough=np.clip(.38 - .26 * g + .08 * n1 + .06 * s1 + .12 * sstep(.5, 1, b), .06, 1), h=h)
     Z = -1 if up else 1; Rm = R * 1.62                                    # dome unrolled: azimuthal equidistant disc
     dc = blob(Rm, 150, 0, 0)
     def dome(x, y):
@@ -252,24 +253,25 @@ def tomato_half(R, depth, seed, nl=3, up=True, sx=1., tilt=(0, 0), burn=.4):
         return np.stack([rr * bul * ra * np.cos(a), rr * bul * ra * np.sin(a), z], -1)
     def skin(c):
         X, Y = c.X, c.Y; q = np.hypot(X, Y) / Rm; A = np.arctan2(Y, X); n = fbm(X, Y, 8, seed + 20, 4); n1 = fbm(X, Y, 38, seed + 23, 4); fine = fbm(X, Y, 170, seed + 26, 3)
-        col = mix(rgb('a31208'), rgb('cf2e10'), np.clip(.5 + .8 * n, 0, 1)); col = mix(col, rgb('e0641c'), .45 * sstep(.1, .7, fbm(X, Y, 10, seed + 29, 3))); spk = sstep(.5, .75, fbm(X, Y, 150, seed + 30, 2)); col = mix(col, rgb('e2702a'), .25 * spk)
+        col = mix(rgb('a31208'), rgb('cf2e10'), np.clip(.5 + .8 * n, 0, 1)); col = mix(col, rgb('e0641c'), .45 * sstep(.1, .7, fbm(X, Y, 10, seed + 29, 3))); spk = sstep(.5, .75, fbm(X, Y, 150, seed + 30, 2)); col = mix(col, rgb('de5a20'), .10 * spk)
         wx = X + .012 * n; wy = Y + .012 * n1
         wr = ridge(fbm(wx, wy, 13, seed + 31, 2)) ** 3; wr2 = ridge(fbm(wx, wy, 30, seed + 34, 2)) ** 3; m = sstep(1.0, .9, q) if not up else 1 - .5 * sstep(.8, 1, q)
         b = np.clip(sstep(.42, .85, fbm(X, Y, 8, seed + 37, 4) + .30 * sstep(.55, .0, q)) * burn * 2.0, 0, 1) if not up else np.zeros_like(X)
-        col = mix(col, rgb('6a1406'), .35 * wr + .55 * sstep(.05, .5, b)); col = mix(col, rgb('170a06'), .9 * sstep(.45, .85, b + .2 * n1))
-        h = m * (.0050 * n - .0050 * wr - .0018 * wr2 + .0006 * n1 + .0001 * fine)
+        col = mix(col, rgb('7a1a08'), .16 * wr + .55 * sstep(.05, .5, b)); col = mix(col, rgb('170a06'), .9 * sstep(.45, .85, b + .2 * n1))
+        lip = np.exp(-((q - .93) / .05) ** 2); wr3 = ridge(n2(np.cos(A) * 9 + 3, np.sin(A) * 9 + q * 1.5, 1, seed + 40)) ** 2
+        h = m * (.0050 * n - .0034 * wr - .0022 * wr2 - .0016 * wr3 * sstep(.45, .85, q) + .0010 * lip + .0006 * n1 + .0001 * fine)
         return dict(col=col, rough=.17 + .07 * n1 + .3 * sstep(.4, .9, b), h=h)
     # rim lip: dome boundary sits exactly on the contour (q=1)
     z0 = .0
-    face = Slab(cont, cut, th=lambda x, y: np.full(np.shape(x), 1e-5), ds=.0082, bottom=False, margin=.006, smooth=.42)
+    face = Slab(cont * 1.004, cut, th=lambda x, y: np.full(np.shape(x), 1e-5), ds=.0082, bottom=False, margin=.006, smooth=.42)
     d = Slab(dc, skin, th=lambda x, y: np.full(np.shape(x), 1e-5), mid=dome, ds=.0165, bottom=False, margin=.004, smooth=.45, kd=.62 if up else .9)
     f = euler(math.pi, 0, 0) if up else (lambda V: V)
     t = euler(tilt[0], tilt[1], 0)
-    d.xf = lambda V: t(f(V)) ; face.xf = t if up else (lambda V: t(euler(math.pi, 0, 0)(V)))
+    d.xf = lambda V: t(f(V)) ; face.xf = (lambda V: t(V - [0, 0, .0008])) if up else (lambda V: t(euler(math.pi, 0, 0)(V)))
     if up:       # mirrored so that rim angles still match after the flip about X
         d.xf = lambda V: t(V * [1, 1, -1]); d.flip = True
     else:
-        face.xf = lambda V: t(V * [1, 1, -1]); face.flip = True; face.top.k = .25
+        face.xf = lambda V: t(V * [1, 1, -1] + [0, 0, .0008]); face.flip = True; face.top.k = .25
     return [face, d]
 
 def cherry_tomato():

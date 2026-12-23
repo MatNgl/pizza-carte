@@ -1,5 +1,12 @@
 [
  {
+  "agent": "VEGETAL",
+  "pct": 35,
+  "msg": "Olives noires (rondelles et entières) et tomates cerises rôties en demi-sphères. À corriger : petit jour entre la peau et la chair des tomates, plis de peau trop marqués, coupe des olives un peu brune.",
+  "at": "2026-12-23T15:16:58Z",
+  "img": "vegetal-151658.webp"
+ },
+ {
   "agent": "UI",
   "pct": 80,
   "msg": "La carte et la pizza 3D sont réunies : la pizza chevauche son nom géant, l’attente est une boule de pâte qui s’ouvre, le carton passe derrière le bandeau sur téléphone. Reste à régler : finitions des transitions et essais sur toutes les tailles d’écran.",

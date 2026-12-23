@@ -26,9 +26,10 @@ def mushroom_slice(w, h, sw, sl, seed, mid, stem=True, th=.024, brown=.5, lop=0.
     def paint(c):
         X, Y, D = c.X, c.Y, c.D; ax = np.abs(X)
         n = fbm(X, Y, 14, seed, 4); n1 = fbm(X, Y, 45, seed + 5, 4); fine = fbm(X, Y, 170, seed + 6, 3)
-        top = gy(X + .006 * n) + .004 * n1
-        inner = sstep(sw * 1.0, sw * 1.35, ax) if stem else np.ones_like(X)
-        g = inner * sstep(.0, .004, top - Y) * sstep(-.14 * h, .0, Y) * sstep(w * .95, w * .86, ax)
+        tap = sstep(sw * .95, sw * 2.3, ax) if stem else 1.
+        top = gy(X + .006 * n) * (.45 + .55 * tap) * (.55 + .45 * sstep(w * .92, w * .6, ax)) + .005 * n1 + .004 * n
+        inner = sstep(sw * .95, sw * 1.45, ax + .006 * n1) if stem else np.ones_like(X)
+        g = inner * sstep(.0, .004, top - Y) * sstep(-.14 * h, .0, Y) * sstep(w * .97, w * .80, ax + .005 * n1)
         # lamellae fan out from the cap centre
         ang = np.arctan2(X, Y + .9 * h); lam = .5 + .5 * np.sin(ang * 150 + 5 * n1 + 2 * n)
         fib = .5 + .5 * n2(X * 260 + 4 * n, Y * 26, 1, seed + 1)               # stem fibres
@@ -36,8 +37,8 @@ def mushroom_slice(w, h, sw, sl, seed, mid, stem=True, th=.024, brown=.5, lop=0.
         flesh = mix(rgb('d8bd90'), rgb('ecdcbc'), np.clip(.5 + .8 * n, 0, 1))
         wet = sstep(.05, .5, fbm(X, Y, 9, seed + 8, 3)); flesh = mix(flesh, rgb('b9925c'), .55 * wet)                  # oily translucent areas
         flesh = mix(flesh, rgb('c9a673'), .35 * stemm * fib)
-        toast = np.clip(sstep(.026, .0, D + .009 * n + .004 * n1) * .75 + sstep(.25, .75, fbm(X, Y, 12, seed + 11, 4)) * brown, 0, 1) * (1 - .5 * g)
-        flesh = mix(flesh, rgb('a56a2e'), .78 * toast); flesh = mix(flesh, rgb('5e3214'), .75 * sstep(.62, 1.05, toast + .28 * n1))
+        toast = np.clip(sstep(.026, .0, D + .009 * n + .004 * n1) * .75 + sstep(-.05, .95, fbm(X, Y, 11, seed + 11, 5, .6)) * brown, 0, 1) * (1 - .5 * g)
+        flesh = mix(flesh, rgb('b0743a'), .72 * toast); flesh = mix(flesh, rgb('744119'), .62 * sstep(.45, 1.25, toast + .45 * n1 + .1 * fine))
         gill = mix(rgb('3a2214'), rgb('7a5130'), lam * (.55 + .4 * n1)); col = mix(flesh, gill, .93 * g)
         line = np.exp(-((top - Y) / .0022) ** 2) * inner * sstep(w * .95, w * .86, ax) * (Y > -.1 * h); col = mix(col, rgb('5b3a20'), .45 * line)
         skin = sstep(.0015, -.0025, D + .0012 * n1); capside = sstep(-.02 * h, .2 * h, Y)
