@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ASSEMBLAGE",
+  "pct": 15,
+  "msg": "La vraie Margherita arrive dans la carte : pâte, sauce, mozzarella et basilic modélisés dans Blender. Les autres pizzas gardent des ingrédients provisoires.",
+  "at": "2026-12-23T14:59:18Z",
+  "img": null
+ },
+ {
   "agent": "ENGINE",
   "pct": 35,
   "msg": "La scène 3D tourne : la pâte tombe en tournant dans un nuage de farine, les ingrédients pleuvent, la vapeur monte, et la boîte s’ouvre en mode à emporter. La pâte et la boîte sont encore provisoires (texture floue), les couleurs trop pâles et la vapeur trop forte : c’est la suite.",
