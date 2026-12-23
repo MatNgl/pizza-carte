@@ -136,7 +136,7 @@ function select(id, { origin, handle } = {}) {
   markIngredient(null); stage?.highlight(null);
   const p = pizzaById(id);
   if (handle) handle.commit();
-  else wash.run(p, origin ?? geometry().free, paintFront, { enter: !loader });
+  else wash.run(p, origin ?? (isWide() ? mid(menu.row(id).btn) : geometry().free), paintFront, { enter: !loader });
   paintPage(); writeHash(); announce();
   menu.select(id); menu.reveal(id);
   card.go(index(id));

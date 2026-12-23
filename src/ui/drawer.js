@@ -22,11 +22,12 @@ export function createDrawer({ menu, others, isWide, reduced, onOpened }) {
   function show(from, v) {
     if (isWide()) return;
     if (!open) {
+      const keys = (from ?? document.activeElement)?.matches?.(':focus-visible');
       open = true; opener = from ?? document.activeElement;
       el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
       others.forEach((o) => { o.inert = true; });
       onOpened();
-      requestAnimationFrame(() => menu.list.querySelector('[aria-current]')?.focus({ preventScroll: true }));
+      requestAnimationFrame(() => (keys ? menu.list.querySelector('[aria-current]') : el)?.focus({ preventScroll: true }));
     }
     to(0, v);
   }

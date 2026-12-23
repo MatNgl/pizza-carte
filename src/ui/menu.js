@@ -24,7 +24,7 @@ export function createMenu({ onPick, onPeek, onPin, reduced }) {
   const foot = h('footer', { class: 'menu__foot' },
     h('p', {}, RESTAURANT.address), h('p', {}, 'Restaurant fictif, projet de démonstration. ', worksLink()));
   const scroll = h('div', { class: 'menu__scroll' }, list);
-  const el = h('nav', { class: 'menu', 'aria-label': 'La carte' }, grip, scroll, foot);
+  const el = h('nav', { class: 'menu', 'aria-label': 'La carte', tabindex: '-1' }, grip, scroll, foot);
 
   let sizes = { rest: 34, open: 60 };
   function paint(r) {
