@@ -16,7 +16,7 @@ R = {
  'margherita': {'mozzarella': (13, .66, .8, 1.15, .010, .0), 'basil': (8, .60, .85, 1.1, 0, .22)},
  'tonno': {'tuna': (22, .70, .85, 1.15, .014, .12), 'red_onion': (11, .68, .75, 1.1, .006, .10), 'olive': (10, .72, .9, 1.1, .006, .12), 'caper': (20, .72, .85, 1.15, .006, .4)},
  'regina': {'ham': (7, .52, .85, 1.05, .010, .03), 'mushroom': (21, .52, .62, 1.18, .005, .06), 'olive': (12, .74, .9, 1.1, .006, .2)},
- 'quattro': {'goat_cheese': (5, .50, .95, 1.05, .014, .03), 'gorgonzola': (8, .64, .8, 1.15, .010, .04), 'parmesan': (9, .60, .8, 1.15, .004, .10)},
+ 'quattro': {'goat_cheese': (5, .56, .82, .92, .012, .02), 'gorgonzola': (8, .64, .8, 1.15, .010, .04), 'parmesan': (9, .60, .8, 1.15, .004, .10)},
  'diavola': {'salami': (14, .68, .92, 1.08, .008, .05), 'olive': (8, .66, .85, 1.0, .010, .3), 'chili': (13, .68, .7, 1.0, .003, .12), 'basil': (5, .5, .8, 1.0, 0, .22)},
  'ortolana': {'eggplant': (6, .56, .9, 1.08, .006, .08), 'zucchini': (10, .62, .9, 1.1, .006, .1), 'pepper': (12, .62, .85, 1.15, .004, .2), 'cherry_tomato': (10, .64, .9, 1.1, .012, .15)},
  'tartufo': {'mushroom': (16, .66, .85, 1.15, .006, .16), 'parmesan': (11, .6, .75, 1.1, 0, .3), 'truffle': (18, .64, .8, 1.2, 0, .2)},
@@ -81,7 +81,7 @@ def build(p):
                     foot = np.unique(np.c_[np.round(qx / cell), np.round(qz / cell)].astype(int), axis=0); fr = np.quantile(np.hypot(foot[:, 0], foot[:, 1]), .98) * cell
                     for _ in range(70):
                         a = rng.random() * math.tau; d = rng.random() ** (.75 if (p['id'], m) == ('regina', 'mushroom') else .5) * min(outer, max(.12, .85 - fr * .9))
-                        if m == 'goat_cheese': a = math.tau * (i + .12 * rng.normal()) / cnt + .5; d = .46 + .03 * rng.normal()
+                        if m == 'goat_cheese': a = math.tau * (i + .05 * rng.normal()) / cnt + .5; d = .50 + .02 * rng.normal()
                         x, z = d * math.cos(a), d * math.sin(a)
                         fi = foot[:, 0] + int((x + H) / cell); fj = foot[:, 1] + int((z + H) / cell); ok = (fi >= 0) & (fi < N) & (fj >= 0) & (fj < N)
                         ov = solid[fj[ok] * N + fi[ok]].mean()

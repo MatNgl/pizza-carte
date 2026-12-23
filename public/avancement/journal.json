@@ -1,6 +1,13 @@
 [
  {
   "agent": "ASSEMBLAGE",
+  "pct": 63,
+  "msg": "Tonno : première version complète avec ses vrais ingrédients.",
+  "at": "2026-12-23T16:05:35Z",
+  "img": "assemblage-160535.webp"
+ },
+ {
+  "agent": "ASSEMBLAGE",
   "pct": 55,
   "msg": "Quattro Formaggi : première version complète avec ses vrais ingrédients.",
   "at": "2026-12-23T16:01:46Z",
