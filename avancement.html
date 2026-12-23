@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Avancement du chantier, Brace Viva</title>
+<style>
+:root{--bg:#F2E0C6;--ink:#3A110A;--line:#3a110a2e;--fire:#A92A18}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans Variable",system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:32px 20px 80px}
+h1{font:800 clamp(32px,7vw,64px)/1 "Anybody Variable",system-ui;font-stretch:130%;margin:0 0 8px;text-wrap:balance}
+h2{font:700 22px/1.2 "Anybody Variable",system-ui;margin:48px 0 16px}
+p{margin:0 0 16px;max-width:62ch}a{color:var(--fire);font-weight:600}
+.team div{display:grid;grid-template-columns:minmax(110px,190px) 1fr 48px;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.team small{grid-column:1/-1;margin-top:-8px;overflow-wrap:anywhere}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--fire)}
+.n{text-align:right;font-variant-numeric:tabular-nums}
+.log{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:28px 24px;padding:0;margin:0;list-style:none}
+.log img{width:100%;display:block;border-radius:6px;background:#0001}.log p{margin:8px 0 0;overflow-wrap:anywhere}.log time{font-size:14px}
+</style></head><body><main>
+<h1>Le chantier</h1>
+<p>Chaque agent publie ici ses étapes dès qu’elles tiennent debout. Les images sont des captures de travail. La page se met à jour toute seule.</p>
+<p><a href="./index.html">Voir la carte</a> &nbsp; <a href="./restaurant.html">Voir le four</a></p>
+<h2>Où en est chacun</h2><div class="team" id="team"></div>
+<h2>Journal</h2><ul class="log" id="log"></ul></main>
+<script type="module">
+import '@fontsource-variable/anybody/wdth.css';import '@fontsource-variable/instrument-sans';
+const N={BASE:'Pâte et croûte',VEGETAL:'Légumes et herbes',DELI:'Charcuterie, fromages, carton',ENGINE:'Animations 3D',UI:'Carte et mobile',FIRE:'Page du four',ASSEMBLAGE:'Assemblage et contrôle'};
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+async function load(){
+ const r=await fetch(import.meta.env.BASE_URL+'avancement/journal.json?'+Date.now()).catch(()=>null);if(!r?.ok)return;const j=await r.json();
+ team.replaceChildren(...Object.entries(N).map(([k,n])=>{const l=j.find(e=>e.agent===k);const i=el('i');i.style.width=(l?.pct||0)+'%';
+  return el('div',{},el('b',{textContent:n}),el('span',{className:'bar'},i),el('span',{className:'n',textContent:(l?.pct||0)+' %'}),el('small',{textContent:l?l.msg:'Pas encore de publication'}))}));
+ log.replaceChildren(...j.map(e=>{const li=el('li');if(e.img){const im=el('img',{alt:e.msg,loading:'lazy',src:import.meta.env.BASE_URL+'avancement/'+e.img});li.append(el('a',{href:im.src},im))}
+  li.append(el('p',{},el('b',{textContent:(N[e.agent]||e.agent)+'. '}),e.msg),el('time',{textContent:new Date(e.at).toLocaleString('fr-FR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}));return li}));
+}
+load();setInterval(load,60000);
+</script></body></html>
