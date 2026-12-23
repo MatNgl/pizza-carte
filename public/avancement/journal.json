@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ASSEMBLAGE",
+  "pct": 98,
+  "msg": "Parma : jambon plus rose, liseré de gras et marbrures, posé à plat. Tartufo recalculée.",
+  "at": "2026-12-23T17:46:35Z",
+  "img": "assemblage-174635.webp"
+ },
+ {
   "agent": "DELI",
   "pct": 65,
   "msg": "Prosciutto : première version, tranches fines froissées, rose avec liseré de gras blanc et marbrures, posées à plat sur la pizza. À venir : plis plus marqués et rouge un peu plus profond, puis salami au gras plus fin et gorgonzola plus chaud.",
