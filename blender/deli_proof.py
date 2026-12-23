@@ -79,5 +79,5 @@ if __name__ == '__main__':
     world(hd, .85, 1.0); sun(2.6)
     if mode == 'wide': camera((0, -.03, .05), 4.35, 46, 14, 85)
     else:
-        o = obs['abcdefgh'.index(mode)]; k = .25 if name == 'salami' else 0; camera((o.location.x * (1 - k), o.location.y * (1 - k), z0 + .02), max(o.dimensions[:2]) * (2.3 if name == 'salami' else 1.45) * 85 / 36 * 1.05, 40, 22, 85, 14)
+        o = obs['abcdefghij'.index(mode)]; k = .25 if name == 'salami' else 0; camera((o.location.x * (1 - k), o.location.y * (1 - k), z0 + .02), max(o.dimensions[:2]) * (2.3 if name == 'salami' else 1.45) * 85 / 36 * 1.05, 40, 22, 85, 14)
     render(f'{OUT}/{name}{"" if mode == "wide" else "_" + mode}.png')

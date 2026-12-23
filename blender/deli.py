@@ -67,13 +67,13 @@ def mozzarella():
         def sd(X, Y):
             wx = X + .040 * fbm(X, Y, seed, 5.5, 2, seed); wy = Y + .040 * fbm(X, Y, seed + 5, 5.5, 2, seed + 1); d = np.full(X.shape, 9.)
             for a, b, r in blobs: d = smin(d, np.hypot(wx - a, wy - b) - r, .045)
-            return d + .013 * fbm(X, Y, seed, 13, 2, seed + 4)
+            return d + .024 * fbm(X, Y, seed, 12, 3, seed + 4)
         S = Patch(sd, size, 512, cell); X, Y, D = S.X, S.Y, S.D
-        H, body, n1, n2 = melt_height(S, T, seed, .030, .016, .34)
-        rd = ridged(X + .05 * n1, Y + .05 * n2, seed, 8, 2, seed + 3); H += T * .14 * body * sstep(.6, .96, rd)      # stretched curd
-        q, amp = blister(S, rng, nb, seed, .009, .028); H += .0026 * amp * (1 - sstep(0, 1.05, q))
+        H, body, n1, n2 = melt_height(S, T, seed, .042, .020, .50)
+        rd = ridged(X + .05 * n1, Y + .05 * n2, seed, 8, 2, seed + 3); H += T * .26 * body * sstep(.55, .96, rd) - T * .14 * body * sstep(.0, .4, fbm(X, Y, 11, 15, 3, seed + 41))      # stretched curd
+        q, amp = blister(S, rng, int(nb * 2.2), seed, .0045, .024); H += .0026 * amp * (1 - sstep(0, 1.05, q))
         bub = bubbles(S, seed + 5, .021, .42, .0015, .0052) * sstep(-.1, .45, n1 + .25) * sstep(.012, .03, D); H += .0011 * bub
-        H += .00030 * fbm(X, Y, 2, 80, 3, seed + 6) * body
+        H += .00055 * fbm(X, Y, 2, 55, 3, seed + 6) * body
         H = .022 * (1 - np.exp(-H / .022 * 1.25)) * 1.2; H = np.minimum(H, .022)
         me, det = melt_mesh(S, H, .0150 * (size / .7) ** .5, seed); meshes.append(me)
         col = mix(rgb('#faefd6'), rgb('#f6e2b6'), sstep(-.25, .5, fbm(X, Y, 5, 9, 4, seed + 8))); col = mix(col, rgb('#fdf7e8'), .75 * sstep(.05, .45, fbm(X, Y, 9, 12, 3, seed + 9)) * body)
@@ -266,12 +266,12 @@ def parmesan():
     # half length, half width, bend (rad over the length), direction (+1 cup, -1 arch), wave, seed
     specs = [(.150, .062, .80, -1, .22, 181), (.165, .075, .62, -1, .30, 191), (.115, .055, .70, 1, .15, 197), (.140, .085, .60, -1, .40, 211)]
     meshes, C, N, R = [], [], [], []
-    for (a, b, curl, sg, wv, seed), cell in zip(specs, [(0, 0, .5), (.5, 0, .5), (0, .25, .5), (.5, .25, .5)]):
+    for (a, b, curl, sg, wv, seed), cell in zip(specs, [(0, 0, .375), (.375, 0, .375), (0, .25, .375), (.375, .25, .375)]):
         na = polar_noise(seed, .16, 1.6, 3); nb = polar_noise(seed + 1, .07, 13, 4, .7)
         def rf(th):
             c, s_ = np.abs(np.cos(th)) / a, np.abs(np.sin(th)) / b
             return (c ** 2.8 + s_ ** 2.8) ** (-1 / 2.8) * (1 + na(th) + nb(th))
-        S = Sheet(rf, 2.42 * a, 512, cell, .5); X, Y, D = S.X, S.Y, S.D
+        S = Sheet(rf, 2.42 * a, 384, cell, 256 / 384); X, Y, D = S.X, S.Y, S.D
         P, tri, nr = S.triangulate(130, .0125, ((.004, .9), (.011, .75)), seed)
         th0 = .35 * math.sin(seed); ca, sa = math.cos(th0), math.sin(th0); Q = np.c_[P[:, 0] * ca + P[:, 1] * sa, -P[:, 0] * sa + P[:, 1] * ca]
         n = 80; u = (np.arange(n) + .5) / n; ss = Q[:, 0][:, None] * u; y = np.repeat(Q[:, 1:2], n, 1); ds = (Q[:, 0] / n)[:, None]
@@ -287,43 +287,29 @@ def parmesan():
         ed = np.maximum(D, 0) + .004 * g; edge = 1 - sstep(.001, .009, ed); col = mix(col, rgb('#e2ab4c'), .55 * edge)
         H = .0011 * g * (.5 + 1.8 * edge) + .0006 * stri + .0010 * gl - .0014 * crk + .0005 * cr
         C.append(col); N.append(normal_from_height(H, S.px, 1.0)); R.append(np.clip(.50 + .12 * g + .12 * edge - .08 * sstep(0, .4, gl), .3, .85))
-    # ---- grated: a thin lacy film of melted cheese with strands drawn into it, and loose strands lying flat on top
-    rows = 44; rh = 11; T_ = {k: np.zeros((512, 1024) + s_) for k, s_ in (('c', (3,)), ('n', (3,)), ('r', ()))}; T_['n'][..., 2] = 1; T_['r'] += .4; T_['c'] += rgb('#f4dc98')
-    u = np.linspace(0, 1, 256)[None]; v = np.arange(rows * rh)[:, None]; row = v // rh; r = np.random.default_rng(5); t1, t2 = r.random(rows)[row], r.random(rows)[row]
-    g = fbm(u * 14, v / 5., 0, 1, 2, 31); gl = fbm(u * 4, row * 3.7, 0, 1, 2, 33); c = mix(rgb('#f9df98'), rgb('#fef1c8'), np.clip(t1 + .4 * g + .5 * gl, 0, 1))
-    c = mix(c, rgb('#f0c670'), .40 * (t2 > .80) * sstep(-.1, .4, gl) + .15 * sstep(.12, 0, np.minimum(u, 1 - u))); T_['c'][:rows * rh, 768:] = c; T_['n'][:rows * rh, 768:] = normal_from_height(.0003 * g, .10 / 256); T_['r'][:rows * rh, 768:] = np.clip(.32 + .08 * g, .2, .5)
-    for half, (rad, seed) in enumerate(((.145, 401), (.125, 409))):
-        r = np.random.default_rng(seed); size = 2.75 * rad; px = 384; strands = []
-        for k in range(92):
-            ln = r.uniform(.026, .070); an = r.uniform(0, math.pi) if r.random() < .6 else .5 + r.normal(0, .5); rr = math.sqrt(r.random()) * (1.05 if k % 4 == 0 else .80) * rad; a = r.uniform(0, TAU)
-            strands.append((np.array([math.cos(a), math.sin(a) * .88]) * rr, an, ln, r.normal(0, 8), r.uniform(.0021, .0033)))
-        def film(X, Y):
-            d = np.hypot(X, Y * 1.12) - rad * .90 + .075 * fbm(X, Y, seed, 11, 3, seed)
-            return np.maximum(d, .10 * (-.10 - fbm(X, Y, seed, 13, 4, seed + 3)))
-        S = Patch(film, size, px, (half * .375, .5, .375)); X, Y, D = S.X, S.Y, S.D; Dp = np.maximum(D, 0)
-        H = .0036 * (1 - np.exp(-(Dp / .012) ** 1.3)) * (1 + .5 * fbm(X, Y, 2, 14, 2, seed + 5)); g = fbm(X, Y, 3, 70, 3, seed + 6); gl = fbm(X, Y, 5, 12, 3, seed + 7)
-        col = mix(rgb('#f6d480'), rgb('#fbe6b0'), np.clip(.45 + .8 * gl + .3 * g, 0, 1)); emb = np.zeros_like(X)
-        for p, an, ln, cu, w in strands[::2]:                        # half of the strands have sunk into the film
+    # ---- grated and melted: veil-like glossy films in which only some of the fine strands are still recognisable
+    T_ = dict(c=np.zeros((1024, 1024, 3)) + rgb('#f6dc98'), n=np.zeros((1024, 1024, 3)) + [0, 0, 1.], r=np.full((1024, 1024), .35))
+    for (a, b), c, n, ro in zip([(0, 0), (0, 384), (256, 0), (256, 384)], C, N, R): sl = (slice(a, a + 256), slice(b, b + 384)); T_['c'][sl], T_['n'][sl], T_['r'][sl] = c, n, ro
+    veils = [(.185, .120, 401, 150, (0, 512, 341)), (.160, .135, 409, 140, (341, 512, 341)), (.200, .100, 419, 145, (682, 512, 341)), (.120, .100, 421, 85, (768, 0, 256)), (.135, .080, 431, 85, (768, 256, 256))]
+    for ex, ey, seed, ns, (cx, cy, px) in veils:
+        r = np.random.default_rng(seed); size = 2.7 * max(ex, ey); t = (np.arange(px) + .5) / px * size - size / 2; X, Y = np.meshgrid(t, t); o0 = r.uniform(0, math.pi); emb = np.zeros_like(X); tone = np.zeros_like(X)
+        for k in range(ns):
+            a = r.uniform(0, TAU); rr = math.sqrt(r.random()) * 1.06; p = np.array([math.cos(a) * ex, math.sin(a) * ey]) * rr; an = r.uniform(0, math.pi) if r.random() < .55 else o0 + r.normal(0, .45); ln = r.uniform(.020, .055); w = r.uniform(.0011, .0018); cu = r.normal(0, 11)
             dx, dy = X - p[0], Y - p[1]; uu = dx * math.cos(an) + dy * math.sin(an); vv = -dx * math.sin(an) + dy * math.cos(an) - .5 * cu * uu * uu
-            f = np.sqrt(np.clip(1 - (vv / (w * 1.25)) ** 2, 0, 1)) * sstep(ln / 2, ln / 2 - .012, np.abs(uu)); emb = np.maximum(emb, f)
-        H = H + .0022 * emb * sstep(.0, .006, D); col = mix(col, rgb('#fdecb4'), .6 * emb); gold = sstep(.12, .5, fbm(X, Y, 8, 13, 3, seed + 8)); col = mix(col, rgb('#e3a03a'), .55 * gold); col = mix(col, rgb('#eec06a'), .6 * sstep(.007, 0, D))
-        me, det = melt_mesh(S, H, .0125, seed, -.004); meshes.append(me); sl = (slice(0, px), slice(half * px, half * px + px)); T_['c'][sl] = np.clip(col, 0, 1); T_['n'][sl] = normal_from_height(det, S.px); T_['r'][sl] = np.clip(.26 + .08 * g + .10 * emb, .15, .5)
-        V, F, U = [me.V], [me.F], [me.UV]; n0 = len(me.V); ns = 5; top = np.zeros_like(H)
-        for k, (p, an, ln, cu, w) in enumerate([q for i, q in enumerate(strands) if i % 2]):
-            t = np.linspace(-.5, .5, ns) * ln; hd = an + cu * t; pts = np.cumsum(np.stack([np.cos(hd), np.sin(hd)], 1) * ln / (ns - 1), 0); pts += p - pts.mean(0)
-            fine = np.linspace(-.5, .5, 60); q = np.stack([np.interp(fine, t / ln, pts[:, i]) for i in (0, 1)], 1); z = np.maximum(S.sample(np.maximum(H, 0), pts), S.sample(top, pts)); z = np.minimum(ndi.gaussian_filter1d(z, .7), .0060) - .55 * w; z[[0, -1]] -= .35 * w
-            hw = w * np.array([.5, 1, 1.1, 1, .5]); th = w * 1.15; nx = np.stack([-np.sin(hd), np.cos(hd)], 1); prof = np.array([[-1.1, -1.], [-.6, .85], [.6, .85], [1.1, -1.]]); prof[:, 1] = prof[:, 1] * .5 + .5
-            for j in range(4): V.append(np.c_[pts + nx * (hw * prof[j, 0])[:, None], np.where(prof[j, 1] < .1, np.minimum(z - .003, -.001), z + th * prof[j, 1])])
-            c_ = ((q + size / 2) / S.px).astype(int).clip(0, px - 1); m = np.zeros_like(H); m[c_[:, 1], c_[:, 0]] = np.interp(fine, t / ln, z) + th; top = np.maximum(top, ndi.maximum_filter(m, 5))
-            idx = n0 + np.arange(4 * ns).reshape(4, ns); n0 += 4 * ns; ro_ = (k * 7 + 22 * half) % rows
-            uu = .755 + np.linspace(0, 1, ns) * .24; vv = .5 + (ro_ + np.array([.12, .38, .62, .88])) * rh / 1024; UVs = np.stack(np.broadcast_arrays(uu[None], vv[:, None]), -1).reshape(-1, 2)
-            q = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4); f = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
-            VV = np.vstack(V); nn = np.cross(VV[f[:, 1]] - VV[f[:, 0]], VV[f[:, 2]] - VV[f[:, 0]]); f = f[:, ::-1] if nn[:, 2].sum() < 0 else f; F.append(f); U.append(UVs[f - idx[0, 0]])
-        meshes[-1] = M(np.vstack(V), np.vstack(F), np.vstack(U))
-    lower = lambda a: np.concatenate([np.concatenate(a[:2], 1), np.concatenate(a[2:4], 1)], 0); base, nrm, ro = (np.concatenate([lower(a), T_[k]], 0) for a, k in ((C, 'c'), (N, 'n'), (R, 'r')))
+            f = np.sqrt(np.clip(1 - (vv / (w * 1.2)) ** 2, 0, 1)) * sstep(ln / 2, ln / 2 - .007, np.abs(uu)); m = f > emb; emb[m] = f[m]; tone[m] = r.random()
+        def film(x, y):
+            d = (np.hypot(x / ex, y / ey) - .92) * min(ex, ey) + .085 * fbm(x, y, seed, 7.5, 3, seed); lace = .13 * (-.17 - fbm(x, y, seed, 15, 3, seed + 3)); d = np.maximum(d, lace)
+            return np.minimum(d, np.where(emb > .15, -.002, 1) + 1.0 * (np.hypot(x / ex, y / ey) > 1.12))
+        S = Patch(film, size, px, (cx / 1024, cy / 1024, px / 1024)); D = S.D; Dp = np.maximum(D, 0); g = fbm(X, Y, 3, 60, 3, seed + 6); gl = fbm(X, Y, 5, 11, 3, seed + 7)
+        solid = sstep(-.15, .40, fbm(X, Y, 9, 9, 3, seed + 11) + .12)                         # where strands have kept their shape
+        H = .0048 * (1 - np.exp(-(Dp / .011) ** 1.3)) * (1 + .55 * fbm(X, Y, 2, 14, 2, seed + 5)) + .0026 * ndi.gaussian_filter(emb, .6) * (.20 + .80 * solid) * sstep(0, .004, D); H = np.minimum(H, .0118)
+        col = mix(rgb('#f7dc94'), rgb('#fdefc6'), np.clip(.5 + .8 * gl + .2 * g, 0, 1)); col = mix(col, mix(rgb('#fdedbd'), rgb('#fff7df'), tone), .75 * emb * (.25 + .75 * solid))
+        gold = sstep(.22, .55, fbm(X, Y, 8, 16, 3, seed + 8)) * sstep(.006, .016, D); col = mix(col, rgb('#eebc5e'), .60 * gold); col = mix(col, rgb('#f3d188'), .75 * sstep(.007, .0, D))
+        me, det = melt_mesh(S, H, .0102 if px > 256 else .0095, seed, -.004); meshes.append(me); sl = (slice(cy, cy + px), slice(cx, cx + px)); T_['c'][sl] = np.clip(col, 0, 1); T_['n'][sl] = normal_from_height(det, S.px, .9); T_['r'][sl] = np.clip(.24 + .06 * g + .08 * emb * solid, .16, .42)
+    base, nrm, ro = T_['c'], T_['n'], T_['r']
     L = bake_light(meshes, 1024, (.86, .68, .32), sss=.015, radius=(1, .75, .35), ground=(.6, .42, .2))
-    L[512:] = np.clip(L[512:], .90, None)
-    finish('parmesan', meshes, names=[f'parmesan_{c}' for c in 'abcd'] + ['parmesan_shred_a', 'parmesan_shred_b'], tex= dict(base=srgb(lin(base) * np.clip(L * 1.06, .60, 1.04)), normal=nrm, rough=ro), specular=.45)
+    L[512:] = np.clip(L[512:], .92, None); L[:, 768:] = np.clip(L[:, 768:], .92, None)
+    finish('parmesan', meshes, names=[f'parmesan_{c}' for c in 'abcd'] + [f'parmesan_shred_{c}' for c in 'abcde'], tex= dict(base=srgb(lin(base) * np.clip(L * 1.06, .60, 1.04)), normal=nrm, rough=ro), specular=.45)
 
 def settle(m, it=60):
     """Tilt a rigid piece until it rests stably on z=0 (centre of mass above its support)."""
