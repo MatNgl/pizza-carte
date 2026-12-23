@@ -14,7 +14,7 @@ C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))  # glTF ->
 # par pizza et par modèle : nombre, rayon max des centres, échelle min/max, enfoncement, inclinaison aléatoire
 R = {
  'margherita': {'mozzarella': (13, .66, .8, 1.15, .010, .0), 'basil': (8, .60, .85, 1.1, 0, .22)},
- 'tonno': {'tuna': (22, .70, .85, 1.15, .014, .12), 'red_onion': (11, .68, .75, 1.1, .006, .10), 'olive': (10, .72, .9, 1.1, .006, .12), 'caper': (20, .72, .85, 1.15, .006, .4)},
+ 'tonno': {'tuna': (44, .72, .34, .82, .014, .08), 'red_onion': (9, .68, .75, 1.1, .006, .10), 'olive': (10, .72, .9, 1.1, .006, .12), 'caper': (20, .72, .85, 1.15, .006, .4)},
  'regina': {'ham': (7, .52, .85, 1.05, .010, .03), 'mushroom': (21, .52, .62, 1.18, .005, .06), 'olive': (12, .74, .9, 1.1, .006, .2)},
  'quattro': {'goat_cheese': (5, .56, .82, .92, .012, .02), 'gorgonzola': (8, .64, .8, 1.15, .010, .04), 'parmesan': (9, .60, .8, 1.15, .004, .10)},
  'diavola': {'salami': (14, .68, .92, 1.08, .008, .05), 'olive': (8, .66, .85, 1.0, .010, .3), 'chili': (13, .68, .7, 1.0, .003, .12), 'basil': (5, .5, .8, 1.0, 0, .22)},
@@ -84,13 +84,13 @@ def build(p):
                         qx = (P[:, 0] * cy + P[:, 2] * sy) * S; qz = (-P[:, 0] * sy + P[:, 2] * cy) * S
                         foot = np.unique(np.c_[np.round(qx / cell), np.round(qz / cell)].astype(int), axis=0); fr = np.quantile(np.hypot(foot[:, 0], foot[:, 1]), .98) * cell
                         for _ in range(70):
-                            a = rng.random() * math.tau; d = rng.random() ** (.75 if (p['id'], m) == ('regina', 'mushroom') else .5) * min(outer, max(.12, .85 - fr * .9))
+                            a = rng.random() * math.tau; d = rng.random() ** (.75 if (p['id'], m) == ('regina', 'mushroom') else .5) * min(outer, max(.12, (.76 if m == 'red_onion' else .85) - fr * (1 if m == 'red_onion' else .9)))
                             if m == 'goat_cheese': a = math.tau * (i + .05 * rng.normal()) / cnt + .5; d = .50 + .02 * rng.normal()
                             x, z = d * math.cos(a), d * math.sin(a)
                             fi = foot[:, 0] + int((x + H) / cell); fj = foot[:, 1] + int((z + H) / cell); ok = (fi >= 0) & (fi < N) & (fj >= 0) & (fj < N)
                             ov = solid[fj[ok] * N + fi[ok]].mean()
                             near = min([math.hypot(x - q[0], z - q[1]) - .5 * (rad + q[2]) for q in placed] or [.4])
-                            sc = min(near, .3) - 6 * max(0, ov - lim * .3) - .4 * ov
+                            sc = min(near, .3) - 6 * max(0, ov - lim * .3) - .4 * ov + (4 * min(0, near) if m == 'red_onion' else 0)
                             if sc > bs: bs, best = sc, (x, z, yaw, ov, fj[ok] * N + fi[ok])
                     if best[3] <= lim: found = best; s = S; break
                 if not found: continue
