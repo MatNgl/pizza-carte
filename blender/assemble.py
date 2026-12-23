@@ -16,7 +16,7 @@ R = {
  'margherita': {'mozzarella': (13, .66, .8, 1.15, .010, .0), 'basil': (8, .60, .85, 1.1, 0, .22)},
  'tonno': {'tuna': (44, .72, .34, .82, .014, .08), 'red_onion': (9, .68, .75, 1.1, .006, .10), 'olive': (10, .72, .9, 1.1, .006, .12), 'caper': (20, .72, .85, 1.15, .006, .4)},
  'regina': {'ham': (7, .52, .85, 1.05, .010, .03), 'mushroom': (21, .52, .62, 1.18, .005, .06), 'olive': (12, .74, .9, 1.1, .006, .2)},
- 'quattro': {'goat_cheese': (5, .56, .82, .92, .012, .02), 'gorgonzola': (8, .64, .8, 1.15, .010, .04), 'parmesan': (9, .60, .8, 1.15, .004, .10)},
+ 'quattro': {'goat_cheese': (5, .56, .82, .92, .012, .02), 'gorgonzola': (8, .64, .8, 1.15, .010, .04), 'parmesan': (20, .66, .75, 1.1, .004, .02)},
  'diavola': {'salami': (14, .68, .92, 1.08, .008, .05), 'olive': (8, .66, .85, 1.0, .010, .3), 'chili': (13, .68, .7, 1.0, .003, .12), 'basil': (5, .5, .8, 1.0, 0, .22)},
  'ortolana': {'eggplant': (6, .56, .9, 1.08, .006, .08), 'zucchini': (10, .62, .9, 1.1, .006, .1), 'pepper': (12, .62, .85, 1.15, .004, .2), 'cherry_tomato': (10, .64, .9, 1.1, .012, .15)},
  'tartufo': {'mushroom': (13, .66, .8, 1.15, .005, .05), 'truffle': (14, .66, .8, 1.15, .002, .03), 'parmesan': (8, .62, .75, 1.05, .002, .04)},
@@ -74,6 +74,7 @@ def build(p):
             # empreinte réelle : on cherche une place libre ; sinon on rétrécit, sinon on renonce
             vi = i % len(vs); P = pts[vi]; s_ = rng.uniform(s0, s1)
             lim = {'arugula': .5, 'basil': .12, 'parmesan': .05, 'truffle': .06, 'mozzarella': .4, 'ham': .15, 'prosciutto': .15}.get(m, .03)
+            if (p['id'], m) == ('quattro', 'parmesan'): lim = .4  # râpé fondu : les voiles se rejoignent
             keepbest = None
             for attempt in range(5):
                 found = None
