@@ -65,19 +65,11 @@ def olive_whole(L, D, seed, mode='pitted', wrk=1.):
     xf = euler(0, math.pi / 2 * .93, .3) if mode == 'end' else euler(.2, .07, .4)
     return Tube(P, paint, 40, 30, (T, math.pi * D * .8), wrap=False, xf=xf)
 
-def olive_floor(ring, r, seed, z=.0045):
-    """solid plug closing the hole of a ring: dark oily pulp with a meniscus climbing the inner wall"""
-    cont = blob(r, 80, .04, seed)
-    def paint(c):
-        n = fbm(c.X, c.Y, 40, seed, 4); n1 = fbm(c.X, c.Y, 120, seed + 3, 3); e = sstep(.016, .002, c.D)
-        return dict(col=mix(mix(rgb('4a2a1c'), rgb('6d4226'), np.clip(.5 + .8 * n, 0, 1)), rgb('22130f'), .85 * e), rough=.30 + .1 * n1, h=.0022 * n + .0007 * n1 + .006 * e)
-    return Slab(cont, paint, th=lambda x, y: np.full(np.shape(x), z), ds=.0085, rim=.3, rows=1, kbot=.35, margin=.004, xf=lambda V: V + [0, 0, ring - z * 0])
-
 def olive():
     rings = {}
     for k, (R_, w, h, sd, ov, kw) in {'ring_a': (.057, .021, .036, 3, .05, {}), 'ring_b': (.053, .023, .031, 8, .13, dict(skew=.35)), 'ring_c': (.060, .019, .040, 13, .08, dict(pinch=.12))}.items():
-        rings[k] = [olive_ring(R_, w, h, sd, ov, **kw), olive_floor(-h / 2 + .0035, R_ - w * .62, sd)]
-    bake('olive', {**rings, 'whole_a': [olive_whole(.140, .112, 5)], 'whole_b': [olive_whole(.126, .096, 11, wrk=1.25)], 'half_a': [olive_whole(.140, .110, 9, 'end')]}, ao_dist=.05, ao_mul=.5)
+        rings[k] = [olive_ring(R_, w, h, sd, ov, **kw)]          # open hole: the cheese shows, the wall goes below y=0
+    bake('olive', {**rings, 'whole_a': [olive_whole(.140, .112, 5)], 'whole_b': [olive_whole(.126, .096, 11, wrk=1.25)], 'half_a': [olive_whole(.140, .110, 9, 'end')]}, ao_dist=.05, ao_mul=.5, sink=.004)
 
 # ================================================================= red onion
 def onion_arc(R, h, w, seed, a0=0., span=1., oval=.12, xf=None, burn=.5, lift=.02, out=0., kd=1.):
@@ -102,11 +94,11 @@ def onion_arc(R, h, w, seed, a0=0., span=1., oval=.12, xf=None, burn=.5, lift=.0
         skin = mix(rgb('6d1a44'), rgb('a8497a'), np.clip(.45 + .7 * n + .35 * (fib2 - .5), 0, 1)); col = mix(body, skin, .90 * pur)
         e = np.zeros_like(s) if ring else sstep(.11, .0, np.minimum(c.U, 1 - c.U) + .02 * n1); top = sstep(.16, .06, np.abs(ang_d(v, .25)))
         b = np.clip(sstep(.30, .75, fbm3(Q, 8, seed + 15, 4) + .25 * top) * burn * 1.4 + e * .95 * (.7 + .6 * n1), 0, 1)
-        col = mix(col, rgb('a5642c'), .75 * sstep(.05, .5, b)); col = mix(col, rgb('3b1c10'), .88 * sstep(.5, 1, b + .15 * n1))
+        col = mix(col, rgb('b98a55'), .62 * sstep(.05, .5, b)); col = mix(col, rgb('9c6d40'), .40 * sstep(.5, 1, b + .15 * n1))          # tips: light brown only
         h_ = .0010 * n1 + .0006 * (fib - .5) + .0003 * (fib2 - .5) + .0009 * np.exp(-((np.abs(ang_d(v, .25)) - .12) / .02) ** 2) - .0014 * b
         return dict(col=col, rough=.30 + .10 * n1 + .22 * sstep(.4, 1, b), h=h_)
     nu = int(max(24, L / .0155))
-    return Tube(P, paint, nu, 10, (L, 2 * (w + h)), wrap=ring, xf=xf, kd=kd)
+    return Tube(P, paint, nu, 10, (L, 2 * (w + h)), wrap=ring, xf=xf, kd=kd, settle=.82)
 
 def red_onion():                  # look approved by the client: do not change
     a = onion_arc(.165, .027, .0125, 3, oval=.10, lift=.018, burn=.35)
@@ -114,7 +106,7 @@ def red_onion():                  # look approved by the client: do not change
     c = onion_arc(.108, .025, .012, 17, oval=.20, lift=.012, burn=.45)
     d1 = onion_arc(.215, .025, .012, 22, .55, .33, .05, burn=.8, lift=.022, out=.2)
     e1 = onion_arc(.135, .025, .012, 25, oval=.12, lift=.014, burn=.3); e2 = onion_arc(.098, .022, .0105, 28, oval=.10, lift=.012, burn=.3, xf=euler(.05, .04, .5, 1, (.018, -.010, .004)))
-    bake('red_onion', {'a': [a], 'b': [b1, b2], 'c': [c], 'd': [d1], 'e': [e1, e2]}, ao_dist=.05, ao_mul=.3)
+    bake('red_onion', {'a': [a], 'b': [b1, b2], 'c': [c], 'd': [d1], 'e': [e1, e2]}, ao_dist=.05, ao_mul=.3, sink=.003)
 
 # ================================================================= caper
 def caper_bud(L, D, seed, flat=.86, share=None, xf=None, res=24):
@@ -131,8 +123,8 @@ def caper_bud(L, D, seed, flat=.86, share=None, xf=None, res=24):
             d = np.abs(ang_d(v + .02 * np.sin(u * 7 + k) + .012 * n, cc + off)); half = wd * np.clip(1.06 - u ** 2.3, 0, 1) ** .55
             inside = sstep(.0, .028, half - d); lay = np.maximum(lay, inside * rk); line = np.maximum(line, np.exp(-((half - d) / .013) ** 2) * (.4 + .6 * rk))
         veins = .5 + .5 * n2(v * 34, u * 1.6, 1, seed + 8)
-        col = mix(rgb('3d4619'), rgb('737a35'), np.clip(.45 + .7 * n + .25 * (veins - .5), 0, 1)); col = mix(col, rgb('8f9350'), .40 * lay * sstep(-.2, .5, n1)); col = mix(col, rgb('20240b'), .60 * line)
-        col = mix(col, rgb('6b4a1c'), .6 * sstep(.15, .7, fbm3(Q, 38, seed + 9, 3))); spk = sstep(.45, .7, fbm3(Q, 260, seed + 12, 2)); col = mix(col, rgb('bfc083'), .4 * spk)
+        col = mix(rgb('3d4619'), rgb('737a35'), np.clip(.45 + .7 * n + .25 * (veins - .5), 0, 1)); col = mix(col, rgb('858a4a'), .30 * lay * sstep(-.2, .5, n1)); col = mix(col, rgb('20240b'), .60 * line)
+        col = mix(col, rgb('5c4a1c'), .35 * sstep(.15, .7, fbm3(Q, 38, seed + 9, 3))); spk = sstep(.45, .7, fbm3(Q, 260, seed + 12, 2)); col = mix(col, rgb('a3a668'), .18 * spk)
         stem = 1 - sstep(.03, .075, u); col = mix(col, rgb('7a6a33'), .8 * stem); wr = ridge(fbm3(Q * [.5, 1, 1], 75, seed + 14, 2)) ** 3
         h_ = .0022 * lay - .0012 * line + .0010 * n + .0004 * n1 + .0001 * fine - .0019 * wr + .0003 * veins
         return dict(col=col, rough=.36 + .12 * n1, h=h_)
@@ -145,7 +137,7 @@ def caper():
         return [caper_bud(*K[i], share=B[i], res=15, xf=euler(r.uniform(-3, 3), r.uniform(-.4, .4), r.uniform(0, 6), r.uniform(.8, .98), (x, y, z))) for i, x, y, z in L]
     ga = group([(0, -.026, -.010, .020), (1, .018, -.018, .018), (2, .000, .026, .019), (3, .002, .002, .043)], 4)
     gb = group([(2, -.040, .004, .019), (0, .002, -.012, .020), (3, .034, .012, .017), (1, -.008, .031, .018), (3, -.016, .008, .044)], 9)
-    bake('caper', {**{k: [b] for k, b in zip('abcd', B)}, 'group_a': ga, 'group_b': gb}, size=512, ao_dist=.02, ao_mul=.6, pad=4)
+    bake('caper', {**{k: [b] for k, b in zip('abcd', B)}, 'group_a': ga, 'group_b': gb}, size=512, ao_dist=.02, ao_mul=.6, pad=4, sink=.004)
 
 # ================================================================= chili
 def seed_disc(l, w, seed, xf, col=('ecd9a6', 'd8b56c'), th=.0052):
@@ -178,7 +170,7 @@ def chili_ring(R, sx, seed, nh, th=.022, slant=.5, wall=.0125, mid=None, burn=.4
         b = sstep(.15, .7, fbm(X, Y, 16, seed + 9, 4)) * burn; b = np.clip(b + .4 * burn * sstep(.004, 0, np.abs(do - .001)), 0, 1); col = mix(col, rgb('5a1a08'), .7 * b); col = mix(col, rgb('1e0b06'), .7 * sstep(.6, 1, b + .2 * n1))
         inside = (D < 0) & (do > wall * .5); col = np.where(inside[..., None], mix(rgb('d8662c'), rgb('e8a45e'), np.clip(.5 + n, 0, 1)), col)
         return dict(col=col, rough=np.where(skin > .5, .2, .34) + .08 * n1, h=.0010 * n + .0005 * n1 - .0010 * mem - .0008 * b + .0009 * np.exp(-((do - .002) / .002) ** 2))
-    parts = [Slab(cont, paint, th=lambda x, y: th * (1 + .16 * fbm(x, y, 9, seed + 1, 2)) * (1 - .35 * sstep(wall, wall * 1.8, R - np.hypot(x / sx, y))), holes=H, mid=mid, ds=.0062, rim=.35, rows=2, kbot=.5, margin=.026, smooth=.5)]
+    parts = [Slab(cont, paint, th=lambda x, y: th * (1 + .16 * fbm(x, y, 9, seed + 1, 2)) * (1 - .35 * sstep(wall, wall * 1.8, R - np.hypot(x / sx, y))), holes=H, mid=mid, ds=.0062, rim=.35, rows=2, kbot=.5, margin=.026, smooth=.5, drape=(.014, .001))]
     zt = th * .28
     for k in range(rng.integers(2, 5)):
         a = rng.uniform(0, 6.28); q = R * rng.uniform(.28, .62); p = np.array([[q * math.cos(a) * sx, q * math.sin(a)]]); z = (mid(p[:, 0], p[:, 1])[0, 2] if mid else 0)
@@ -202,7 +194,7 @@ def chili_whole(L, D, seed, kap, xf=None):
         b = sstep(.25, .95, fbm3(Q, 24, seed + 15, 4) + .45 * sstep(.10, 0, u)); col = mix(col, rgb('1c0906'), .85 * b)
         st = sstep(sl - .012, sl + .004, u + .006 * n1); col = mix(col, mix(rgb('4a3a18'), rgb('1f160c'), np.clip(.5 + n + (u - sl) * 3, 0, 1)), st)
         return dict(col=col, rough=np.clip(.20 + .08 * n1 + .22 * b + .38 * st, .1, 1), h=(1 - st) * (.0009 * n + .0004 * n1 - .0021 * wr - .0008 * wr2) + .0001 * fine + st * .0003 * n1)
-    return Tube(P, paint, 52, 14, (L, math.pi * D * .95), xf=xf)
+    return Tube(P, paint, 52, 14, (L, math.pi * D * .95), xf=xf, settle=.9)
 
 def chili():
     a = chili_ring(.054, 1.30, 3, 3, th=.015, wall=.0085, mid=crimp(3, .06, .010, 9, .006, 20, 1.8)); b = chili_ring(.047, 1.6, 8, 2, th=.013, wall=.0078, mid=crimp(6, .06, .010, 9, .007, 20, -2.4, 2), burn=.6)
@@ -236,7 +228,7 @@ def pepper_strip(L, W, seed, pal, kl, kc, twist=0., th=.021, char=.6, side=1, xf
         k = kc * (1 + .55 * n2(y * 5, 0 * y, 1, seed + 21)); xx, zz = arc(x, k); e = (np.abs(x) / (W / 2)) ** 2
         return xx, zz + .010 * e * n2(y * 13, x * 5, 1, seed + 23)
     kap = lambda y: kl * (1 + .7 * np.sin(y * 9 + seed)) + 3.0 * n2(y * 8, 0 * y, 1, seed + 25)
-    return Slab(cont, paint, th=lambda x, y: th * (1 + .25 * fbm(x, y, 7, seed + 1, 2)), mid=spine_mid(kap, across, twist=twist), ds=.0125, rim=.5, rows=2, kbot=.6, xf=xf, margin=.03)
+    return Slab(cont, paint, th=lambda x, y: th * (1 + .25 * fbm(x, y, 7, seed + 1, 2)), mid=spine_mid(kap, across, twist=twist), ds=.0125, rim=.5, rows=2, kbot=.6, xf=xf, margin=.03, drape=(.034, .004))
 
 RED = ('a3150a', 'c92a10', '7a0f08', 'd4481c', 'e27a3a'); YEL = ('dd8f0c', 'efb022', 'c26a08', 'e9a92e', 'f2c763')
 def pepper():
@@ -309,6 +301,6 @@ def tomato_half(R, depth, seed, nl=3, up=True, sx=1., tilt=(0, 0), burn=.4):
 def cherry_tomato():
     a = tomato_half(.088, .078, 3, 3, tilt=(.06, .05)); b = tomato_half(.081, .070, 8, 2, sx=1.08, tilt=(-.10, .08), burn=.55); c = tomato_half(.092, .074, 13, 4, tilt=(.03, -.12), burn=.3)
     d = tomato_half(.086, .080, 19, up=False, burn=.6)
-    bake('cherry_tomato', {'a': a, 'b': b, 'c': c, 'd': d}, ao_dist=.05, ao_mul=.4)
+    bake('cherry_tomato', {'a': a, 'b': b, 'c': c, 'd': d}, ao_dist=.05, ao_mul=.4, sink=.008)
 
 BUILD = {'olive': olive, 'red_onion': red_onion, 'caper': caper, 'chili': chili, 'pepper': pepper, 'cherry_tomato': cherry_tomato}

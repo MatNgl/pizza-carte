@@ -1,7 +1,7 @@
 from veg_core import *
 
 # ================================================================= basil
-def basil_leaf(L, W, seed, kappa, across, asym=0., share=None, ds=.0092, xf=None, twist=0., roast=0.):
+def basil_leaf(L, W, seed, kappa, across, asym=0., share=None, ds=.0092, xf=None, twist=0., roast=0., drape=(.055, .010, .026)):
     rng = np.random.default_rng(seed); pet = .17 * L
     # outline: ovate, pointed tip, faintly toothed. y=0 at blade base, petiole goes to -pet
     t = np.linspace(0, 1, 90)
@@ -57,13 +57,13 @@ def basil_leaf(L, W, seed, kappa, across, asym=0., share=None, ds=.0092, xf=None
             rough = .62 + 0 * X
         if roast:                 # wilted in the oven: oil-dark, collapsed between the veins, crisp brown rim
             nr = fbm(X, Y, 12, seed + 31, 5, .6); n1 = fbm(X, Y, 60, seed + 33, 3)
-            col = mix(col * [.50, .60, .55], rgb('16240c'), .55 * sstep(-.3, .6, nr)); col = mix(col, rgb('5c5a20'), .35 * sstep(.2, .8, fbm(X, Y, 9, seed + 35, 3)))
-            e = sstep(.026, .0, D + .014 * nr) * blade; col = mix(col, rgb('4a3312'), .75 * e); col = mix(col, rgb('140d07'), .85 * sstep(.55, 1.0, e + .3 * nr))
+            col = mix(col * [.62, .72, .62], rgb('1b3310'), .55 * sstep(-.3, .7, nr)); col = mix(col, rgb('6a6a24'), .35 * sstep(.2, .8, fbm(X, Y, 9, seed + 35, 3)))
+            e = sstep(.026, .0, D + .014 * nr) * blade; col = mix(col, rgb('5a3f16'), .65 * e); col = mix(col, rgb('1c120a'), .75 * sstep(.75, 1.2, e + .35 * nr))
             h = h * .8 + blade * (.0040 * nr - .0030 * ridge(fbm(X, Y, 17, seed + 37, 2)) ** 2 + .0006 * n1); rough = np.clip(.24 + .10 * n1 + .35 * sstep(.4, 1, e), .1, 1) + (c.side == 'bot') * .15
         col = mix(rgb('8aa84f') * (1 - .45 * roast) * (1 - .12 * fbm(X, Y, 60, 3)[..., None]), col, sstep(-.006, .014, Y))
         return dict(col=col, rough=rough, h=h)
     th = lambda x, y: .0026 + .0070 * np.exp(-((x - mx(y)) / .006) ** 2) * (1 - .8 * np.clip(y / L, 0, 1))
-    return Slab(cont, paint, th=th, mid=spine_mid(kappa, across, twist=twist), ds=ds, rim=.4, rows=1, follow=True, kbot=.5, share=share, xf=xf, margin=.012)
+    return Slab(cont, paint, th=th, mid=spine_mid(kappa, across, twist=twist), ds=ds, rim=.4, rows=1, follow=True, kbot=.5, share=share, xf=xf, margin=.012, drape=drape)
 
 def basil():
     def cross(k, w, amp, f, ph, fold=0., kl=0.):
@@ -74,23 +74,23 @@ def basil():
             e = (np.abs(x) / w) ** 2
             return xx, zz + fold * (np.sqrt(x * x + .0002) - .0141) + amp * e * np.sin(f * y + ph + (x > 0) * 1.7)
         return g
-    a = basil_leaf(.33, .215, 11, lambda y: -1.8 + 9 * np.exp(-((y - .02) / .05) ** 2) - 1.5 * sstep(.2, .33, y), cross(-6.5, .1, .012, 26, .4, .28), asym=.7)
-    b = basil_leaf(.285, .175, 23, lambda y: 2.2 + 3 * sstep(.15, .3, y), cross(1.5, .085, .010, 30, 2.0, .62, 2.5), asym=-.8, twist=1.0)
+    a = basil_leaf(.33, .215, 11, lambda y: -1.8 + 9 * np.exp(-((y - .02) / .05) ** 2) - 1.5 * sstep(.2, .33, y), cross(-6.5, .1, .012, 26, -0.4, .12), asym=.7)
+    b = basil_leaf(.285, .175, 23, lambda y: 2.2 + 3 * sstep(.15, .3, y), cross(-7.5, .085, .012, 30, 2.0, .16, 2.5), asym=-.8, twist=.5)
     c = basil_leaf(.375, .235, 37, lambda y: -1.2 - 3 * sstep(.24, .36, y) + 4 * np.exp(-((y - .10) / .05) ** 2), cross(-4.5, .115, .016, 21, 1.1, .12, 3.0), asym=.5, twist=-.9)
     # sprig: three leaves around one stem, reusing the painted leaves with other bends
     s1 = basil_leaf(.33, .215, 11, lambda y: -4.2 + 14 * np.exp(-((y + .01) / .04) ** 2), cross(-5, .1, .010, 26, 1.4, .35), asym=.7, share=a, ds=.0125, xf=euler(.10, .1, .5, 1, (-.012, .015, .012)))
     s2 = basil_leaf(.285, .175, 23, lambda y: -3.0 + 14 * np.exp(-((y + .01) / .04) ** 2), cross(-3, .085, .012, 30, 2.6, .5), asym=-.8, share=b, ds=.0125, xf=euler(.16, -.1, -1.45, .95, (.012, 0, .014)))
-    s3 = basil_leaf(.285, .175, 23, lambda y: 1.5 + 5 * np.exp(-((y - .02) / .05) ** 2), cross(6, .085, .010, 30, .6, .8), asym=-.8, share=b, ds=.0125, xf=euler(.30, .15, -.35, .60, (.0, .012, .018)))
+    s3 = basil_leaf(.285, .175, 23, lambda y: 1.5 + 5 * np.exp(-((y - .02) / .05) ** 2), cross(6, .085, .010, 30, .6, .8), asym=-.8, share=b, ds=.0125, xf=euler(.16, .12, -.35, .60, (.0, .012, .030)), drape=None)
     def wilt(x, y):
         xx, zz = arc(x, -7 + 9 * np.sin(y * 13 + .6)); e = np.minimum((np.abs(x) / .085) ** 1.5, 1.5)
         return xx * (1 - .10 * e), zz + .55 * (np.sqrt(x * x + .0002) - .0141) + .024 * e * n2(y * 11, (x > 0) * 3. + x * 6, 1, 6) + .010 * fbm(x, y, 16, 4, 2)
-    r1 = basil_leaf(.315, .185, 52, lambda y: -1.5 + 9 * np.sin(y * 17), wilt, asym=.9, twist=1.6, roast=1.)
+    r1 = basil_leaf(.315, .185, 52, lambda y: -1.5 + 9 * np.sin(y * 17), wilt, asym=.9, twist=.8, roast=1., drape=(.060, .016, .020))
     bake('basil', {'a': [a], 'b': [b], 'c': [c], 'd': [s1, s2, s3], 'roast_a': [r1]}, ao_dist=.06)
 
 BUILD = {'basil': basil}
 
 # ================================================================= arugula
-def arugula_leaf(L, W, seed, kappa, across, lobes=3, share=None, ds=.0088, xf=None, twist=0., pet=.42):
+def arugula_leaf(L, W, seed, kappa, across, lobes=3, share=None, ds=.0088, xf=None, twist=0., pet=.42, drape=(.055, .030, .020)):
     """y: 0 at petiole base, blade from pet*L to L; terminal lobe large, side lobes swept forward with deep sinuses"""
     rng = np.random.default_rng(seed); yb = pet * L; B = L - yb; pw = .0058
     mx = lambda y: .05 * L * np.sin(np.pi * np.clip(y / L, 0, 1) * 1.4 + seed)
@@ -125,7 +125,7 @@ def arugula_leaf(L, W, seed, kappa, across, lobes=3, share=None, ds=.0088, xf=No
         st = mix(rgb('a9bf77'), rgb('8f5f55'), .45 * sstep(.35, .0, Y / yb) + .12 * n); col = mix(st, col, sstep(yb * .7, yb * 1.05, Y + 4 * (np.abs(X - mx(Y)) - pw) * (np.abs(X - mx(Y)) > pw)))
         return dict(col=col * (1 + .05 * fine[..., None]), rough=rough, h=h)
     th = lambda x, y: .0036 + .0085 * np.exp(-((x - mx(y)) / .0065) ** 2) * (1 - .85 * np.clip(y / L, 0, 1))
-    return Slab(cont, paint, th=th, mid=spine_mid(kappa, across, L0=L * .5, twist=twist), ds=ds, rim=.6, rows=1, follow=True, kbot=.42, share=share, xf=xf, margin=.012)
+    return Slab(cont, paint, th=th, mid=spine_mid(kappa, across, L0=L * .5, twist=twist), ds=ds, rim=.6, rows=1, follow=True, kbot=.42, share=share, xf=xf, margin=.012, drape=drape)
 
 def arugula():
     def cross(k, amp, f, ph, fold):
@@ -137,10 +137,7 @@ def arugula():
     a = arugula_leaf(.56, .190, 4, K(-1.5, 2.4, 9, .5), cross(3, .015, 30, .3, .30), 4, twist=1.4)
     b = arugula_leaf(.47, .165, 9, K(2.6, 3.0, 11, 2.0), cross(-4, .014, 34, 1.2, .2), 3, twist=-1.6, pet=.38)
     c = arugula_leaf(.62, .205, 15, K(-1.7, 2.6, 8, 1.4), cross(3, .017, 27, 2.2, .32), 4, twist=-1.0, pet=.45)
-    # loose tangle of the same leaves, for volume
-    s = [arugula_leaf(.56, .190, 4, K(-3.6, 3, 9, 2.), cross(-4, .014, 30, 1.3, .3), 4, share=a, ds=.0125, twist=-1.8, xf=euler(.10, .25, .6, .92, (0, 0, .03))),
-         arugula_leaf(.47, .165, 9, K(-4.2, 3, 11, .6), cross(5, .013, 34, .2, .4), 3, share=b, ds=.0125, twist=1.7, pet=.38, xf=euler(-.12, .3, 2.5, 1, (.03, -.02, .055))),
-         arugula_leaf(.47, .165, 9, K(-3.0, 4, 10, 2.6), cross(-6, .013, 34, 2.2, .3), 3, share=b, ds=.0125, twist=-1.2, pet=.38, xf=euler(.15, -.3, 4.4, .85, (-.03, .02, .075)))]
-    bake('arugula', {'a': [a], 'b': [b], 'c': [c], 'd': s}, ao_dist=.06)
+    d = arugula_leaf(.52, .180, 22, K(1.8, 3.2, 10, .2), cross(-3, .018, 31, .8, .1), 3, twist=1.0, pet=.40)
+    bake('arugula', {'a': [a], 'b': [b], 'c': [c], 'd': [d]}, ao_dist=.06)
 
 BUILD['arugula'] = arugula

@@ -1,5 +1,12 @@
 [
  {
+  "agent": "VEGETAL",
+  "pct": 78,
+  "msg": "Olives pleines et rondelles posées à plat (on voit le fromage dans le trou, plus jamais au travers), câpres refermées et fripées, seules ou en petits tas, extrémités des oignons rouges éclaircies en brun clair. Suivent : champignons en sept coupes, truffe plus fine et à plat, roquette couchée.",
+  "at": "2026-12-23T17:21:50Z",
+  "img": "vegetal-172150.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 91,
   "msg": "Margherita : mozzarella fondue ivoire et bien plus couvrante, qui se mélange à la sauce. Tonno : câpres refaites.",

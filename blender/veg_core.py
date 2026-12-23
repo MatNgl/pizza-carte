@@ -204,7 +204,9 @@ def _normals(mid, x, y, e=6e-4):
 class Slab(Part):
     """contour CCW; paint(ctx)->dict(col,rough,h). ctx: X,Y,D(+inside),side,isl. mid(x,y)->Nx3"""
     def __init__(s, contour, paint, th=.02, holes=(), mid=None, ds=.01, rim=.5, rows=3, bottom=True, follow=False,
-                 kbot=.55, share=None, kd=1., margin=None, xf=None, smooth=.55, dsb=None, flip=False):
+                 kbot=.55, share=None, kd=1., margin=None, xf=None, smooth=.55, dsb=None, flip=False, drape=None):
+        # drape=(max height, wobble): the outline is laid on y=0 (slightly under), the inside keeps its relief as a low dome
+        s.drape = drape
         s.contour = contour if area(contour) > 0 else contour[::-1]
         s.holes = [h if area(h) < 0 else h[::-1] for h in holes]
         s.paint, s.mid, s.ds, s.bottom, s.follow, s.share = paint, mid, ds, bottom, follow, share
@@ -275,11 +277,14 @@ class Slab(Part):
         x, y = P[:, 0], P[:, 1]
         M, N = _normals(mid, x, y); T = s.th(x, y) / 2
         ht = s.top.sample(s.Hm, x, y)
+        ht = np.maximum(ht, -.9 * T)                                  # a hollow never pierces the slice
+        PX = [P]; ZM = [M]
         V = [M + N * (T + ht)[:, None]]; faces = [F]; uv = [s.top.uv(P[F][..., 0], P[F][..., 1])]
         nv = len(P)
         if s.bottom:
             hb = ht if s.follow else -(s.bot.sample(s.Hb, x, y))
-            V.append(M + N * (-T + hb)[:, None])
+            if not s.follow: hb = np.minimum(hb, .5 * T)
+            V.append(M + N * (-T + hb)[:, None]); PX.append(P); ZM.append(M)
             fb = F[:, ::-1]; faces.append(fb + nv); uv.append(s.bot.uv(P[fb][..., 0], P[fb][..., 1])); nv *= 2
             o = 0
             for l in loops:
@@ -298,7 +303,7 @@ class Slab(Part):
                         xy = q + nn * off[:, None]
                         # displacement painted on the rim
                         MM, NN = _normals(mid, xy[:, 0], xy[:, 1])
-                        cur = np.arange(nv, nv + n); nv += n; V.append(MM + NN * z[:, None])
+                        cur = np.arange(nv, nv + n); nv += n; V.append(MM + NN * z[:, None]); PX.append(xy); ZM.append(MM)
                     arc = arc + np.hypot(off - po, z - pz); cuv = q + nn * arc[:, None]; po, pz = off, z
                     i = np.arange(n); j = (i + 1) % n
                     a_, b_, c_, d_ = prev[i], cur[i], cur[j], prev[j]
@@ -308,12 +313,24 @@ class Slab(Part):
         V = np.vstack(V); F = np.vstack(faces); U = np.vstack(uv)
         if s.flip: F = F[:, ::-1]; U = U[:, ::-1]
         if s.xf is not None: V = s.xf(V)
+        s.draped = False
+        if s.drape:
+            PX = np.vstack(PX); ZM = np.vstack(ZM); ZM = (s.xf(ZM) if s.xf is not None else ZM)[:, 2]
+            n = len(loops[0]); ids = back[:n]; step = max(1, n // 90); sel = ids[::step]; q = P[sel]
+            from scipy.interpolate import RBFInterpolator
+            rbf = lambda val: RBFInterpolator(q, val, kernel='thin_plate_spline', smoothing=1e-7)(PX)
+            hmax, wob, puff = (tuple(s.drape) + (0.,))[:3]
+            De = cKDTree(resample(s.contour, .002)).query(PX)[0] * (inpoly(PX[:, 0], PX[:, 1], s.contour)); Dm = De.max()
+            d = ZM - rbf(ZM[sel]); lift = np.sqrt(d * d + .003 ** 2) - .003 + puff * np.sin(np.clip(De / Dm, 0, 1) * np.pi / 2) * np.clip(.75 + .6 * n2(PX[:, 0], PX[:, 1], 7, 5), .2, 1.4); lift = hmax * np.tanh(lift / hmax)
+            z = V[:, 2] - ZM + lift; low = z[sel + (len(P) if s.bottom else 0)]
+            V = V.copy(); V[:, 2] = z - rbf(low) - .003 + wob * np.clip(.35 + 1.1 * n2(PX[:, 0], PX[:, 1], 7, 3 + len(P) % 11), 0, 1); s.draped = True
         s.finish(V, F, U)
 
 class Tube(Part):
     """P(u,v)->(...,3), u along 0..1, v around 0..1 (v always wraps). size = (len,girth) in units for the atlas.
     wrap: closed along u as well. caps are expected to be collapsed rows (poles)."""
-    def __init__(s, P, paint, nu, nv, size, wrap=False, kd=1., share=None, xf=None, smooth=.55, flip=False, disp=True):
+    def __init__(s, P, paint, nu, nv, size, wrap=False, kd=1., share=None, xf=None, smooth=.55, flip=False, disp=True, settle=0.):
+        s.settle = settle                 # 0..1: how much of the undulation of the underside is laid back on the ground
         s.P, s.paint, s.nu, s.nv, s.wrap, s.share, s.xf, s.smooth, s.flip, s.disp = P, paint, nu, nv, wrap, share, xf, smooth, flip, disp
         s.size = size; s.isl = share.isl if share else Isl(0, size[0], 0, size[1], k=kd)
     def islands(s): return [] if s.share else [s.isl]
@@ -346,7 +363,10 @@ class Tube(Part):
         A_, B_, C_, D_ = q[:-1, :-1], q[1:, :-1], q[1:, 1:], q[:-1, 1:]
         vol = (np.cross(A_, B_) * C_).sum() + (np.cross(A_, C_) * D_).sum(); s.flip = vol < 0; n = -n if s.flip else n
         h = s.isl.sample(s.Hm, uu * s.size[0], vv * s.size[1])
-        V = (p + n * h[..., None]).reshape(-1, 3); R = len(ur)
+        V = p + n * h[..., None]; R = len(ur)
+        if s.settle:
+            lo = ndi.gaussian_filter1d(V[..., 2].min(1), 1.2, mode='wrap' if s.wrap else 'nearest'); V[..., 2] -= s.settle * (lo - lo.min())[:, None]
+        V = V.reshape(-1, 3)
         if not s.wrap:      # collapse poles
             for row in (0, R - 1):
                 b = V[row * nv:(row + 1) * nv]
@@ -451,7 +471,7 @@ def bake(name, variants, size=1024, pad=6, bump=1., ao_dist=.12, ao_mul=.35, ext
         ob = make_mesh(f'{name}_{suf}', ps); me = ob.data
         co = np.empty(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
         lo, hi = co.min(0), co.max(0); c = (lo + hi) / 2 if centre else np.zeros(3)
-        z = np.quantile(co[:, 2], sink) if sink else lo[2]
+        z = 0. if any(getattr(p, 'draped', False) for p in ps) else lo[2] + (sink or 0.)
         co -= np.array([c[0], c[1], z]); me.vertices.foreach_set('co', co.ravel()); me.update()
         info[ob.name] = dict(tris=len(me.polygons), verts=len(me.vertices), dims=[round(float(v), 3) for v in hi - lo], height=round(float(hi[2] - z), 4))
         ob['nobake'] = all(p.share is not None for p in ps); ob.location = (k * 3, 0, 0); obs.append(ob)
@@ -469,7 +489,7 @@ def bake(name, variants, size=1024, pad=6, bump=1., ao_dist=.12, ao_mul=.35, ext
     for o in obs: o.data.materials.append(m)
     w = bpy.data.worlds.new('w'); s.world = w; w.light_settings.distance = ao_dist
     tgt = N.new('ShaderNodeTexImage'); N.active = tgt
-    rb = s.render.bake; rb.margin = pad; rb.margin_type = 'EXTEND'; rb.use_pass_direct = rb.use_pass_indirect = False; rb.use_pass_color = True; rb.use_clear = True
+    rb = s.render.bake; rb.margin = 0; rb.use_pass_direct = rb.use_pass_indirect = False; rb.use_pass_color = True; rb.use_clear = True
     out = {}
     bobs = [o for o in obs if not o['nobake']]
     for typ, spp, cs, fl in (('NORMAL', 12, 'Non-Color', True), ('DIFFUSE', 8, 'sRGB', False), ('ROUGHNESS', 8, 'Non-Color', False), ('AO', 24, 'Non-Color', False)):
@@ -478,8 +498,13 @@ def bake(name, variants, size=1024, pad=6, bump=1., ao_dist=.12, ao_mul=.35, ext
         bpy.ops.object.select_all(action='DESELECT')
         for o in bobs: o.select_set(True)
         bpy.context.view_layer.objects.active = bobs[0]
-        bpy.ops.object.bake(type=typ, margin=pad, use_clear=True)
+        bpy.ops.object.bake(type=typ, margin=0, use_clear=True)
         out[typ] = pixels(im)[..., :3].copy()
+    # unbaked texels: extend every island far outwards, then settle on the mean colour (no dark bleeding through mipmaps / webp)
+    cov = out['ROUGHNESS'][..., 0] > .02; assert cov.mean() < .97
+    dist, ix = ndi.distance_transform_edt(~cov, return_indices=True); far = sstep(24, 40, dist)[..., None]
+    for k, neutral in (('NORMAL', np.array([.5, .5, 1.])), ('DIFFUSE', None), ('ROUGHNESS', None), ('AO', np.ones(3))):
+        a = out[k][ix[0], ix[1]]; out[k] = a * (1 - far) + far * (out[k][cov].mean(0) if neutral is None else neutral)
     ao = ndi.gaussian_filter(out['AO'][..., 0], .8)
     col = out['DIFFUSE'] * (1 - ao_mul * (1 - ao[..., None])) ** 1.0
     nrm = out['NORMAL'] * 2 - 1; nrm[..., 2] = np.maximum(nrm[..., 2], .05); nrm /= np.linalg.norm(nrm, axis=2, keepdims=True) + 1e-9

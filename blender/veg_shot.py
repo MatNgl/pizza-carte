@@ -7,7 +7,8 @@ import veg_core as C
 a = argparse.ArgumentParser(); a.add_argument('names'); a.add_argument('--src', action='store_true'); a.add_argument('--hdri', default='apartment'); a.add_argument('--res', type=int, default=760)
 a.add_argument('--n', type=int, default=0); a.add_argument('--el', type=float, default=40); a.add_argument('--zoom', type=float, default=1); a.add_argument('--out'); a.add_argument('--spp', type=int, default=14); a.add_argument('--only', default='')
 a.add_argument('--gap', type=float, default=1.12); a.add_argument('--sink', type=float, default=.004)
-a = a.parse_args(); s = C.reset(); rng = np.random.default_rng(3)
+a.add_argument('--flat', action='store_true', help='flat ground at y=0, nothing sunk: shows any hovering edge')
+a = a.parse_args(); a.sink = 0 if a.flat else a.sink; s = C.reset(); rng = np.random.default_rng(3)
 obs = []
 for n in a.names.split(','):
     f = f'{C.SRC}/{n}.glb'
@@ -44,7 +45,7 @@ for o, k, x, yy in pl:
 W = max(WW, H_)
 bpy.ops.mesh.primitive_grid_add(x_subdivisions=300, y_subdivisions=300, size=W * 3.2); g = bpy.context.object
 co = np.empty(len(g.data.vertices) * 3, np.float32); g.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
-co[:, 2] = C.fbm(co[:, 0], co[:, 1], 6, 4, 3) * .006 - .004; g.data.vertices.foreach_set('co', co.ravel()); g.data.polygons.foreach_set('use_smooth', [True] * len(g.data.polygons))
+co[:, 2] = C.fbm(co[:, 0], co[:, 1], 6, 4, 3) * (0 if a.flat else .006) - (0 if a.flat else .004); g.data.vertices.foreach_set('co', co.ravel()); g.data.polygons.foreach_set('use_smooth', [True] * len(g.data.polygons))
 m = bpy.data.materials.new('cheese'); m.use_nodes = True; N, L = m.node_tree.nodes, m.node_tree.links; b = N['Principled BSDF']
 t = N.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = 5; t.inputs['Detail'].default_value = 6; r = N.new('ShaderNodeValToRGB')
 r.color_ramp.elements[0].color = (.78, .52, .2, 1); r.color_ramp.elements[1].color = (.86, .70, .40, 1); r.color_ramp.elements[0].position = .35; r.color_ramp.elements[1].position = .6
