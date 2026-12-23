@@ -19,7 +19,7 @@ R = {
  'quattro': {'goat_cheese': (5, .56, .82, .92, .012, .02), 'gorgonzola': (8, .64, .8, 1.15, .010, .04), 'parmesan': (9, .60, .8, 1.15, .004, .10)},
  'diavola': {'salami': (14, .68, .92, 1.08, .008, .05), 'olive': (8, .66, .85, 1.0, .010, .3), 'chili': (13, .68, .7, 1.0, .003, .12), 'basil': (5, .5, .8, 1.0, 0, .22)},
  'ortolana': {'eggplant': (6, .56, .9, 1.08, .006, .08), 'zucchini': (10, .62, .9, 1.1, .006, .1), 'pepper': (12, .62, .85, 1.15, .004, .2), 'cherry_tomato': (10, .64, .9, 1.1, .012, .15)},
- 'tartufo': {'mushroom': (16, .66, .85, 1.15, .006, .16), 'parmesan': (11, .6, .75, 1.1, 0, .3), 'truffle': (18, .64, .8, 1.2, 0, .2)},
+ 'tartufo': {'mushroom': (13, .66, .8, 1.15, .005, .05), 'truffle': (14, .66, .8, 1.15, .002, .03), 'parmesan': (8, .62, .75, 1.05, .002, .04)},
  'parma': {'cherry_tomato': (10, .64, .9, 1.1, .012, .15), 'prosciutto': (6, .46, .9, 1.08, .004, .06), 'arugula': (20, .54, .8, 1.15, 0, .35), 'parmesan': (11, .55, .75, 1.15, 0, .35)},
 }
 N = 440; H = 1.1; cell = 2 * H / N
@@ -56,8 +56,9 @@ def build(p):
     hf = np.nan_to_num(hf[np.ix_(ix, ix)]); field = hf.copy()
     gx = (np.arange(N) + .5) * cell - H; X, Z = np.meshgrid(gx, gx); F = field.ravel(); xr, zr = X.ravel(), Z.ravel()
     layers = [i for i in p['ing'] if i['model']]; items = []; objs = []
-    occupancy = np.zeros(N * N); solid = np.zeros(N * N); skipped = 0
-    for L, ing in enumerate(layers):
+    occupancy = np.zeros(N * N); solid = np.zeros(N * N); skipped = 0; hovers = []
+    # les grosses pièces choisissent leur place en premier ; l'ordre de chute (t) reste celui de la recette
+    for L, ing in sorted(enumerate(layers), key=lambda e: e[1]['model'] != 'goat_cheese'):
         m = ing['model']; cnt, outer, s0, s1, sink, tilt = R[p['id']][m]
         vs = sorted(load(src('top', m)), key=lambda o: o.name)
         # variantes préférées selon la pizza (repli : toutes)
@@ -71,34 +72,47 @@ def build(p):
         placed = []; order = rng.permutation(cnt)
         for i in range(cnt):
             # empreinte réelle : on cherche une place libre ; sinon on rétrécit, sinon on renonce
-            vi = i % len(vs); P = pts[vi]; s = rng.uniform(s0, s1); found = None
-            lim = {'arugula': .8, 'basil': .35, 'parmesan': .3, 'truffle': .3, 'mozzarella': .3, 'ham': .2, 'prosciutto': .25}.get(m, .03)
-            for shrink in (1, .88, .76):
-                S = s * shrink; rad = np.quantile(np.hypot(P[:, 0], P[:, 2]), .97) * S; best, bs = None, -1e9
-                for _ in range(5):
-                    yaw = rng.random() * math.tau; cy, sy = math.cos(yaw), math.sin(yaw)
-                    qx = (P[:, 0] * cy + P[:, 2] * sy) * S; qz = (-P[:, 0] * sy + P[:, 2] * cy) * S
-                    foot = np.unique(np.c_[np.round(qx / cell), np.round(qz / cell)].astype(int), axis=0); fr = np.quantile(np.hypot(foot[:, 0], foot[:, 1]), .98) * cell
-                    for _ in range(70):
-                        a = rng.random() * math.tau; d = rng.random() ** (.75 if (p['id'], m) == ('regina', 'mushroom') else .5) * min(outer, max(.12, .85 - fr * .9))
-                        if m == 'goat_cheese': a = math.tau * (i + .05 * rng.normal()) / cnt + .5; d = .50 + .02 * rng.normal()
-                        x, z = d * math.cos(a), d * math.sin(a)
-                        fi = foot[:, 0] + int((x + H) / cell); fj = foot[:, 1] + int((z + H) / cell); ok = (fi >= 0) & (fi < N) & (fj >= 0) & (fj < N)
-                        ov = solid[fj[ok] * N + fi[ok]].mean()
-                        near = min([math.hypot(x - q[0], z - q[1]) - .5 * (rad + q[2]) for q in placed] or [.4])
-                        sc = min(near, .3) - 6 * max(0, ov - lim * .3) - .4 * ov
-                        if sc > bs: bs, best = sc, (x, z, yaw, ov, fj[ok] * N + fi[ok])
-                if best[3] <= lim: found = best; s = S; break
-            if not found: skipped += 1; continue
-            x, z, yaw, ov, k0 = found; placed.append((x, z, rad))
-            G = np.c_[xr[k0] - x, zr[k0] - z, np.ones(len(k0))]; c, *_ = np.linalg.lstsq(G, F[k0], rcond=None)
-            up = Vector((-c[0], 1, -c[1])).normalized(); up = up.lerp(Vector((0, 1, 0)), .15).normalized()
-            q = Vector((0, 1, 0)).rotation_difference(up); ta = rng.random() * math.tau
-            q = q @ quat((math.cos(ta), 0, math.sin(ta)), (rng.random() - .5) * 2 * tilt) @ quat((0, 1, 0), yaw)
-            Q = P * s @ np.array(q.to_matrix()).T; Q = Q + [x, 0, z]; k, lo, hi = raster(Q)
-            gap = F[k] - lo; on = occupancy[k] > 0; melt = m == 'mozzarella'
-            y = float(np.quantile(gap[~on], .55 if melt else .9)) - sink if (~on).any() else -9
-            if on.any(): y = max(y, float(np.quantile(gap[on], .6 if melt else .97)))  # posé SUR l'autre, jamais au travers
+            vi = i % len(vs); P = pts[vi]; s_ = rng.uniform(s0, s1)
+            lim = {'arugula': .5, 'basil': .12, 'parmesan': .05, 'truffle': .06, 'mozzarella': .4, 'ham': .15, 'prosciutto': .15}.get(m, .03)
+            keepbest = None
+            for attempt in range(5):
+                found = None
+                for shrink in (1, .88, .76):
+                    S = s_ * shrink; rad = np.quantile(np.hypot(P[:, 0], P[:, 2]), .97) * S; best, bs = None, -1e9
+                    for _ in range(5):
+                        yaw = rng.random() * math.tau; cy, sy = math.cos(yaw), math.sin(yaw)
+                        qx = (P[:, 0] * cy + P[:, 2] * sy) * S; qz = (-P[:, 0] * sy + P[:, 2] * cy) * S
+                        foot = np.unique(np.c_[np.round(qx / cell), np.round(qz / cell)].astype(int), axis=0); fr = np.quantile(np.hypot(foot[:, 0], foot[:, 1]), .98) * cell
+                        for _ in range(70):
+                            a = rng.random() * math.tau; d = rng.random() ** (.75 if (p['id'], m) == ('regina', 'mushroom') else .5) * min(outer, max(.12, .85 - fr * .9))
+                            if m == 'goat_cheese': a = math.tau * (i + .05 * rng.normal()) / cnt + .5; d = .50 + .02 * rng.normal()
+                            x, z = d * math.cos(a), d * math.sin(a)
+                            fi = foot[:, 0] + int((x + H) / cell); fj = foot[:, 1] + int((z + H) / cell); ok = (fi >= 0) & (fi < N) & (fj >= 0) & (fj < N)
+                            ov = solid[fj[ok] * N + fi[ok]].mean()
+                            near = min([math.hypot(x - q[0], z - q[1]) - .5 * (rad + q[2]) for q in placed] or [.4])
+                            sc = min(near, .3) - 6 * max(0, ov - lim * .3) - .4 * ov
+                            if sc > bs: bs, best = sc, (x, z, yaw, ov, fj[ok] * N + fi[ok])
+                    if best[3] <= lim: found = best; s = S; break
+                if not found: continue
+                x, z, yaw, ov, k0 = found
+                G = np.c_[xr[k0] - x, zr[k0] - z, np.ones(len(k0))]; c, *_ = np.linalg.lstsq(G, F[k0], rcond=None)
+                up = Vector((-c[0], 1, -c[1])).normalized()
+                q = Vector((0, 1, 0)).rotation_difference(up); ta = rng.random() * math.tau
+                q = q @ quat((math.cos(ta), 0, math.sin(ta)), (rng.random() - .5) * tilt) @ quat((0, 1, 0), yaw)
+                Q = P * s @ np.array(q.to_matrix()).T; Q = Q + [x, 0, z]; k, lo, hi = raster(Q)
+                gap = F[k] - lo; on = occupancy[k] > 0; free = ~on; ks = set(k.tolist())
+                rim = np.array([not ({c_ - 1, c_ + 1, c_ - N, c_ + N} <= ks) for c_ in k.tolist()])
+                if free.sum() > 8:
+                    y = float(np.quantile(gap[free], .55 if m == 'mozzarella' else .72)) - sink
+                    if (rim & free).sum() > 6: y = min(y, float(np.quantile(gap[rim & free], .35)))  # le contour touche
+                    y = max(y, float(np.quantile(gap[free], .45)) - .022)
+                else: y = -9.
+                if on.any(): y = max(y, float(np.quantile(gap[on], .6 if m == 'mozzarella' else .85)))
+                hover = float(np.median(np.maximum(0, y - gap[rim]))) if rim.any() else 0
+                if keepbest is None or hover < keepbest[0]: keepbest = (hover, x, y, z, q, s, rad, k, hi)
+                if hover < .008: break
+            if keepbest is None or keepbest[0] > .03: skipped += 1; continue
+            hover, x, y, z, q, s, rad, k, hi = keepbest; placed.append((x, z, rad)); hovers.append(hover)
             F[k] = np.maximum(F[k], hi + y); occupancy[k] += 1
             if m not in ('ham', 'prosciutto', 'mozzarella'): solid[k] = 1
             t = (L + (order[i] + rng.random() * .6) / cnt) / len(layers)
@@ -106,7 +120,7 @@ def build(p):
             o = vs[vi].copy(); bpy.context.scene.collection.objects.link(o)
             M = Matrix.Translation((x, y, z)) @ q.to_matrix().to_4x4() @ Matrix.Scale(s, 4); o.matrix_world = C @ M @ C.inverted(); objs.append(o)
         for v in vs: bpy.data.objects.remove(v)
-    print('écartés faute de place :', skipped)
+    print('OK pose', p['id'], 'écartés', skipped, 'jour sous le contour max %.3f moyen %.3f' % (max(hovers), sum(hovers) / len(hovers)))
     return base, objs, items
 
 def cycles(spp):
@@ -152,7 +166,7 @@ for p in PIZZAS:
     json.dump({'base': p['base'], 'contact': con if os.path.exists(f'{ROOT}/public/{con}') else None, 'items': items}, open(f"{ROOT}/public/models/layouts/{p['id']}.json", 'w'), separators=(',', ':'))
     if A.proof or A.still:
         sc = cycles(A.spp if A.still else 24); look(sc)
-        if A.proof: shoot(sc, f"{WORK}/{p['id']}_top.png", (0, -.01, 5), (0, 0, 0), 82, 560)
+        if A.proof: shoot(sc, f"{WORK}/{p['id']}_top.png", (0, -.01, 5), (0, 0, 0), 82, 560); shoot(sc, f"{WORK}/{p['id']}_low.png", (0, -4.2, .85), (0, 0, .04), 72, 900, .4)
         f = f"{WORK}/{p['id']}.png"; shoot(sc, f, (0, -3.35, 2.75), (0, -.03, .03), 71, A.res if A.still else 640)
         if A.still:
             from PIL import Image; os.makedirs(f'{ROOT}/public/img', exist_ok=True); Image.open(f).save(f"{ROOT}/public/img/{p['id']}.webp", quality=86)
