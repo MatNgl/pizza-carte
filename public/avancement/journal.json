@@ -2,6 +2,13 @@
  {
   "agent": "ASSEMBLAGE",
   "pct": 100,
+  "msg": "Images de secours des huit pizzas pour les appareils sans 3D, et aperçu quand on partage le lien.",
+  "at": "2026-12-23T18:20:33Z",
+  "img": "assemblage-182033.webp"
+ },
+ {
+  "agent": "ASSEMBLAGE",
+  "pct": 100,
   "msg": "Regina : les champignons sont posés sur le jambon, sans s'entremêler. iPhone : la bande de l'heure suit la couleur de la vue affichée, sans retard.",
   "at": "2026-12-23T18:13:12Z",
   "img": "assemblage-181312.webp"
