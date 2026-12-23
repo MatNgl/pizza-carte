@@ -9,53 +9,82 @@ def wavy(seed, amp, f, bow=0., bowx=0., bowy=0., dirn=0.):
     return mid
 
 # ================================================================= mushroom
-def mush_outline(w, h, sw, sl, seed, stem=True, lop=0.):
-    r = [(0, h), (.42 * w, .955 * h), (.76 * w, .74 * h), (.96 * w, .38 * h), (w, .10 * h), (.93 * w, -.06 * h), (.80 * w, -.05 * h), (.66 * w, .10 * h), (.48 * w, .19 * h)]
-    if stem: r += [(sw * 1.12, .12 * h), (sw * .92, -.25 * sl), (sw * .98, -.62 * sl), (sw * 1.02, -.88 * sl), (sw * .62, -1.0 * sl)]
-    else: r += [(.25 * w, .17 * h)]
-    r = np.array(r); l = r[1:][::-1] * [-1, 1]; l[:, 1] += lop * h * np.abs(l[:, 0]) / w * .5
-    base = [(0, -1.03 * sl)] if stem else [(0, .15 * h)]
-    p = np.vstack([r, base, l]); p = spline(p, 260, closed=True)
-    n = .010 * fbm(p[:, 0], p[:, 1], 11, seed, 3)
-    return p * (1 + n[:, None] * 6) + np.stack([n, np.roll(n, 9)], 1) * .5
+def crimp(seed, w, amp, f, edge, fe, bowx=0., bowy=0., dirn=0., fold=0.):
+    """shrivelled slice: overall bow, soft ripples, tight crimps growing towards the rim"""
+    ca, sa = math.cos(dirn), math.sin(dirn)
+    def mid(x, y):
+        u, v = x * ca + y * sa, -x * sa + y * ca; e = np.minimum((x * x + y * y) / (w * w), 1.4)
+        xx, zz = arc(u, bowx * 2 * np.ones_like(u)); z = zz + bowy * v * v + amp * fbm(x, y, f, seed, 2) + edge * e * fbm(x, y, fe, seed + 3, 2)
+        z = z + fold * np.maximum(u - .25 * w, 0) ** 2
+        return np.stack([xx * ca - v * sa, xx * sa + v * ca, z], -1)
+    return mid
 
-def mushroom_slice(w, h, sw, sl, seed, mid, stem=True, th=.024, brown=.5, lop=0., xf=None):
-    cont = mush_outline(w, h, sw, sl, seed, stem, lop)
-    x = np.linspace(.0 if not stem else sw * 1.05, w * .86, 40)
-    gy = lambda q: h * (.40 * np.sqrt(np.clip(1 - (np.abs(q) / (w * 1.02)) ** 2.4, 0, 1)) + .06)      # upper limit of the gills
+def roasted(X, Y, D, seed, cook, edge=.022):
+    """oven-roasted mushroom flesh: caramel, darker translucent patches, thin near-black crisp rim"""
+    n = fbm(X, Y, 13, seed, 4); n1 = fbm(X, Y, 46, seed + 5, 4); fine = fbm(X, Y, 170, seed + 6, 3); big = fbm(X, Y, 8, seed + 8, 3)
+    c = mix(rgb('cfae78'), rgb('e6cc9b'), np.clip(.5 + .8 * n + .2 * n1, 0, 1))
+    wet = np.clip(sstep(-.25, .7, big) * (.45 + .75 * cook), 0, 1); c = mix(c, rgb('9a7040'), .74 * wet)                           # soaked, translucent
+    c = mix(c, rgb('6b4524'), .55 * cook * sstep(-.35, .75, fbm(X, Y, 15, seed + 11, 5, .6)))
+    tr = sstep(edge * (1.0 + .5 * cook), 0, D + .008 * n + .004 * n1); c = mix(c, rgb('7d5026'), .72 * tr)
+    cr = sstep(.0065, .0005, D + .0035 * n1 + .003 * n); c = mix(c, rgb('38200f'), (.55 + .35 * cook) * cr)
+    ch = cr * sstep(.0, .5, fbm(X, Y, 18, seed + 14, 3) + .3 * cook); c = mix(c, rgb('150c07'), .7 * ch)
+    c = c * (1 + .07 * fine + .05 * n1)[..., None]
+    h = .0026 * n + .0015 * n1 + .0004 * fine - .0014 * ridge(fbm(X, Y, 20, seed + 17, 2)) ** 3 * (.4 + cook)
+    return c, h, np.clip(.50 - .24 * wet + .10 * n1 + .10 * ch, .16, 1), n, n1, fine, wet
+
+def mush_cap(w, h, sw, sl, seed, half=0, curl=1., lop=0.):
+    """longitudinal section; the margin curls back in towards the stem. half=1: only the right side + part of the stem"""
+    r = [(.0, h), (.38 * w, .97 * h), (.70 * w, .80 * h), (.93 * w, .46 * h), (w, .10 * h), (.93 * w, -.17 * h * curl), (.76 * w, -.24 * h * curl), (.60 * w, -.12 * h * curl), (.545 * w, .06 * h), (.47 * w, .17 * h),
+         (sw * 1.22, .15 * h), (sw * .98, -.10 * sl), (sw * .90, -.5 * sl), (sw * 1.02, -.85 * sl), (sw * .70, -1.0 * sl)]
+    r = np.array(r); l = r[1:][::-1] * [-1, 1]
+    if half: l = np.array([(-sw * .5, -.98 * sl), (-sw * .62, -.5 * sl), (-sw * .45, .05 * h), (-sw * .8, .5 * h), (-sw * .55, .92 * h)])
+    l = l * [1, 1 - lop * .5]; l[:, 0] *= 1 + lop
+    p = spline(np.vstack([r, [(0, -1.03 * sl)], l]), 420, closed=True)
+    q = .011 * fbm(p[:, 0], p[:, 1], 10, seed, 2) + .0045 * fbm(p[:, 0], p[:, 1], 42, seed + 3, 2); nn = np.roll(p, -1, 0) - np.roll(p, 1, 0); nn = np.stack([nn[:, 1], -nn[:, 0]], 1); nn /= np.linalg.norm(nn, axis=1, keepdims=True)
+    return p + nn * q[:, None]
+
+def mushroom_slice(w, h, sw, sl, seed, mid, cook=.5, th=.017, half=0, curl=1., lop=0., xf=None):
+    cont = mush_cap(w, h, sw, sl, seed, half, curl, lop)
     def paint(c):
-        X, Y, D = c.X, c.Y, c.D; ax = np.abs(X)
-        n = fbm(X, Y, 14, seed, 4); n1 = fbm(X, Y, 45, seed + 5, 4); fine = fbm(X, Y, 170, seed + 6, 3)
-        tap = sstep(sw * .95, sw * 2.3, ax) if stem else 1.
-        top = gy(X + .006 * n) * (.45 + .55 * tap) * (.55 + .45 * sstep(w * .92, w * .6, ax)) + .005 * n1 + .004 * n
-        inner = sstep(sw * .95, sw * 1.45, ax + .006 * n1) if stem else np.ones_like(X)
-        g = inner * sstep(.0, .004, top - Y) * sstep(-.14 * h, .0, Y) * sstep(w * .97, w * .80, ax + .005 * n1)
-        # lamellae fan out from the cap centre
-        ang = np.arctan2(X, Y + .9 * h); lam = .5 + .5 * np.sin(ang * 150 + 5 * n1 + 2 * n)
-        fib = .5 + .5 * n2(X * 260 + 4 * n, Y * 26, 1, seed + 1)               # stem fibres
-        stemm = sstep(.0, -.02, Y - .1 * h) * (sstep(sw * 1.2, sw * .9, ax) if stem else 0)
-        flesh = mix(rgb('d8bd90'), rgb('ecdcbc'), np.clip(.5 + .8 * n, 0, 1))
-        wet = sstep(.05, .5, fbm(X, Y, 9, seed + 8, 3)); flesh = mix(flesh, rgb('b9925c'), .55 * wet)                  # oily translucent areas
-        flesh = mix(flesh, rgb('c9a673'), .35 * stemm * fib)
-        toast = np.clip(sstep(.026, .0, D + .009 * n + .004 * n1) * .75 + sstep(-.05, .95, fbm(X, Y, 11, seed + 11, 5, .6)) * brown, 0, 1) * (1 - .5 * g)
-        flesh = mix(flesh, rgb('b0743a'), .72 * toast); flesh = mix(flesh, rgb('744119'), .62 * sstep(.45, 1.25, toast + .45 * n1 + .1 * fine))
-        gill = mix(rgb('3a2214'), rgb('7a5130'), lam * (.55 + .4 * n1)); col = mix(flesh, gill, .93 * g)
-        line = np.exp(-((top - Y) / .0022) ** 2) * inner * sstep(w * .95, w * .86, ax) * (Y > -.1 * h); col = mix(col, rgb('5b3a20'), .45 * line)
-        skin = sstep(.0015, -.0025, D + .0012 * n1); capside = sstep(-.02 * h, .2 * h, Y)
-        col = mix(col, mix(rgb('b48a58'), rgb('7b4a22'), np.clip(capside * .8 + .4 * n, 0, 1)), skin * (1 - .6 * g))
-        col = col * (1 + .06 * fine[..., None])
-        h_ = .0022 * n + .0011 * n1 + .00035 * fine - g * (.0035 + .0021 * (1 - lam)) - .0012 * line + .0005 * stemm * fib - .003 * sstep(.6, 1, toast) * .5 - .0016 * sstep(.006, 0, D)
-        rough = .56 - .20 * wet + .14 * g + .08 * n1 - .06 * toast
-        return dict(col=col, rough=rough, h=h_)
-    ths = lambda x, y: th * (1 + .18 * fbm(x, y, 8, seed + 2, 2)) * (1 - .25 * sstep(.6 * w, w, np.abs(x)))
-    return Slab(cont, paint, th=ths, mid=mid, ds=.0095, rim=.42, rows=3, kbot=.45, xf=xf, margin=.03)
+        X, Y, D = c.X, c.Y, c.D; col, H, rough, n, n1, fine, wet = roasted(X, Y, D, seed, cook)
+        xx = np.where(X < 0, X / (1 + lop), X); ax = np.abs(xx) + .007 * n + .003 * n1; yy = Y + .008 * n + .003 * n1
+        # gills: a soft dark hollow tucked between the curled margin and the stem
+        cx, cy = .60 * w, .10 * h; e = np.hypot((ax - cx) / (.36 * w), (yy - cy - .10 * h) / (.33 * h)); g = sstep(1.12, .45, e) * sstep(sw * .95, sw * 1.9, ax)
+        if half: g = g * sstep(-.2 * sw, sw, X)
+        ang = np.arctan2(xx, Y + 1.0 * h); lam = .5 + .5 * np.sin(ang * 110 + 7 * n1 + 4 * n)
+        gc = mix(rgb('1e120b'), rgb('5d3c22'), np.clip(lam * .55 + .35 * n1 + .25 * (e > .8), 0, 1)); col = mix(col, rgb('6b4626'), .55 * sstep(1.5, .8, e) * sstep(sw * .7, sw * 1.6, ax) * (X > -.2 * sw if half else 1)); col = mix(col, gc, .95 * g)
+        fib = .5 + .5 * n2(X * 230 + 5 * n, Y * 22, 1, seed + 1); st = sstep(.10 * h, -.10 * h, Y) * sstep(sw * 1.3, sw * .8, ax); col = mix(col, rgb('6e4a28'), .40 * st * fib)
+        H = H - g * (.0060 + .0014 * (1 - lam)) + .0007 * st * fib - .0022 * sstep(.008, 0, D)
+        return dict(col=col, rough=np.clip(rough + .12 * g, 0, 1), h=H)
+    ths = lambda x, y: th * (1 + .25 * fbm(x, y, 9, seed + 2, 2)) * (1 - .45 * sstep(.45 * w, w, np.hypot(x, y - .2 * h)))
+    return Slab(cont, paint, th=ths, mid=mid, ds=.0088, rim=.4, rows=2, kbot=.42, xf=xf, margin=.022)
+
+def mushroom_round(r, seed, mid, cook=.4, th=.013, ring=0., sx=1.):
+    """slice taken across the cap: plain flesh disc with split rim, or (ring) section through the gills around the stem"""
+    rng = np.random.default_rng(seed); a = np.linspace(0, 2 * np.pi, 420, endpoint=False)
+    rr = r * (1 + .10 * fbm(np.cos(a) + 5, np.sin(a) + 5, 1.1, seed, 2) + .035 * fbm(np.cos(a) * 3, np.sin(a) * 3, 2, seed + 4, 2))
+    for k in range(2): s = rng.uniform(0, 6.28); d = np.abs((a - s + np.pi) % (2 * np.pi) - np.pi); rr = rr * (1 - rng.uniform(.16, .34) * np.exp(-(d / rng.uniform(.035, .06)) ** 2))
+    cont = np.stack([rr * np.cos(a) * sx, rr * np.sin(a)], 1)
+    ox, oy = rng.uniform(-.1, .1, 2) * r
+    def paint(c):
+        X, Y, D = c.X, c.Y, c.D; col, H, rough, n, n1, fine, wet = roasted(X, Y, D, seed, cook, .018)
+        x, y = X / sx - ox, Y - oy; R = np.hypot(x, y) / r + .05 * n + .02 * n1; A = np.arctan2(y, x)
+        if ring:
+            lam = .5 + .5 * np.sin(A * 62 + 6 * n1 + 3 * n); g = sstep(.26, .40, R) * sstep(ring, ring - .20, R); gc = mix(rgb('1f130c'), rgb('66442a'), np.clip(.55 * lam + .4 * n1 + .1, 0, 1))
+            col = mix(col, rgb('6b4626'), .5 * sstep(ring + .12, ring - .05, R)); col = mix(col, gc, .92 * g); col = mix(col, rgb('b58f5c'), .5 * sstep(.28, .18, R)); H = H - g * (.0048 + .0013 * (1 - lam)) + .0022 * sstep(.30, .16, R)
+        else:
+            col = mix(col, rgb('8d6638'), .45 * sstep(.45, .0, R)); fib = .5 + .5 * n2(np.cos(A) * 6 + 9, np.sin(A) * 6 + R, 1.6, seed + 9); H = H + .0004 * fib
+        return dict(col=col, rough=rough, h=H - .0018 * sstep(.007, 0, D))
+    ths = lambda x, y: th * (1 + .25 * fbm(x, y, 9, seed + 2, 2)) * (1 - .5 * sstep(.6 * r, r, np.hypot(x / sx, y)))
+    return Slab(cont, paint, th=ths, mid=mid, ds=.0088, rim=.4, rows=1, kbot=.42, margin=.018)
 
 def mushroom():
-    a = mushroom_slice(.142, .150, .034, .100, 3, wavy(2, .009, 7, bowx=1.1, bowy=.5), brown=.45, lop=.15)
-    b = mushroom_slice(.125, .118, .040, .082, 8, wavy(5, .010, 8, bowx=-1.3, bowy=.8, dirn=.4), brown=.75, th=.021, lop=-.2)
-    c = mushroom_slice(.148, .128, .030, .118, 15, wavy(9, .012, 6, bowx=1.8, bowy=-1.0, dirn=-.5), brown=.35, th=.026)
-    d = mushroom_slice(.118, .100, .03, .0, 21, wavy(4, .008, 8, bowx=1.6, bowy=.6, dirn=.2), stem=False, brown=.9, th=.019, lop=.2)
-    bake('mushroom', {'a': [a], 'b': [b], 'c': [c], 'd': [d]}, ao_dist=.07)
+    a = mushroom_slice(.128, .118, .036, .098, 3, crimp(2, .13, .010, 8, .012, 17, 1.1, .7, .3), cook=.45, lop=-.08)
+    b = mushroom_slice(.132, .112, .040, .080, 8, crimp(5, .13, .010, 8, .016, 18, -1.5, .9, .5), cook=.85, half=1)
+    c = mushroom_round(.108, 15, crimp(9, .108, .009, 8, .017, 19, 1.2, 1.4, -.5), cook=.30, sx=1.10)
+    d = mushroom_slice(.098, .078, .026, .046, 24, crimp(4, .1, .008, 9, .016, 20, 4.2, 1.0, .25, 3.), cook=1., th=.014, curl=.5, lop=.12)
+    e = mushroom_round(.100, 21, crimp(12, .1, .008, 9, .014, 18, 1.6, .8, .9), cook=.6, ring=.72, sx=.94, th=.018)
+    bake('mushroom', {'a': [a], 'b': [b], 'c': [c], 'd': [d], 'e': [e]}, ao_dist=.06, ao_mul=.45)
 
 # ================================================================= zucchini / eggplant
 def grill(X, Y, ang, pitch, off, wid, seed):

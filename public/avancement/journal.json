@@ -1,5 +1,12 @@
 [
  {
+  "agent": "VEGETAL",
+  "pct": 50,
+  "msg": "Oignon rouge, câpres, piment rouge et roquette : première version, de quoi garnir la Tonno, la Diavola et la Parma. En cours : courgette, aubergine, poivron, truffe, puis des champignons entièrement refaits d'après vos photos (plus fins, plus rôtis, coupes variées).",
+  "at": "2026-12-23T15:32:47Z",
+  "img": "vegetal-153247.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 39,
   "msg": "Diavola : première version complète avec ses vrais ingrédients.",

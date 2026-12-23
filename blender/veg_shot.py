@@ -53,7 +53,7 @@ px = np.array(e.image.pixels[:]).reshape(-1, 4)[:, :3]; bg.inputs[1].default_val
 ld = bpy.data.lights.new('k', 'AREA'); ld.energy = 9 * W * W; ld.size = W * .6; ld.color = (1, .93, .82); lo = bpy.data.objects.new('k', ld); s.collection.objects.link(lo); lo.location = (-W * 1.0, W * 1.3, W * 1.3)
 lo.rotation_euler = (Vector((0, 0, 0)) - lo.location).to_track_quat('-Z', 'Y').to_euler()
 cd = bpy.data.cameras.new('c'); cam = bpy.data.objects.new('c', cd); s.collection.objects.link(cam); s.camera = cam; cd.lens = 70
-el = math.radians(a.el); D = max(WW * 1.02, H_ * 1.36 * math.sin(el) + .08) / (36 / 70) / a.zoom * 1.05
+el = math.radians(a.el); zm = max(o.dimensions.z for o in obs); D = max(WW * 1.03, (H_ * math.sin(el) + 2 * zm * math.cos(el)) * 1.36 + .04) / (36 / 70) / a.zoom * 1.05
 cam.location = (0, -D * math.cos(el), D * math.sin(el)); cam.rotation_euler = (-Vector(cam.location)).to_track_quat('-Z', 'Y').to_euler()
 s.render.resolution_x = a.res; s.render.resolution_y = int(a.res * .74); s.cycles.samples = a.spp; s.cycles.use_denoising = True
 s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = .1

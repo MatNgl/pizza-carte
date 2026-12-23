@@ -90,7 +90,7 @@ def arugula_leaf(L, W, seed, kappa, across, lobes=3, share=None, ds=.0088, xf=No
         n = lobes; ends = np.linspace(.02, .60, n + 1)
         for k in range(n):
             y0, y1 = ends[k], ends[k + 1]; dy = y1 - y0; w = W * (.20 + .24 * (k / max(n - 1, 1))) * rng.uniform(.8, 1.2); jit = rng.uniform(-.02, .02)
-            pts += [(pw + .004, yb + B * (y0 + jit + .10 * dy)), (w * .55, yb + B * (y0 + jit + .22 * dy)), (w * .98, yb + B * (y0 + jit + .55 * dy)), (w * 1.02, yb + B * (y0 + jit + .82 * dy)), (w * .72, yb + B * (y0 + jit + .92 * dy)), (.011 + .007 * k, yb + B * (y0 + jit + .97 * dy))]
+            pts += [(pw + .004, yb + B * (y0 + jit + .10 * dy)), (w * .55, yb + B * (y0 + jit + .22 * dy)), (w * .98, yb + B * (y0 + jit + .55 * dy)), (w * 1.02, yb + B * (y0 + jit + .82 * dy)), (w * .72, yb + B * (y0 + jit + .92 * dy)), (.009 + .004 * k, yb + B * (y0 + jit + .97 * dy))]
         f = rng.uniform(.92, 1.08)
         pts += [(W * .22, yb + B * .635), (W * .45 * f, yb + B * .69), (W * .50 * f, yb + B * .78), (W * .41, yb + B * .885), (W * .22, yb + B * .965)]
         p = np.array(pts); return np.stack([sg * p[:, 0], p[:, 1]], 1)
@@ -125,13 +125,13 @@ def arugula():
             return xx, zz + fold * (np.sqrt(x * x + .0002) - .0141) + amp * e * np.sin(f * y + ph + (x > 0) * 2.1)
         return g
     K = lambda a, b, f, p: (lambda y: a + b * np.sin(f * y + p))
-    a = arugula_leaf(.56, .190, 4, K(-2.4, 3.0, 9, .5), cross(4, .014, 30, .3, .35), 3, twist=1.4)
-    b = arugula_leaf(.47, .165, 9, K(2.6, 3.0, 11, 2.0), cross(-5, .013, 34, 1.2, .2), 2, twist=-2.0, pet=.38)
-    c = arugula_leaf(.62, .205, 15, K(-3.4, 4.0, 8, 1.4), cross(5, .017, 27, 2.2, .45), 3, twist=-1.2, pet=.45)
+    a = arugula_leaf(.56, .190, 4, K(-1.5, 2.4, 9, .5), cross(3, .015, 30, .3, .30), 4, twist=1.4)
+    b = arugula_leaf(.47, .165, 9, K(2.6, 3.0, 11, 2.0), cross(-4, .014, 34, 1.2, .2), 3, twist=-1.6, pet=.38)
+    c = arugula_leaf(.62, .205, 15, K(-1.7, 2.6, 8, 1.4), cross(3, .017, 27, 2.2, .32), 4, twist=-1.0, pet=.45)
     # loose tangle of the same leaves, for volume
-    s = [arugula_leaf(.56, .190, 4, K(-3.6, 3, 9, 2.), cross(-4, .014, 30, 1.3, .3), 3, share=a, ds=.0125, twist=-1.8, xf=euler(.10, .25, .6, .92, (0, 0, .03))),
-         arugula_leaf(.47, .165, 9, K(-4.2, 3, 11, .6), cross(5, .013, 34, .2, .4), 2, share=b, ds=.0125, twist=1.7, pet=.38, xf=euler(-.12, .3, 2.5, 1, (.03, -.02, .055))),
-         arugula_leaf(.47, .165, 9, K(-3.0, 4, 10, 2.6), cross(-6, .013, 34, 2.2, .3), 2, share=b, ds=.0125, twist=-1.2, pet=.38, xf=euler(.15, -.3, 4.4, .85, (-.03, .02, .075)))]
+    s = [arugula_leaf(.56, .190, 4, K(-3.6, 3, 9, 2.), cross(-4, .014, 30, 1.3, .3), 4, share=a, ds=.0125, twist=-1.8, xf=euler(.10, .25, .6, .92, (0, 0, .03))),
+         arugula_leaf(.47, .165, 9, K(-4.2, 3, 11, .6), cross(5, .013, 34, .2, .4), 3, share=b, ds=.0125, twist=1.7, pet=.38, xf=euler(-.12, .3, 2.5, 1, (.03, -.02, .055))),
+         arugula_leaf(.47, .165, 9, K(-3.0, 4, 10, 2.6), cross(-6, .013, 34, 2.2, .3), 3, share=b, ds=.0125, twist=-1.2, pet=.38, xf=euler(.15, -.3, 4.4, .85, (-.03, .02, .075)))]
     bake('arugula', {'a': [a], 'b': [b], 'c': [c], 'd': s}, ao_dist=.06)
 
 BUILD['arugula'] = arugula

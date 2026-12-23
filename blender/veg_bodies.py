@@ -80,7 +80,7 @@ def onion_arc(R, h, w, seed, a0=0., span=1., oval=.12, xf=None, burn=.5, lift=.0
         a = 2 * np.pi * (a0 + u * span); ca, sa = np.cos(a), np.sin(a)
         x, z = section(v, 1, 1, .55)
         k = 1 if ring else np.sqrt(np.clip(1 - np.abs(2 * u - 1) ** 14, 0, 1)) * (1 - .30 * np.abs(2 * u - 1) ** 5)
-        ww = w * (1 + .30 * n2(ca * 1.2 + 3, sa * 1.2 + 3, 1, seed)) * k; hh = h * (1 + .22 * n2(ca, sa, 1.6, seed + 5)) * k
+        ww = 1.18 * w * (1 + .30 * n2(ca * 1.2 + 3, sa * 1.2 + 3, 1, seed)) * k; hh = h * (1 + .22 * n2(ca, sa, 1.6, seed + 5)) * k
         rr = R * (1 + oval * np.cos(2 * a + seed) + .10 * n2(ca, sa, 1.2, seed + 3)) + (0 if ring else out * R * (2 * u - 1) ** 2)
         lean = .55 * n2(ca, sa, 1.1, seed + 8) + .25                       # the band slumps outwards here and there
         xx = x * ww + lean * z * hh; zz = z * hh * (1 - .12 * lean ** 2)
@@ -93,10 +93,10 @@ def onion_arc(R, h, w, seed, a0=0., span=1., oval=.12, xf=None, burn=.5, lift=.0
         pur = np.clip(sstep(.19, .10, o + .03 * n1) + .55 * sstep(.09, .04, i + .02 * n1) * np.clip(.6 + n, 0, 1), 0, 1)
         body = mix(rgb('e9d3cf'), rgb('d8a8b4'), np.clip(.5 + .9 * n + .3 * (fib - .5), 0, 1))
         body = mix(body, rgb('d9b98f'), .55 * sstep(.05, .6, fbm3(Q, 12, seed + 9, 3)))                 # cooked, turned amber
-        skin = mix(rgb('6d1a44'), rgb('a8497a'), np.clip(.45 + .7 * n + .35 * (fib2 - .5), 0, 1)); col = mix(body, skin, .90 * pur)
+        skin = mix(rgb('63193f'), rgb('9c4270'), np.clip(.45 + .7 * n + .35 * (fib2 - .5), 0, 1)); col = mix(body, skin, .90 * pur)
         e = np.zeros_like(s) if ring else sstep(.11, .0, np.minimum(c.U, 1 - c.U) + .02 * n1); top = sstep(.16, .06, np.abs(ang_d(v, .25)))
-        b = np.clip(sstep(.30, .75, fbm3(Q, 8, seed + 15, 4) + .25 * top) * burn * 1.4 + e * .95 * (.7 + .6 * n1), 0, 1)
-        col = mix(col, rgb('a5642c'), .75 * sstep(.05, .5, b)); col = mix(col, rgb('3b1c10'), .88 * sstep(.5, 1, b + .15 * n1))
+        b = np.clip(sstep(.38, 1.0, fbm3(Q, 9, seed + 15, 5, .62) + .22 * top + .25 * n1) * burn * 1.1 + e * .95 * (.7 + .6 * n1), 0, 1)
+        col = mix(col, rgb('b9803f'), .62 * sstep(.05, .6, b)); col = mix(col, rgb('3b1c10'), .88 * sstep(.5, 1, b + .15 * n1))
         h_ = .0010 * n1 + .0006 * (fib - .5) + .0003 * (fib2 - .5) + .0009 * np.exp(-((np.abs(ang_d(v, .25)) - .12) / .02) ** 2) - .0014 * b
         return dict(col=col, rough=.30 + .10 * n1 + .22 * sstep(.4, 1, b), h=h_)
     nu = int(max(24, L / .0155))
@@ -136,7 +136,7 @@ def caper():
     bake('caper', {'a': [caper_bud(.056, .047, 3)], 'b': [caper_bud(.050, .045, 7)], 'c': [caper_bud(.060, .045, 12, .78)], 'd': [caper_bud(.046, .042, 18)]}, size=512, ao_dist=.02, ao_mul=.6, pad=4)
 
 # ================================================================= chili
-def seed_disc(l, w, seed, xf, col=('e3c98a', 'c9a052'), th=.0052):
+def seed_disc(l, w, seed, xf, col=('ecd9a6', 'd8b56c'), th=.0052):
     cont = np.array([(math.cos(a) * l / 2 * (1 + .12 * math.cos(a)), math.sin(a) * w / 2 * (1 - .28 * math.cos(a))) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)])
     def paint(c):
         n = fbm(c.X, c.Y, 90, seed, 3); e = sstep(.0045, .001, c.D)
@@ -151,9 +151,9 @@ def chili_ring(R, sx, seed, nh, th=.022, slant=.5, wall=.0125, mid=None, burn=.4
     for k in range(nh):
         A0, A1 = a0 + 2 * math.pi * k / nh, a0 + 2 * math.pi * (k + 1) / nh; g = .0034 if nh > 1 else 0
         aa = np.linspace(A0, A1, 60); ri = (R - wall) * (1 + .05 * np.sin(aa * 3 + seed)); outer = np.stack([np.cos(aa) * ri * sx, np.sin(aa) * ri], 1)
-        m = (A0 + A1) / 2; pc = np.array([math.cos(m) * sx, math.sin(m)]) * R * .16 + [cx, cy]
+        m = (A0 + A1) / 2; pc = np.array([math.cos(m) * sx, math.sin(m)]) * R * .09 + [cx, cy]
         poly = np.vstack([outer, [pc]]) if nh > 1 else outer
-        ctr = poly.mean(0); d = poly - ctr; poly = ctr + d * (1 - (g + .001) * 2.2 / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-4)) if nh > 1 else poly
+        ctr = poly.mean(0); d = poly - ctr; poly = ctr + d * (1 - (g + .001) * 1.4 / np.maximum(np.linalg.norm(d, axis=1, keepdims=True), 1e-4)) if nh > 1 else poly
         poly = resample(poly, .0015)
         for _ in range(9): poly = (np.roll(poly, 1, 0) + poly * 2 + np.roll(poly, -1, 0)) / 4                 # rounded corners
         H.append(poly)
