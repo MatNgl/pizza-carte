@@ -1,5 +1,12 @@
 [
  {
+  "agent": "VEGETAL",
+  "pct": 88,
+  "msg": "Champignons : sept coupes vraiment différentes (deux tranches entières, deux décentrées, une calotte, une moitié cassée, un petit morceau recroquevillé). Truffe : copeaux plus petits, plus fins, posés à plat, chair brune aux veines crème plus serrées. Les bords touchent maintenant le fromage. Suivent : roquette couchée, basilic rôti, piments entiers.",
+  "at": "2026-12-23T17:45:05Z",
+  "img": "vegetal-174505.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 97,
   "msg": "Regina et Tartufo : champignons affinés, lamelles plus visibles.",

@@ -134,10 +134,10 @@ def arugula():
             return xx, zz + fold * (np.sqrt(x * x + .0002) - .0141) + amp * e * np.sin(f * y + ph + (x > 0) * 2.1)
         return g
     K = lambda a, b, f, p: (lambda y: a + b * np.sin(f * y + p))
-    a = arugula_leaf(.56, .190, 4, K(-1.5, 2.4, 9, .5), cross(3, .015, 30, .3, .30), 4, twist=1.4)
-    b = arugula_leaf(.47, .165, 9, K(2.6, 3.0, 11, 2.0), cross(-4, .014, 34, 1.2, .2), 3, twist=-1.6, pet=.38)
-    c = arugula_leaf(.62, .205, 15, K(-1.7, 2.6, 8, 1.4), cross(3, .017, 27, 2.2, .32), 4, twist=-1.0, pet=.45)
-    d = arugula_leaf(.52, .180, 22, K(1.8, 3.2, 10, .2), cross(-3, .018, 31, .8, .1), 3, twist=1.0, pet=.40)
+    a = arugula_leaf(.56, .190, 4, K(-.8, 1.9, 9, .5), cross(3, .015, 30, .3, .30), 4, twist=1.4)
+    b = arugula_leaf(.47, .165, 9, K(1.2, 2.2, 11, 2.0), cross(-4, .014, 34, 1.2, .2), 3, twist=-1.6, pet=.38)
+    c = arugula_leaf(.62, .205, 15, K(-.8, 1.7, 8, 1.4), cross(3, .017, 27, 2.2, .32), 4, twist=-1.0, pet=.45)
+    d = arugula_leaf(.52, .180, 22, K(1.0, 2.4, 10, .2), cross(-3, .018, 31, .8, .1), 3, twist=1.0, pet=.40)
     bake('arugula', {'a': [a], 'b': [b], 'c': [c], 'd': [d]}, ao_dist=.06)
 
 BUILD['arugula'] = arugula

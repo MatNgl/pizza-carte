@@ -280,7 +280,7 @@ class Slab(Part):
         ht = np.maximum(ht, -.9 * T)                                  # a hollow never pierces the slice
         PX = [P]; ZM = [M]
         V = [M + N * (T + ht)[:, None]]; faces = [F]; uv = [s.top.uv(P[F][..., 0], P[F][..., 1])]
-        nv = len(P)
+        nv = len(P); F0 = F
         if s.bottom:
             hb = ht if s.follow else -(s.bot.sample(s.Hb, x, y))
             if not s.follow: hb = np.minimum(hb, .5 * T)
@@ -316,6 +316,14 @@ class Slab(Part):
         s.draped = False
         if s.drape:
             PX = np.vstack(PX); ZM = np.vstack(ZM); ZM = (s.xf(ZM) if s.xf is not None else ZM)[:, 2]
+            # a sheet lying on the pizza must not fold over itself seen from above: relax xy towards the flat planform until it does not
+            flat = np.c_[PX, np.zeros(len(PX))]; flat = (s.xf(flat) if s.xf is not None else flat)[:, :2]
+            ta = P[F0]; a0 = np.abs(np.cross(np.c_[ta[:, 1] - ta[:, 0], 0 * ta[:, 0, 0]], np.c_[ta[:, 2] - ta[:, 0], 0 * ta[:, 0, 0]])[:, 2]); V = V.copy()
+            for k in np.linspace(0, 1, 11):
+                xy = V[:, :2] * (1 - k) + flat * k; tt = xy[F0]; e1, e2 = tt[:, 1] - tt[:, 0], tt[:, 2] - tt[:, 0]
+                if np.all(e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0] > .22 * a0): break
+            if k > 0: print(f'    xy relaxed by {k:.1f}')
+            V[:, :2] = xy
             n = len(loops[0]); ids = back[:n]; step = max(1, n // 90); sel = ids[::step]; q = P[sel]
             from scipy.interpolate import RBFInterpolator
             rbf = lambda val: RBFInterpolator(q, val, kernel='thin_plate_spline', smoothing=1e-7)(PX)
@@ -323,7 +331,7 @@ class Slab(Part):
             De = cKDTree(resample(s.contour, .002)).query(PX)[0] * (inpoly(PX[:, 0], PX[:, 1], s.contour)); Dm = De.max()
             d = ZM - rbf(ZM[sel]); lift = np.sqrt(d * d + .003 ** 2) - .003 + puff * np.sin(np.clip(De / Dm, 0, 1) * np.pi / 2) * np.clip(.75 + .6 * n2(PX[:, 0], PX[:, 1], 7, 5), .2, 1.4); lift = hmax * np.tanh(lift / hmax)
             z = V[:, 2] - ZM + lift; low = z[sel + (len(P) if s.bottom else 0)]
-            V = V.copy(); V[:, 2] = z - rbf(low) - .003 + wob * np.clip(.35 + 1.1 * n2(PX[:, 0], PX[:, 1], 7, 3 + len(P) % 11), 0, 1); s.draped = True
+            V[:, 2] = z - rbf(low) - .003 + wob * np.clip(.35 + 1.1 * n2(PX[:, 0], PX[:, 1], 7, 3 + len(P) % 11), 0, 1); s.draped = True
         s.finish(V, F, U)
 
 class Tube(Part):

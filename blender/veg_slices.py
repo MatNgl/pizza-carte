@@ -22,14 +22,14 @@ def crimp(seed, w, amp, f, edge, fe, bowx=0., bowy=0., dirn=0., fold=0.):
 def roasted(X, Y, D, seed, cook, edge=.022):
     """oven-roasted mushroom flesh: caramel, darker translucent patches, thin near-black crisp rim"""
     n = fbm(X, Y, 13, seed, 4); n1 = fbm(X, Y, 46, seed + 5, 4); fine = fbm(X, Y, 170, seed + 6, 3); big = fbm(X, Y, 8, seed + 8, 3)
-    c = mix(rgb('cfae78'), rgb('e6cc9b'), np.clip(.5 + .8 * n + .2 * n1, 0, 1))
-    wet = np.clip(sstep(-.25, .7, big) * (.45 + .75 * cook), 0, 1); c = mix(c, rgb('9a7040'), .74 * wet)                           # soaked, translucent
-    c = mix(c, rgb('6b4524'), .55 * cook * sstep(-.35, .75, fbm(X, Y, 15, seed + 11, 5, .6)))
-    tr = sstep(edge * (1.0 + .5 * cook), 0, D + .008 * n + .004 * n1); c = mix(c, rgb('7d5026'), .72 * tr)
-    cr = sstep(.0065, .0005, D + .0035 * n1 + .003 * n); c = mix(c, rgb('4a2c15'), (.45 + .35 * cook) * cr)
+    c = mix(rgb('d6b782'), rgb('efdab0'), np.clip(.5 + .8 * n + .2 * n1, 0, 1))
+    wet = np.clip(sstep(-.25, .7, big) * (.45 + .75 * cook), 0, 1); c = mix(c, rgb('a67a46'), .60 * wet)                           # soaked, translucent
+    c = mix(c, rgb('744b27'), .50 * cook * sstep(-.35, .75, fbm(X, Y, 15, seed + 11, 5, .6)))
+    tr = sstep(edge * (.75 + .5 * cook), 0, D + .008 * n + .004 * n1); c = mix(c, rgb('7d5026'), .72 * tr)
+    cr = sstep(.0055, .0010, D + .0035 * n1 + .003 * n); c = mix(c, rgb('40250f'), (.62 + .28 * cook) * cr)
     ch = cr * sstep(.0, .5, fbm(X, Y, 18, seed + 14, 3) + .3 * cook); c = mix(c, rgb('26160c'), .5 * ch * cook)
     c = c * (1 + .07 * fine + .05 * n1)[..., None]
-    h = .0026 * n + .0015 * n1 + .0004 * fine - .0014 * ridge(fbm(X, Y, 20, seed + 17, 2)) ** 3 * (.4 + cook)
+    h = .0026 * n + .0017 * n1 + .0006 * fine - .0014 * ridge(fbm(X, Y, 20, seed + 17, 2)) ** 3 * (.4 + cook)
     return c, h, np.clip(.50 - .24 * wet + .10 * n1 + .10 * ch, .16, 1), n, n1, fine, wet
 
 def mush_cap(w, h, sw, sl, seed, half=0, curl=1., lop=0., kidney=0, nicks=2, warp=.012):
@@ -55,11 +55,11 @@ def mushroom_slice(w, h, sw, sl, seed, mid, cook=.5, th=.017, half=0, curl=1., l
         X, Y, D = c.X, c.Y, c.D; col, H, rough, n, n1, fine, wet = roasted(X, Y, D, seed, cook)
         xx = np.where(X < 0, X / (1 + lop), X); ax = np.abs(xx) + .007 * n + .003 * n1; yy = Y + .008 * n + .003 * n1
         # gills: a soft dark hollow tucked between the curled margin and the stem
-        cx, cy = .64 * w, .10 * h; e = np.hypot((ax - cx) / (.34 * w), (yy - cy - .06 * h) / (.28 * h)); g = sstep(1.12, .45, e) * sstep(sw * .95, sw * 1.9, ax)
-        if kidney: e = np.maximum((yy + .34 * h * (ax / w) ** 2 + .12 * h) / (.52 * h), 0) + sstep(.60 * w, .95 * w, ax); g = sstep(1.12, .50, e); sw_ = 0
+        cx, cy = .64 * w, .10 * h; e = np.hypot((ax - cx) / (.34 * w), (yy - cy - .06 * h) / (.28 * h)); g = sstep(1.12, .66, e) * sstep(sw * .95, sw * 1.9, ax)
+        if kidney: e = np.maximum((yy + .34 * h * (ax / w) ** 2 + .12 * h) / (.52 * h), 0) + sstep(.60 * w, .95 * w, ax); g = sstep(1.12, .68, e)
         if half: g = g * sstep(-.2 * sw, sw, X)
         ang = np.arctan2(xx, Y + 1.0 * h); lam = .5 + .5 * np.sin(ang * 110 + 7 * n1 + 4 * n)
-        gc = mix(rgb('332013'), rgb('7d5433'), np.clip(lam * .55 + .35 * n1 + .25 * (e > .8), 0, 1)); col = mix(col, rgb('6b4626'), .55 * sstep(1.5, .8, e) * (1 if kidney else sstep(sw * .7, sw * 1.6, ax)) * (X > -.2 * sw if half else 1)); g = g * np.clip(gd * (.80 + .7 * fbm(X, Y, 16, seed + 51, 3)), 0, 1); col = mix(col, gc, .95 * g)
+        gc = mix(rgb('241509'), rgb('74502f'), np.clip(lam * .80 + .30 * n1 + .15 * (e > .8), 0, 1)); col = mix(col, rgb('6b4626'), .55 * sstep(1.5, .8, e) * (1 if kidney else sstep(sw * .7, sw * 1.6, ax)) * (X > -.2 * sw if half else 1)); g = g * np.clip(gd * (.80 + .7 * fbm(X, Y, 16, seed + 51, 3)), 0, 1); col = mix(col, gc, .95 * g)
         fib = .5 + .5 * n2(X * 230 + 5 * n, Y * 22, 1, seed + 1); st = (0 if kidney else 1) * sstep(.10 * h, -.10 * h, Y) * sstep(sw * 1.3, sw * .8, ax); col = mix(col, rgb('6e4a28'), .40 * st * fib)
         H = H - g * (.0026 + .0013 * (1 - lam)) + .0007 * st * fib - .0022 * sstep(.008, 0, D)
         return dict(col=col, rough=np.clip(rough + .12 * g, 0, 1), h=H)
@@ -70,7 +70,7 @@ def mushroom_round(r, seed, mid, cook=.4, th=.013, ring=0., sx=1.):
     """slice taken across the cap: plain flesh disc with split rim, or (ring) section through the gills around the stem"""
     rng = np.random.default_rng(seed); a = np.linspace(0, 2 * np.pi, 420, endpoint=False)
     rr = r * (1 + .10 * fbm(np.cos(a) + 5, np.sin(a) + 5, 1.1, seed, 2) + .035 * fbm(np.cos(a) * 3, np.sin(a) * 3, 2, seed + 4, 2))
-    for k in range(2): s = rng.uniform(0, 6.28); d = np.abs((a - s + np.pi) % (2 * np.pi) - np.pi); rr = rr * (1 - rng.uniform(.16, .34) * np.exp(-(d / rng.uniform(.035, .06)) ** 2))
+    for k in range(2): s = rng.uniform(0, 6.28); d = np.abs((a - s + np.pi) % (2 * np.pi) - np.pi); rr = rr * (1 - rng.uniform(.10, .20) * np.exp(-(d / rng.uniform(.10, .16)) ** 2))
     cont = np.stack([rr * np.cos(a) * sx, rr * np.sin(a)], 1)
     ox, oy = rng.uniform(-.1, .1, 2) * r
     def paint(c):
@@ -87,13 +87,13 @@ def mushroom_round(r, seed, mid, cook=.4, th=.013, ring=0., sx=1.):
 
 def mushroom():
     """one mushroom sliced from edge to centre: every variant is a different cut, size, thickness and degree of roasting"""
-    a = mushroom_slice(.146, .122, .034, .108, 3, crimp(2, .14, .010, 8, .013, 16, 1.0, .7, .3), cook=.35, lop=-.10, th=.018)                      # central, wide cap
+    a = mushroom_slice(.146, .122, .034, .108, 3, crimp(2, .14, .010, 8, .013, 16, 1.0, .7, .3), cook=.22, lop=-.10, th=.018)                      # central, wide cap
     b = mushroom_slice(.106, .118, .043, .122, 8, crimp(5, .13, .010, 8, .015, 18, -1.5, .9, .5), cook=.75, lop=.08, th=.022, curl=.75, nicks=3)   # central, tall, thick stem
     c = mushroom_slice(.122, .092, .024, .040, 31, crimp(14, .12, .011, 8, .016, 17, 1.4, -1.2, 1.1), cook=.55, th=.013, curl=1.1, lop=.18, gd=.8, puff=.014)  # off-centre, stub of stem
     d = mushroom_slice(.108, .078, .024, .0, 37, crimp(17, .11, .010, 9, .016, 18, -2.0, 1.0, .2), cook=.95, th=.012, kidney=1, lop=-.12, gd=.9, puff=.015)   # off-centre, no stem
     e = mushroom_round(.070, 15, crimp(9, .07, .007, 9, .012, 22, 2.0, 2.2, -.5), cook=.25, sx=1.28, th=.011)                                       # end cap
     f = mushroom_slice(.124, .108, .038, .070, 21, crimp(12, .12, .010, 8, .016, 18, 1.6, -.9, .7), cook=.65, half=1, th=.020, nicks=4, warp=.018)  # broken half
-    g = mushroom_slice(.066, .050, .017, .0, 24, crimp(4, .07, .006, 10, .012, 24, 7.5, 1.5, .25, 5.), cook=1., th=.012, kidney=1, curl=.6, lop=.12, puff=.022) # small curled bit
+    g = mushroom_slice(.066, .050, .017, .0, 24, crimp(4, .07, .006, 10, .012, 24, 3.0, 1.5, .25, 0.), cook=1., th=.012, kidney=1, curl=.6, lop=.12, puff=.022, warp=.004, nicks=1) # small curled bit
     bake('mushroom', {'a': [a], 'b': [b], 'c': [c], 'd': [d], 'e': [e], 'f': [f], 'g': [g]}, ao_dist=.06, ao_mul=.45)
 
 # ================================================================= zucchini / eggplant
@@ -187,15 +187,15 @@ def truffle_shaving(r, seed, mid, sx=1., sy=1., th=.0050):
         X, Y, D = c.X, c.Y, c.D
         wx = X + .020 * fbm(X, Y, 11, seed + 2, 3); wy = Y + .020 * fbm(X, Y, 11, seed + 7, 3)
         n = fbm(X, Y, 14, seed, 4); n1 = fbm(X, Y, 60, seed + 4, 4); fine = fbm(X, Y, 220, seed + 5, 3)
-        a = np.abs(fbm(wx, wy, 21, seed + 10, 3)); b = np.abs(fbm(wx + .3, wy, 40, seed + 13, 3)); wid = .062 * (1 + .9 * n)
-        v1 = sstep(wid * 1.6, wid * .25, a); v2 = .70 * sstep(.085, .015, b) * sstep(.45, -.15, n2(X, Y, 14, seed + 3)); v = np.maximum(v1, v2)
+        a = np.abs(fbm(wx, wy, 30, seed + 10, 3)); b = np.abs(fbm(wx + .3, wy, 58, seed + 13, 3)); wid = .068 * (1 + .9 * n)
+        v1 = sstep(wid * 1.6, wid * .25, a); v2 = .70 * sstep(.085, .015, b) * sstep(.60, -.10, n2(X, Y, 14, seed + 3)); v = np.maximum(v1, v2)
         fade = sstep(.004, .016, D + .004 * n1); v = v * (.35 + .65 * fade)
         flesh = mix(rgb('38261b'), rgb('6a4b36'), np.clip(.5 + .6 * n + .35 * n1, 0, 1)); sp = sstep(.35, .7, fbm(X, Y, 120, seed + 21, 2)); flesh = mix(flesh, rgb('5d4433'), .45 * sp)
         col = mix(flesh, rgb('8d7257'), .6 * sstep(.0, .6, v)); col = mix(col, rgb('d9c6a6'), .85 * sstep(.45, 1, v + .15 * n1))
         rind = sstep(.0055, .001, D + .0025 * n1); col = mix(col, mix(rgb('0e0a08'), rgb('251a13'), np.clip(.5 + n1, 0, 1)), rind * .95); col = col * (1 + .10 * fine[..., None])
         h = .0004 * n1 + .00022 * fine + .0004 * v + rind * (.0012 * n1 + .0008 * fbm(X, Y, 110, seed + 8, 3))
         return dict(col=col, rough=.62 + .1 * n1 - .08 * v + .18 * rind, h=h)
-    return Slab(cont, paint, th=th, mid=mid, ds=.0085, rim=.4, rows=1, follow=True, kbot=.62, margin=.012, drape=(.022, .006, .006))
+    return Slab(cont, paint, th=th, mid=mid, ds=.0085, rim=.4, rows=1, follow=True, kbot=.62, margin=.012, drape=(.026, .006, .012))
 
 def truffle():
     a = truffle_shaving(.096, 3, wavy(21, .014, 8, bowx=1.5, bowy=-.6, dirn=.3), sx=1.10, sy=.93)
