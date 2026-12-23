@@ -1,5 +1,12 @@
 [
  {
+  "agent": "UI",
+  "pct": 84,
+  "msg": "Sur téléphone, le panneau se baisse à la main ou d’un appui : il ne garde que le nom et les ingrédients, et la pizza grandit au-dessus. Prochaine étape, d’après votre dernier retour : la pizza en plein écran, avec les informations posées discrètement dessus.",
+  "at": "2026-12-23T15:43:10Z",
+  "img": "ui-154310.webp"
+ },
+ {
   "agent": "ENGINE",
   "pct": 88,
   "msg": "À emporter : le carton arrive fermé, s'ouvre, puis la caméra se rapproche et la pizza est entière, à la même taille que sur place, avec le carton simplement dessous. Le couvercle se rabat quand on fait tourner la pizza. Le cadrage suit le panneau quand on le baisse. Encore provisoires : thon, gorgonzola, chèvre, parmesan, légumes de l'Ortolana, truffe et jambon de Parme.",

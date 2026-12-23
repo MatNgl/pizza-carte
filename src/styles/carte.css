@@ -15,7 +15,7 @@
   --turn: .55s;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { height: 100%; background: var(--stage) !important; -webkit-text-size-adjust: 100%; }
+html { height: 100%; overscroll-behavior: none; overflow: hidden; background: var(--stage) !important; -webkit-text-size-adjust: 100%; }
 body {
   position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none;
   font: 400 16px/1.4 var(--text); font-synthesis: none;
@@ -69,7 +69,7 @@ ol, ul { list-style: none; }
 .brand__link { font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: .28em; text-decoration-thickness: 1.5px; transition: text-underline-offset .2s; }
 .brand__link:hover { text-underline-offset: .42em; }
 
-.tool { min-height: 44px; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .28em; white-space: nowrap; transition: text-underline-offset .2s; }
+.tool { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: .28em; white-space: nowrap; transition: text-underline-offset .2s; }
 .tool:hover { text-underline-offset: .42em; }
 .is-flat .tools { visibility: hidden; }
 .is-wide.is-flat .tools { display: none !important; }
@@ -171,16 +171,29 @@ html:not(.is-wide) .front .brand { position: absolute; left: 0; right: 0; top: 0
 html:not(.is-wide) .strip { position: absolute; left: 0; right: 0; bottom: var(--card-h); padding: 0 var(--gut); pointer-events: none; }
 html:not(.is-wide) .tools { display: flex; justify-content: space-between; pointer-events: none; }
 html:not(.is-wide) .tool { pointer-events: auto; }
+/* plaque à la couleur de la scène : invisible, sauf quand la boîte passe dessous */
+.tool { background: var(--stage) content-box; box-sizing: content-box; min-height: 28px; padding: 8px; margin: 0 -8px; }
 
 .card {
   position: fixed; left: 0; right: 0; bottom: 0; color: var(--ink); transition: color .25s;
-  padding: 0 0 calc(10px + var(--safe-b)); touch-action: none; user-select: none; -webkit-user-select: none;
+  padding: 0 0 calc(10px + var(--safe-b)); touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform;
 }
 .card * { touch-action: none; }
-.card__open { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 100%; height: 44px; font-size: 14px; font-weight: 600; line-height: 1; }
-.card__open i { width: 40px; height: 4px; border-radius: 2px; background: currentColor; }
-.card__open:focus-visible { outline-offset: -5px; }
-.ribbon { padding: 2px var(--gut) 0; overflow: hidden; cursor: grab; }
+.card__top { position: relative; display: flex; cursor: grab; }
+.card__top button { display: flex; align-items: center; gap: 6px; height: 44px; padding: 4px var(--gut) 0; font-size: 14px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.card__top button:focus-visible { outline-offset: -5px; }
+.card__fold { flex: 1; }
+.card__fold i { position: absolute; left: 50%; top: 9px; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: currentColor; }
+.chev { width: 14px; height: 14px; }
+.card__fold .chev { transition: rotate .3s; }
+.card__fold[aria-expanded="true"] .chev { rotate: 180deg; }
+/* réduit : le nom et une ligne d’ingrédients, toute la place à la pizza */
+.is-mini .ings { flex-wrap: nowrap; overflow: auto hidden; overscroll-behavior: contain; scrollbar-width: none; margin: 0 calc(var(--gut) * -1); padding: 0 var(--gut); height: 46px; }
+.is-mini .ings::-webkit-scrollbar { display: none; }
+.is-mini .ings, .is-mini .ings * { touch-action: pan-x; }
+.is-mini .ing { min-height: 44px !important; }
+.is-mini .card__rest { visibility: hidden; }
+.ribbon { padding: 0 var(--gut); overflow: hidden; cursor: grab; }
 .ribbon__track { position: relative; display: flex; gap: .44em; width: max-content; font: 800 var(--ribbon)/1.02 var(--display); will-change: transform; }
 .card { --ribbon: clamp(46px, min(15.5vw, 8.4dvh), 104px); }
 .ribbon__name { white-space: nowrap; font-size: var(--ribbon); }
@@ -227,7 +240,7 @@ html:not(.is-wide) .menu__foot { padding: 10px var(--gut) calc(14px + var(--safe
   html:not(.is-wide) .card__foot { display: none; }
   html:not(.is-wide) .card .ings { gap: 0 13px; font-size: 15px; }
   html:not(.is-wide) .card .ing { min-height: 36px; }
-  html:not(.is-wide) .card__open { height: 38px; }
+  html:not(.is-wide) .card__top button { height: 40px; }
   html:not(.is-wide) .facts { padding: 2px 0 0; }
   html:not(.is-wide) .facts__note { font-size: 14px; }
   html:not(.is-wide) .card__price { font-size: 22px; }

@@ -28,26 +28,28 @@ export function createWash({ sheets, frontRoot, front, geometry, reduced }) {
   }
 
   // chaque ligne prend toute la largeur de la scène grâce à l’axe wdth, puis déborde un peu
-  function fit(s) {
-    const g = geometry();
+  function solve(s, g) {
     const m = fontMetrics();
-    const W = g.stage.width * 1.035;
-    const top = g.big.top, bottom = g.big.bottom; // zone des lettres, repère de la scène
-    const H = bottom - top;
-    s.lines.forEach((el, i) => {
+    const W = g.stage.width * 1.035, { top, bottom } = g.big; // zone des lettres, repère de la scène
+    return s.lines.map((el, i) => {
       const text = el.textContent;
-      let size = (H * (g.wide ? 0.5 : 0.46)) / m.cap;
-      size = Math.min(size, W / emWidth(text, WMIN, BIG_W));
-      const wdth = fitWdth(text, size, BIG_W, W);
+      const size = Math.min(((bottom - top) * (g.wide ? 0.5 : 0.46)) / m.cap, W / emWidth(text, WMIN, BIG_W));
       const cap = m.cap * size;
       const y = i === 0 ? top - (g.wide ? cap * 0.07 : 0) : bottom - cap;
-      el.style.fontSize = size.toFixed(1) + 'px';
-      el.style.left = -g.stage.width * 0.0175 + 'px';
-      el.style.top = (y - (m.base - m.cap) * size).toFixed(1) + 'px';
-      s.target[i] = wdth;
+      return { size, wdth: fitWdth(text, size, BIG_W, W), left: -g.stage.width * 0.0175, top: y - (m.base - m.cap) * size };
+    });
+  }
+  function apply(s, fits) {
+    fits.forEach((f, i) => {
+      const el = s.lines[i];
+      el.style.fontSize = f.size.toFixed(1) + 'px';
+      el.style.left = f.left + 'px';
+      el.style.top = f.top.toFixed(1) + 'px';
+      s.target[i] = f.wdth;
     });
     pull(s, s.k);
   }
+  const fit = (s) => apply(s, solve(s, geometry()));
   // k = 0 : pâte tassée ; k = 1 : étirée à fond
   function pull(s, k) {
     s.k = k;
@@ -165,6 +167,14 @@ export function createWash({ sheets, frontRoot, front, geometry, reduced }) {
       if (!current || reduced() || gsap.isTweening(current)) return;
       const s = current;
       gsap.timeline({ onUpdate: () => pull(s, s.k) }).to(s, { k: 0.9, duration: 0.09, ease: 'power2.out' }).to(s, { k: 1, duration: 0.9, ease: 'elastic.out(1,0.4)' });
+    },
+    /** lettres entre deux géométries (panneau tiré à la main) */
+    blend(from, to, t) {
+      if (!current) return;
+      const s = current;
+      if (s.blend?.from !== from || s.blend?.to !== to) s.blend = { from, to, a: solve(s, from), b: solve(s, to) };
+      const { a, b } = s.blend;
+      apply(s, a.map((f, i) => Object.fromEntries(Object.keys(f).map((k) => [k, lerp(f[k], b[i][k], t)]))));
     },
     settle() { [...live].forEach((w) => { w.tween?.progress(1); w.finish(); }); },
     refit() { this.settle(); if (current) { gsap.killTweensOf(current); current.k = 1; fit(current); } },

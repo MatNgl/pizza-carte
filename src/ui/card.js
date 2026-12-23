@@ -14,7 +14,14 @@ const arrow = (dir) => {
   return s;
 };
 
-export function createCard({ onStep, onPeek, onPin, onOpen, reduced }) {
+const chevron = () => {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'chev');
+  s.innerHTML = '<path d="M3 10.5 8 5.5l5 5" fill="none" stroke="currentColor" stroke-width="2"/>';
+  return s;
+};
+
+export function createCard({ onStep, onPeek, onPin, onOpen, onToggle, reduced }) {
   const names = PIZZAS.map((p) => h('span', { class: 'ribbon__name' }, p.name));
   const track = h('div', { class: 'ribbon__track', 'aria-hidden': 'true' }, ...names);
   const title = h('h2', { class: 'vh' });
@@ -26,14 +33,18 @@ export function createCard({ onStep, onPeek, onPin, onOpen, reduced }) {
   const groups = PIZZAS.map((p) => createIngredients(p, { onPeek, onPin }));
   const prev = h('button', { type: 'button', class: 'step', 'aria-label': 'Pizza précédente', onclick: () => onStep(-1) }, arrow(-1));
   const next = h('button', { type: 'button', class: 'step', 'aria-label': 'Pizza suivante', onclick: () => onStep(1) }, arrow(1));
-  const open = h('button', { type: 'button', class: 'card__open', 'aria-haspopup': 'dialog', onclick: onOpen }, h('i', {}), h('span', {}, 'Toute la carte'));
+  const foldText = h('span', {}, 'Réduire');
+  const fold = h('button', { type: 'button', class: 'card__fold', 'aria-expanded': 'true', onclick: onToggle }, foldText, h('span', { class: 'vh' }, ' le panneau'), chevron(), h('i', {}));
+  const open = h('button', { type: 'button', class: 'card__open', 'aria-haspopup': 'dialog', onclick: onOpen }, h('span', {}, 'Toute la carte'), chevron());
   const slot = h('div', { class: 'card__mode' });
-  const el = h('section', { class: 'card', 'aria-label': 'Pizza choisie' },
-    open, ribbon,
+  const ings = h('div', { class: 'stack' }, ...groups);
+  // ce qui disparaît quand le panneau est réduit
+  const rest = h('div', { class: 'card__rest' },
     h('div', { class: 'stack' }, ...facts.map((f) => f.el)),
-    h('div', { class: 'stack' }, ...groups),
     h('div', { class: 'card__bar' }, prev, slot, next),
     h('p', { class: 'card__foot' }, 'Restaurant fictif, projet de démonstration. ', worksLink()));
+  const el = h('section', { class: 'card', 'aria-label': 'Pizza choisie' },
+    h('div', { class: 'card__top' }, fold, open), ribbon, ings, rest);
 
   const s = { t: 0 };
   let size = 54, wdths = PIZZAS.map(() => 100);
@@ -53,7 +64,25 @@ export function createCard({ onStep, onPeek, onPin, onOpen, reduced }) {
     }));
   }
   return {
-    el, ribbon, slot, open,
+    el, ribbon, slot, open, fold,
+    full: 0, mini: 0, // hauteurs visibles, panneau normal et réduit
+    /** o : px descendus depuis la position normale */
+    place(o) {
+      const t = clamp(o / Math.max(1, this.full - this.mini), 0, 1);
+      el.style.transform = o ? `translate3d(0,${o.toFixed(1)}px,0)` : '';
+      rest.style.opacity = clamp(1 - t * 1.7, 0, 1);
+      return this.full - o;
+    },
+    /** réduit : une seule ligne d’ingrédients, qui défile de côté */
+    setMini(on) {
+      if (el.classList.contains('is-mini') === on) return;
+      if (on) ings.style.height = ings.offsetHeight + 'px';
+      else { groups.forEach((g) => { g.scrollLeft = 0; }); ings.style.height = ''; }
+      el.classList.toggle('is-mini', on);
+      rest.inert = on;
+    },
+    label(on) { fold.setAttribute('aria-expanded', !on); foldText.textContent = on ? 'Déplier' : 'Réduire'; },
+    scrolls: (target) => { const g = target.closest?.('.is-mini .ings'); return !!g && g.scrollWidth > g.clientWidth + 1; },
     get pos() { return s.t; },
     set(t) { gsap.killTweensOf(s); s.t = t; paint(); },
     go(i, animate = true) {
@@ -69,6 +98,11 @@ export function createCard({ onStep, onPeek, onPin, onOpen, reduced }) {
       size = parseFloat(getComputedStyle(names[0]).fontSize);
       wdths = PIZZAS.map((p) => fitWdth(p.name, size, NEAR_W, W * 0.8));
       paint();
+      const mini = el.classList.contains('is-mini');
+      this.setMini(false);
+      this.full = el.offsetHeight;
+      this.mini = ribbon.offsetTop + ribbon.offsetHeight + 46 + Math.max(6, parseFloat(getComputedStyle(el).paddingBottom) - 4);
+      this.setMini(mini);
     },
   };
 }
