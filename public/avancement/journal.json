@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ASSEMBLAGE",
+  "pct": 47,
+  "msg": "Ortolana : première version complète avec ses vrais ingrédients.",
+  "at": "2026-12-23T15:52:19Z",
+  "img": "assemblage-155219.webp"
+ },
+ {
   "agent": "UI",
   "pct": 92,
   "msg": "Sur téléphone, trois positions : tiré vers le haut, les 8 pizzas ; au milieu, le panneau normal ; tiré vers le bas, la pizza en plein écran avec nom, prix et ingrédients en petit, à même la couleur. Un doigt la fait tourner. Reste à vérifier le zoom à deux doigts et à ajouter le retour par double appui.",
