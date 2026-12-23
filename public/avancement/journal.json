@@ -1,5 +1,12 @@
 [
  {
+  "agent": "FIRE",
+  "pct": 62,
+  "msg": "Le feu est refait : plusieurs langues de flamme séparées qui montent, se déchirent et lèchent la voûte, cœur presque blanc. Les bûches reposent vraiment les unes sur les autres, bouts carbonisés, braises et mur visibles. La pelle tourne la pizza à mi-cuisson. Encore à faire : les briques de l’arc d’entrée se lisent mal, textures du four à recalculer en haute définition, scène finale trop sombre.",
+  "at": "2026-12-23T15:58:23Z",
+  "img": "fire-155823.webp"
+ },
+ {
   "agent": "BASE",
   "pct": 78,
   "msg": "Margherita : mozzarella fondue ajoutée dans la base, en nappes reliées entre elles sur environ 60 % de la sauce, ivoire chaud, bords orangés, quelques points dorés. La croûte validée est gelée, strictement identique. Le relief au centre a changé : les ingrédients posés dessus sont à replacer. Suivent la base tomate-mozzarella et la crème.",

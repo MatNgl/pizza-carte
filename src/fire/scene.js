@@ -10,7 +10,7 @@ const BASE = import.meta.env.BASE_URL + 'models/oven/';
 const TIERS = {
   high: { dpr: 1.75, fire: .5, steps: 64, dt: .045, lobes: 6, sparks: 360, msaa: 4, tex: '' },
   mid: { dpr: 1.4, fire: .42, steps: 48, dt: .058, lobes: 6, sparks: 240, msaa: 4, tex: '' },
-  low: { dpr: 1.15, fire: .38, steps: 34, dt: .078, lobes: 5, sparks: 150, msaa: 2, tex: '-m' },
+  low: { dpr: 1.15, fire: .38, steps: 34, dt: .078, lobes: 6, sparks: 150, msaa: 2, tex: '-m' },
 };
 
 const n1 = (x) => { const h = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }; const i = Math.floor(x), f = x - i, t = f * f * (3 - 2 * f); return (h(i) * (1 - t) + h(i + 1) * t) * 2 - 1; };
@@ -28,7 +28,7 @@ export async function createFireScene(canvas, { reduced = false, quality = 'auto
   const noise = makeNoise3D();
   const U = {                                     // uniformes partagés
     uNoise: { value: noise }, uTime: { value: 0 }, uCam: { value: cam.position },
-    uFire: { value: new THREE.Vector3() }, uTintA: { value: new THREE.Vector3(1, .47, .155) }, uTintE: { value: new THREE.Vector3(1, .25, .045) },
+    uFire: { value: new THREE.Vector3() }, uTintA: { value: new THREE.Vector3(1, .41, .125) }, uTintE: { value: new THREE.Vector3(1, .25, .045) },
     uPA: { value: new THREE.Vector3(-1.85, .95, -.95) }, uPAd: { value: new THREE.Vector3() }, uPB: { value: new THREE.Vector3(-1.05, 2.02, -.35) },
     uBurn: { value: 0 }, uGlow: { value: 1 }, uAmb: { value: 0 }, uPizza: { value: new THREE.Vector4(.75, 1.45, 0, 0) },
   };
@@ -39,7 +39,7 @@ export async function createFireScene(canvas, { reduced = false, quality = 'auto
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const [gltf, meta] = await Promise.all([loader.loadAsync(BASE + 'oven.glb'), fetch(BASE + 'oven.json').then((r) => r.json())]);
   const mats = {};
-  const GAIN = { vault: 1, arch: 1.35, wall: 3.4, floor: 1, logs: 1 };
+  const GAIN = { vault: 1, arch: 2.2, wall: 2.6, floor: 1, logs: 1 };
   await Promise.all(['vault', 'arch', 'wall', 'floor', 'logs'].map(async (n) => {
     const [c, m, l, nr] = await Promise.all(['color', 'mix', 'light', 'normal'].map((k) => tex(`${n}_${k}`)));
     const def = { SOOTABLE: n === 'vault' ? '1.' : n === 'arch' ? '.35' : '0.', SPEC: n === 'wall' ? '.3' : '1.' };
@@ -87,9 +87,10 @@ export async function createFireScene(canvas, { reduced = false, quality = 'auto
   const fs = new THREE.Mesh(quad); fs.frustumCulled = false; const fsScene = new THREE.Scene(); fsScene.add(fs); const fsCam = new THREE.Camera();
   const pass = (frag, uniforms, defines = {}) => new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: S.fullVert, fragmentShader: frag, uniforms, defines, depthTest: false, depthWrite: false });
   const v2 = () => ({ value: new THREE.Vector2() }), tx = (t = null) => ({ value: t });
-  const LOBES = [[.10, .28, .62, 0, 2.2], [-.52, .10, .60, 1, 3.6], [.30, -.30, .68, 2, 4.3], [-.20, .52, .46, 3, 2.7], [-.02, -.05, .74, 4, 4.6], [.66, .16, .42, 5, 2.0]].slice(0, Q.lobes);
+  // l, r, rayon, hauteur de base, hauteur ; les trois derniers sont des langues séparées, le long des bûches
+  const LOBES = [[-.05, .05, .60, .0, 3.3], [.50, .10, .52, .1, 2.9], [-.36, -.42, .52, .1, 2.6], [-1.00, .22, .28, .0, 1.35], [.34, 1.05, .28, .05, 1.35], [-.62, .84, .22, .0, .95]].slice(0, Q.lobes);
   const fireU = { uDepth: tx(depth), uNoise: U.uNoise, uInvProj: { value: cam.projectionMatrixInverse }, uCamWorld: { value: cam.matrixWorld }, uCam: U.uCam, uTime: U.uTime, uFrame: { value: 0 }, uH: { value: new Array(LOBES.length).fill(0) }, uHeat: { value: 0 }, uL: { value: LOBES.map((l) => new THREE.Vector4(...l)) } };
-  const mFire = pass(S.fireFrag, fireU, { LOBES: LOBES.length, STEPS: Q.steps, DT: Q.dt.toFixed(4), GAIN: '5.5' });
+  const mFire = pass(S.fireFrag, fireU, { LOBES: LOBES.length, STEPS: Q.steps, DT: Q.dt.toFixed(4), GAIN: '6.5' });
   const mBright = pass(S.brightFrag, { uScene: tx(rtScene.texture), uFire: tx(rtFire.texture), uTexel: v2() });
   const mDown = pass(S.downFrag, { uTex: tx(), uTexel: v2() }), mUp = pass(S.upFrag, { uTex: tx(), uAdd: tx(), uTexel: v2(), uMixK: { value: .9 } });
   const mFinal = pass(S.finalFrag, { uScene: tx(rtScene.texture), uFire: tx(rtFire.texture), uBloom: tx(up[0].texture), uNoise: U.uNoise, uFireTexel: v2(), uTime: U.uTime, uExp: { value: 1 }, uBloomK: { value: .05 }, uFade: { value: 1 }, uAspect: { value: 1 }, uFocus: { value: new THREE.Vector2(.5, .5) } });
@@ -124,10 +125,10 @@ export async function createFireScene(canvas, { reduced = false, quality = 'auto
     U.uTime.value = time;
     const A = Math.pow(g, 1.15) * (1 + .20 * f0), B = ss(.45, 1, g) * (1 + .30 * f1), em = STATE.ember(u);
     const strike = u > .38 && u < 1.1 ? STATE.match(u) : 0;
-    U.uFire.value.set(A * .78 + strike * .035 * (1 + .2 * f0), B * .55, em * (.42 + .30 * g) * (1 + .07 * f2));
+    U.uFire.value.set(A * .78 + strike * .035 * (1 + .2 * f0), B * .40, em * (.42 + .30 * g) * (1 + .07 * f2));
     U.uPAd.value.set(.45 * f1, .30 * f0, .40 * f2 + .15 * f1);
     U.uGlow.value = em * (1 + .08 * f2); U.uBurn.value = STATE.burn(u); U.uAmb.value = .0006;
-    LOBES.forEach((l, i) => { const gi = clamp((g - [0, .16, .22, .12, .30, .05][i]) / (1 - .30)); fireU.uH.value[i] = Math.pow(Math.min(gi, 1), .8) * l[4] * (1 + (.24 * n1(time * 1.35 + i * 13) + .12 * n1(time * 3.1 + i * 5)) * calm); });
+    LOBES.forEach((l, i) => { const gi = clamp((g - [.20, .10, .30, .24, .0, .08][i]) / (1 - .30)); fireU.uH.value[i] = Math.pow(Math.min(gi, 1), .8) * l[4] * (1 + (.24 * n1(time * 1.35 + i * 13) + .12 * n1(time * 3.1 + i * 5)) * calm); });
     fireU.uHeat.value = g; fireU.uFrame.value = reduced ? 0 : frame % 32;
     sparkU.uAmt.value = reduced ? 0 : .06 + .55 * ss(.15, .9, g) * (u < 4.4 ? 1 : .5);
     // l'allumette entre par la bouche, touche le petit bois, se retire

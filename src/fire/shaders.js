@@ -2,7 +2,7 @@
 // comme un capteur photo : le rouge sature d'abord, puis le vert, d'où l'orange -> jaune -> blanc.
 export const BLACKBODY = /* glsl */`
 vec3 bb(float T){            // couleur et intensité d'un corps gris, normalisées à 1700 K
-  return vec3(1., 1.68*exp(-2573./T), 3.88*exp(-7355./T)) * exp(-23587.*(1./T-1./1700.));
+  return vec3(1., 1.46*exp(-2573./T), 3.5*exp(-7355./T)) * exp(-23587.*(1./T-1./1700.));
 }`;
 
 const FULL = /* glsl */`
@@ -19,7 +19,7 @@ uniform mat4 uInvProj, uCamWorld; uniform vec3 uCam;
 uniform float uTime, uFrame; uniform float uH[LOBES]; uniform float uHeat;
 uniform vec4 uL[LOBES];      // l, r, rayon, phase
 ${BLACKBODY}
-const vec3 C = vec3(-1.72, .30, -.95);
+const vec3 C = vec3(-1.72, .30, -.82);
 const vec2 BD = vec2(.80, .60);     // direction de la bouche : la flamme s'y couche sous la voûte
 const float YB = 1.05, RB = 1.22;
 
@@ -45,18 +45,18 @@ float field(vec3 p){
   float F = -1.;
   for (int i = 0; i < LOBES; i++) {
     float H = uH[i]; if (H < .04) continue;
-    float h = s/H; vec2 q = b.xz - uL[i].xy;
+    float h = (s - uL[i].w)/H; if (h < -.05) continue; vec2 q = b.xz - uL[i].xy;
     float w = uL[i].z*(.60 + .85*h - 1.15*h*h)*min(1., .35 + H*.65);
     float f = 1. - length(q)/max(w, .02) - .35*h*h;
-    f = min(f, (1.15 - h)*2.);
-    float k = .12, hh = clamp(.5 + .5*(f - F)/k, 0., 1.);
+    f = min(f, min((1.15 - h)*2., (h + .03)*9.));
+    float k = .07, hh = clamp(.5 + .5*(f - F)/k, 0., 1.);
     F = mix(F, f, hh) + k*hh*(1. - hh);
   }
   if (F < -.95) { g_f = 0.; return F; }
   // plis fins, très étirés dans le sens de la montée
   vec4 n3 = texture(uNoise, vec3(b.x*.72 + n2.z*.25, ys*.21 - uTime*.70, b.z*.72 + n1.w*.4)) - .5;
   g_f = n3.w + .45*n2.w;
-  F += n2.w*(.55 + 1.5*up) + n3.x*(.30 + 1.0*up) - .16*up;
+  F += n2.w*(.55 + 1.5*up) + n3.x*(.30 + 1.0*up) - .16*up - .55*smoothstep(1.5, 3.1, s);   // les langues se déchirent et se détachent en haut
   return min(F, s*7. - .1);
 }
 void main(){
@@ -64,7 +64,7 @@ void main(){
   vec4 v = uInvProj*vec4(vUv*2. - 1., 1., 1.); vec3 dv = v.xyz/v.w;
   vec4 e = uInvProj*vec4(vUv*2. - 1., z*2. - 1., 1.); float tmax = length(e.xyz/e.w);
   vec3 rd = normalize(mat3(uCamWorld)*dv), ro = uCam;
-  vec3 lo = vec3(-3.4, .12, -2.6), hi = vec3(1.6, 2.92, 1.7), iv = 1./rd;
+  vec3 lo = vec3(-3.4, .12, -2.6), hi = vec3(2.4, 2.92, 2.2), iv = 1./rd;
   vec3 a = (lo - ro)*iv, c = (hi - ro)*iv, m0 = min(a, c), m1 = max(a, c);
   float t0 = max(max(m0.x, m0.y), max(m0.z, 0.)), t1 = min(min(m1.x, m1.y), min(m1.z, tmax));
   o = vec4(0.);
@@ -82,8 +82,8 @@ void main(){
       float fold = in_*exp(-g_f*g_f/.0022);              // replis à l'intérieur : filaments clairs
       float soot = smoothstep(.05, .85, F);              // suie incandescente
       float low = exp(-s*1.9), top = smoothstep(.8, 3.2, s);
-      float T = 1395. + 70.*sheet + 150.*fold*(1. - .5*top) + 235.*soot + 150.*low - 60.*top;
-      float den = (sheet*.9 + fold*1.5 + soot*1.1)*(1. - .25*top)*smoothstep(.0, .25, s);
+      float T = 1370. + 75.*sheet + 190.*fold*(1. - .5*top) + 330.*soot + 190.*low - 60.*top;
+      float den = (sheet*.8 + fold*1.7 + soot*1.35)*(1. - .25*top)*smoothstep(.0, .25, s);
       col += tr*bb(T)*den*dt*GAIN;
       tr *= exp(-(soot*1.5 + fold*.4)*dt);
     }
@@ -129,7 +129,7 @@ void main(){
 #else
   // à froid la suie noircit la brique ; vers 400 °C elle brûle et la voûte blanchit, en commençant près du feu
   float near = smoothstep(5.2, 1.2, distance(vP, vec3(-1.2, 1.8, -.8)));
-  float burn = uBurn*smoothstep(0., .5, uBurn*1.9 - (1. - near)*1.1 - mx.b*.35 + .25)*step(vP.z, 5.0);
+  float burn = uBurn*smoothstep(0., .6, uBurn*1.7 - (1. - near)*1.35 - mx.b*.40 + .20)*step(vP.z, 5.0);
   float so = mx.b*(1. - .80*burn);
   alb = mix(base, vec3(.016, .0135, .012), so);
   alb = mix(alb, vec3(.60, .53, .45)*(.55 + base.r), burn*.30*(1. - so)*SOOTABLE);
@@ -141,6 +141,7 @@ void main(){
   float pz = uPizza.w; vec3 sh = vec3(mix(1., disc(uPA + uPAd), pz), mix(1., disc(uPB), pz), mix(1., disc(vec3(-1.4, .5, -.3)), pz));
   float ct = length(vP.xz - uPizza.xy); L *= mix(vec3(1.), sh, .92); L *= 1. - pz*.85*smoothstep(1.10 + uPizza.z, .8, ct)*exp(-uPizza.z*3.);
 #endif
+  L = L/(1. + L*.55);                                    // épaule douce : la brique proche ne brûle pas
   vec3 E = uTintA*(L.r*wob + L.g) + uTintE*L.b;
   vec3 col = alb*(E + uAmb*uTintE);
   // reflet rasant de la suie vitrifiée et de la pierre
@@ -154,7 +155,13 @@ void main(){
 #ifdef FLOOR
   // la pierre rougeoie sous le bord du tas
   float md = length((vP.xz + vec2(1.6, .75))/vec2(1.6, 1.8));
-  if (md < 1.25 && vP.z < 3.) { float q = texture(uNoise, vP*1.3 + vec3(0., 0., uTime*.03)).a; col += bb(1020.)*smoothstep(1.2, .75, md + (q - .5)*.9)*uGlow*3.; }
+  if (md < 1.3 && vP.z < 3.) {
+    float q = texture(uNoise, vP*1.3 + vec3(0., 0., uTime*.03)).a, k1 = texture(uNoise, vP.xzx*2.3 + .3).a, k2 = texture(uNoise, vP.xzz*5.1).g;
+    float bed = smoothstep(1.12, .55, md + (q - .5)*.7), cr = smoothstep(.10, .0, abs(k1 - .5 + (k2 - .5)*.35));
+    float br = .55 + .9*smoothstep(.35, .7, texture(uNoise, vP*.4 + vec3(uTime*.04, 0., -uTime*.05)).b);
+    col = mix(col, col*.35, bed*.7);
+    col += (bb(1040. + 190.*bed*br)*bed*(.8 + 2.2*k2) + bb(1180. + 160.*br)*cr*bed*3.2)*uGlow*2.6*br;
+  }
 #endif
   o = vec4(col*uGain, 1.);
 }`;
@@ -167,18 +174,20 @@ ${BLACKBODY}
 void main(){
   vec3 N = normalize(vN); float ao = vC.r, id = vC.g;
   vec3 q = vP + id*7.;
-  float n1 = texture(uNoise, q*.9).r, n2 = texture(uNoise, q*2.6).a, n3 = texture(uNoise, q*6.5).g;
+  float n1 = texture(uNoise, q*.9).r, n2 = texture(uNoise, q*2.4).a, n3 = texture(uNoise, q*6.).g;
   float breath = texture(uNoise, vP*.32 + vec3(uTime*.035, -uTime*.06, 0.)).b + .5*(texture(uNoise, vP*1.1 + vec3(0., -uTime*.16, uTime*.05)).a - .5);
-  // la cendre se dépose sur le dessus ; la chaleur reste au creux du tas
-  float ash = smoothstep(.38, .66, n2*.55 + n1*.35 + N.y*.16 + ao*.12 + (n3 - .5)*.25);
-  float cav = 1. - smoothstep(.15, .95, ao);
-  float crack = smoothstep(.075, .0, abs(n2 - .5 + (n3 - .5)*.3));
-  float g = .10 + .95*cav + .55*crack*(1. - .6*ash) + .30*(id - .4) - .42*ash;
-  g = clamp(g*(.45 + 1.25*smoothstep(.28, .72, breath)), 0., 1.25)*uGlow;
+  float br = smoothstep(.28, .72, breath);
+  // au creux du tas et vers le foyer le charbon est incandescent, au bord il s'éteint sous la cendre
+  float hot = smoothstep(1.15, .35, length((vP.xz + vec2(1.6, .75))/vec2(1.6, 1.8)) + (id - .5)*.75);
+  float cav = 1. - smoothstep(.10, .85, ao);
+  float ash = smoothstep(.36, .74, n2*.5 + n1*.3 + N.y*.20 + ao*.16 + (n3 - .5)*.3 - .12*hot);
+  float crack = smoothstep(.11, .015, abs(n2 - .5 + (n3 - .5)*.35))*(.35 + .65*hot);
+  float skin = hot*(.35 + .5*(n1 - .5) - .30*max(N.y, 0.))*(1. - .75*ash);
+  float g = clamp((skin + cav*(.35 + .75*hot) + crack*.85*(1. - .45*ash))*(.45 + .95*br), 0., 1.35)*uGlow;
   vec3 alb = mix(vec3(.018, .016, .015)*(.6 + n3), vec3(.40, .385, .37)*(.65 + .7*n3), ash);
   vec3 L = normalize(uPA + uPAd - vP); float d = length(uPA - vP);
   vec3 E = uTintA*uFire.x*(max(dot(N, L), 0.) + .25)*ao*1.6/(1. + d*d) + uTintE*uFire.z*(.05 + .1*cav);
-  vec3 col = alb*E + bb(860. + 440.*g)*smoothstep(.0, .35, g)*(1. + 7.*g);
+  vec3 col = alb*E + bb(930. + 330.*g)*g*(.9 + 6.*g);
   o = vec4(col, 1.);
 }`;
 
@@ -283,7 +292,7 @@ void main(){
   vec2 u = vUv + n.xy*vec2(.010, .014)*min(heat*.5, 1.);
   vec3 f = fireAt(vUv + n.xy*.002);
   vec3 c = texture(uScene, u).rgb*exp(-dot(f, vec3(.10, .12, .0))) + f + texture(uBloom, vUv).rgb*uBloomK;
-  c *= uExp;
+  c *= uExp*vec3(.95, 1.04, 1.38);                        // balance des blancs d'un appareil réglé pour le tungstène
   vec2 q = (vUv - uFocus)*vec2(uAspect, 1.)/max(uAspect, 1.); c *= mix(1., .55, smoothstep(.25, 1.1, length(q)));
   c = max(c - .0015, 0.);
   c = 1. - exp(-c*(1. + c*.35)/(1. + c*.22));            // pied doux, épaule par canal

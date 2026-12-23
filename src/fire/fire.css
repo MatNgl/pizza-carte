@@ -32,7 +32,7 @@ a { color: inherit; }
 .ready #feu { opacity: 1; }
 
 .top { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: max(1rem, env(safe-area-inset-top)) var(--pad) 1rem; }
-.top::before { content: ''; position: absolute; inset: 0 0 -1.5rem; z-index: -1; background: linear-gradient(#0c0806c4, #0c080600); pointer-events: none; }
+.top a, .top button { text-shadow: 0 0 .9em #0c0806b3, 0 0 .25em #0c080680; }
 .brand { font: 800 1.25rem/1 'Anybody Variable', sans-serif; font-stretch: 84%; text-decoration: none; letter-spacing: -.01em; padding: .6rem 0; }
 .top nav { display: flex; align-items: center; gap: clamp(1.1rem, 2.4vw, 2rem); }
 .top nav a, .sound { font: 550 1rem/1 'Instrument Sans Variable', sans-serif; color: var(--cream); background: none; border: 0; padding: .85rem 0; cursor: pointer; text-decoration: none; }
@@ -53,7 +53,7 @@ h1, h2, .huge, .big, .count, .line { font-family: 'Anybody Variable', sans-serif
 .note { font-size: clamp(1.0625rem, 1.35vw, 1.35rem); line-height: 1.42; max-width: 27ch; text-wrap: pretty; }
 .count { font-size: clamp(5rem, min(17vw, 30svh), 17rem); line-height: .8; font-weight: 850; display: flex; align-items: baseline; letter-spacing: 0; }
 .count i { font-style: normal; display: inline-block; text-align: center; }
-.unit { font-size: .3em; font-stretch: 80%; font-weight: 700; margin-left: .22em; }
+.unit { font-size: .3em; font-family: 'Instrument Sans Variable', sans-serif; font-weight: 700; margin-left: .22em; letter-spacing: -.02em; }
 
 /* sans WebGL : une page simple, tout se lit dans l'ordre */
 .hold { padding: 0 var(--pad); }
@@ -82,7 +82,7 @@ dt { color: var(--ash); } dd { font-variant-numeric: tabular-nums; }
 .at-mouth { left: var(--pad); bottom: 12svh; }
 .at-vault { right: var(--pad); top: 24svh; display: grid; gap: 1.4rem; }
 .at-clock { right: var(--pad); top: 17svh; }
-.at-step { right: var(--pad); bottom: 11svh; max-width: 13ch; text-align: right; }
+.at-step { right: var(--pad); top: calc(17svh + min(17vw, 30svh, 17rem) * .8 + 4svh); max-width: 13ch; text-align: right; }
 .at-table { right: var(--pad); top: 50%; translate: 0 -50%; width: min(27rem, 38vw); }
 .foot { right: var(--pad); bottom: 1.4rem; }
 .fx h1.at-low-left { max-width: 5em; }
@@ -99,13 +99,19 @@ dt { color: var(--ash); } dd { font-variant-numeric: tabular-nums; }
   .at-high-left { top: 13svh; }
   .at-vault { right: auto; left: var(--pad); top: auto; bottom: 6svh; gap: 1rem; }
   .at-clock { right: auto; left: var(--pad); top: 12svh; }
-  .at-step { right: auto; left: var(--pad); bottom: 7svh; text-align: left; max-width: 12ch; }
+  .at-step { right: auto; left: var(--pad); top: auto; bottom: 7svh; text-align: left; max-width: 12ch; }
   .at-table { right: auto; left: var(--pad); top: auto; bottom: 4.2rem; translate: none; width: calc(100% - 2 * var(--pad)); max-width: 30rem; }
   .foot { right: auto; left: var(--pad); bottom: 1.1rem; }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
-  .at-table { top: 4rem; bottom: 1rem; translate: none; gap: .5rem; }
-  .table .big { font-size: 2rem; } .foot { right: auto; left: var(--pad); } dl, address { font-size: .95rem; line-height: 1.4; }
+  body { font-size: 1rem; }
+  .fx .at-table { top: 3.6rem; translate: none; gap: .45rem; width: auto; max-width: 52vw; }
+  .table .big { font-size: 1.9rem; } dl, address { font-size: .9375rem; line-height: 1.35; } dl { gap: .1rem 1rem; } dd { white-space: nowrap; }
+  .cta { padding: .7rem 1.1rem; }
+  .foot { right: auto; left: var(--pad); bottom: .8rem; }
+  .fx .at-low-right { bottom: 6svh; max-width: 24ch; }
+  .at-high-left, .at-clock, .at-vault { top: 4.2rem; }
+  .at-step { top: calc(5.2rem + min(17vw, 30svh, 17rem) * .8); }
 }
 
 /* passage d'une page à l'autre : la braise envahit l'écran puis retombe */

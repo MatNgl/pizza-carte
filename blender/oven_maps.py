@@ -259,15 +259,15 @@ def arch(S, S2):
     row = np.floor(u * ALEN / rowh)
     h = h * (1 - f) + hf * f; tilt = tilt * (1 - f) + tf * f
     rid = np.where(sb < b0 + .3, rnd(row, 81), rid); rid2 = np.where(sb < b0 + .3, rnd(row, 82), rid2)
-    prot = (rnd(row, 83) - .5) * .06 * ss(b0 + .5, b0, sb)
+    prot = (rnd(row, 83) - .5) * .035 * ss(b0 + .5, b0, sb)
     fine = fbm(x * 9, y * 9, z * 9, oct=5, seed=65); pit = ss(.35, .8, perlin(x * 15, y * 15, z * 15, seed=68))
     chipE = np.maximum(fbm(x * 3.2, y * 3.2, z * 3.2, oct=3, seed=69) - .05, 0) * ss(.16, 0, np.abs(sb - b0 + .06)) * .16
-    height = h * .062 + prot * h + tilt * h * .035 + fine * .012 - pit * h * .014 - chipE + (1 - h) * .012 * fbm(x * 7, y * 7, z * 7, seed=70)
+    height = h * .045 + prot * h + tilt * h * .035 + fine * .012 - pit * h * .014 - chipE + (1 - h) * .012 * fbm(x * 7, y * 7, z * 7, seed=70)
     col = brick_color(rid, rid2, h, x, y, z, 75)
     so = ss(b0 - .55, b0 + .5, sb + .28 * fbm(x * 1.6, y * 1.6, z * 1.6, oct=4, seed=77)) * .92
     so = np.maximum(so * ss(-.4, 1.2, y + .3 * fbm(x * 2, y * 2, z * 2, seed=78)), .55 * ss(1.2, 2.8, y + .4 * fbm(x * 2, y * 2, seed=79)))
     rough = np.clip(.84 + .1 * fine - .2 * so, .3, 1)
-    return dict(height=height, color=col, rough=rough, soot=np.clip(so, 0, 1), ember=np.zeros_like(so))
+    return dict(height=height, color=col, rough=rough, soot=np.clip(so * .62, 0, 1), ember=np.zeros_like(so))
 
 
 # ------------------------------------------------------------------ mur enduit à la chaux
@@ -303,7 +303,7 @@ def wall(S):
     w = 1.5 + .28 * np.maximum(y - 1.5, 0)
     n1 = fbm(x * .8, y * .45, oct=5, seed=99)
     so = ss(1.45, .1, np.abs(x + .25 * n1) / w) * ss(1.2, 2.6, y + .3 * n1) * ss(8.5, 2.5, y + 1.4 * n1)
-    so = np.clip(so * (.85 + .4 * n1), 0, .95)
+    so = np.clip(so * (.85 + .4 * n1), 0, .95) * .8
     return dict(height=height, color=c, rough=np.clip(.88 + .08 * grain, 0, 1), soot=so, ember=np.zeros_like(so))
 
 
@@ -344,7 +344,7 @@ def floor(S):
     c = mix(c, np.array([.09, .06, .04]), burn * .5)
     ash = np.clip(ss(1.55, .85, md + .3 * n + .15 * n2) + .55 * ss(.35, .8, n2 + .5 * n) * ss(3.2, 1.2, md), 0, 1)
     c = mix(c, np.array([.42, .40, .38]) * (1 + .2 * n2)[..., None], ash * .85)
-    hi = hi + ash * (.02 + .03 * n2) + m * (.24 + .05 * n2)     # lit de cendre et de braise
+    hi = hi + ash * (.02 + .03 * n2) + m * (.27 + .06 * n2)     # lit de cendre et de braise
     fl = ss(.2, .75, n2 + .8 * fbm(x * .9, z * .9, seed=137)) * ss(4.8, 1.0, np.hypot(x - 1.2, z - 1.4)); c = mix(c, np.array([.62, .56, .47]), fl * .35)
     sweep = ss(3.6, 5.0, z); so_i = np.clip(.25 + .3 * n + .4 * ss(3.4, 4.2, np.hypot(x, z)) - .1 * sweep, 0, 1)
     em_i = ss(.62, .95, m) * 0
@@ -361,15 +361,41 @@ def floor(S):
 
 
 # ------------------------------------------------------------------ bûches fendues
-# centre, lacet, tangage, roulis, longueur, rayon, graine
+# pile croisée : x, z, lacet, tangage initial, roulis, longueur, rayon, graine. La hauteur et le tangage
+# sont résolus par settle() : chaque bûche repose sur la sole ou sur les précédentes.
 LOGS = [
-    dict(c=(-2.32, .40, -.95), yaw=6, pitch=2, roll=20, L=2.7, r=.40, s=1),
-    dict(c=(-1.30, .37, -1.10), yaw=-13, pitch=-1, roll=200, L=2.5, r=.36, s=2),
-    dict(c=(-1.78, .98, -1.05), yaw=-27, pitch=5, roll=75, L=2.6, r=.34, s=3),
-    dict(c=(-1.95, .94, -.55), yaw=38, pitch=-9, roll=310, L=2.2, r=.29, s=4),
-    dict(c=(-1.02, .62, -.55), yaw=62, pitch=17, roll=140, L=1.9, r=.24, s=5),
-    dict(c=(-1.72, 1.42, -.95), yaw=9, pitch=-12, roll=250, L=1.9, r=.25, s=6),
+    dict(c=[-2.42, 0, -.80], yaw=9, pitch=0, roll=25, L=2.6, r=.33, s=1),
+    dict(c=[-1.12, 0, -.95], yaw=-12, pitch=0, roll=205, L=2.6, r=.32, s=2),
+    dict(c=[-1.78, 0, -1.55], yaw=82, pitch=0, roll=80, L=2.4, r=.25, s=3),
+    dict(c=[-1.80, 0, -.62], yaw=103, pitch=0, roll=300, L=2.2, r=.22, s=4),
+    dict(c=[-1.95, 0, -1.05], yaw=38, pitch=0, roll=150, L=1.7, r=.18, s=5),
+    dict(c=[-.55, 0, .35], yaw=64, pitch=0, roll=250, L=1.7, r=.20, s=6),
 ]
+
+
+def settle():
+    """pose chaque bûche par gravité : chute verticale puis bascule jusqu'à deux appuis de part et d'autre du centre"""
+    g = .025; X0, Z0, nx, nz = -4.2, -4.2, 260, 300
+    gx, gz = np.meshgrid(X0 + g * np.arange(nx), Z0 + g * np.arange(nz), indexing='ij')
+    top = mound(gx, gz) * .30 + .01
+    u, v = np.meshgrid(np.linspace(0, 1, 260), np.linspace(0, 1, 160), indexing='ij')
+    for lg in LOGS:
+        d = log_surface(lg, u, v); r = d['rad'] + d['height']
+        q = np.stack([d['x'], r * np.cos(d['th']), r * np.sin(d['th'])], -1).reshape(-1, 3)
+        def drop(pitch):
+            lg['pitch'] = pitch; w = q @ log_xform(lg).T
+            i = np.clip(((w[:, 0] + lg['c'][0] - X0) / g).astype(int), 0, nx - 1); k = np.clip(((w[:, 2] + lg['c'][2] - Z0) / g).astype(int), 0, nz - 1)
+            gap = top[i, k] - w[:, 1]; j = int(np.argmax(gap)); return gap[j], q[j, 0], w, i, k
+        lo, hi = -50., 50.              # tangage positif : le bout avant (x>0) descend
+        for _ in range(22):
+            mid = (lo + hi) / 2; y, side, *_r = drop(mid)
+            if side > 0: hi = mid       # appui à l'avant : relever l'avant
+            else: lo = mid
+        y, side, w, i, k = drop((lo + hi) / 2); lg['c'][1] = float(y - .025)
+        np.maximum.at(top, (i, k), w[:, 1] + lg['c'][1])
+        print('bûche', lg['s'], 'y', round(lg['c'][1], 2), 'tangage', round(lg['pitch'], 1), flush=True)
+
+
 CAPF = .085     # part de la longueur UV occupée par chaque bout
 
 
@@ -403,7 +429,7 @@ def log_surface(lg, u, v):
     hb = (b1 - .55) * .10 + b2 * .02; hw = fib * .035 + fib2 * .009
     # carbonisation : tout sauf l'extrémité côté bouche (a -> 1)
     burnn = fbm(*q[:1], y * 1.5, z * 1.5, oct=3, seed=250 + s)
-    ends = {1: .96, 2: .80, 3: .74, 4: .92, 5: 1.05, 6: 1.10}[s]
+    ends = {1: 1.16, 2: 1.05, 3: 1.2, 4: .90, 5: 1.2, 6: .80}[s]
     charm = ss(ends + .10, ends - .16, a + .11 * burnn)
     # peau d'alligator : craquelures croisées dans le charbon
     w1, w2 = .22 * fbm(x * 5, y * 5, z * 5, oct=3, seed=260 + s), .22 * fbm(x * 5, y * 5, z * 5 + 30, oct=3, seed=261 + s)
@@ -416,16 +442,16 @@ def log_surface(lg, u, v):
     h = np.where(1, (hb * bark + hw * (1 - bark)) * (1 - charm) + hc * charm, 0)
     # bouts : cernes et fentes radiales
     e = ss(1.05, .85, k)
-    ring = np.sin(rf * rad * 75 + 3 * fbm(y * 4, z * 4, seed=290 + s)) * .004
-    rc = ss(.90, .99, ridged(np.cos(th) * 1.5, np.sin(th) * 1.5, rf * .4 + s, oct=2, seed=295 + s)) * ss(.1, .5, rf)
-    h = h * (1 - e * .75) + e * (ring - rc * .05 - crack * charm * .03)
+    ring = np.sin(rf * rad * 75 + 5 * fbm(y * 5, z * 5, seed=290 + s)) * .002
+    rc = ss(.80, .97, ridged(np.cos(th) * 1.5, np.sin(th) * 1.5, rf * .4 + s, oct=2, seed=295 + s)) * ss(.1, .5, rf)
+    h = h * (1 - e * .45) + e * (ring - rc * .07 - crack * charm * .04 + .02 * fbm(y * 9, z * 9, oct=4, seed=293 + s))
     # retrait et arrondi du bout brûlé
     tip = ss(.16, 0, a) * charm; shrink = 1 - .42 * tip * ss(0, 1, .6 + burnn)
     # couleurs
     cb = mix(np.array([.115, .080, .055]), np.array([.24, .19, .145]), ss(.35, .8, b1)) * (1 + .3 * b2)[..., None]
     cw = mix(np.array([.46, .30, .16]), np.array([.58, .41, .235]), ss(-.5, .6, fib)) * (1 + .22 * fib2)[..., None]
-    c = mix(cw, cb, bark * (1 - e)); c = mix(c, c * (.90 + .10 * np.sin(rf * rad * 75 + 2 * fbm(y * 5, z * 5, seed=291 + s)))[..., None], e)
-    dirt = e * ss(-.45, .55, fbm(y * 3.4, z * 3.4, x, oct=4, seed=292 + s)); c = mix(c, c * np.array([.30, .24, .21]), dirt * .85)
+    c = mix(cw, cb, bark * (1 - e)); c = mix(c, c * (.95 + .05 * np.sin(rf * rad * 75 + 5 * fbm(y * 5, z * 5, seed=291 + s)))[..., None], e)
+    dirt = e * ss(-.45, .55, fbm(y * 3.4, z * 3.4, x, oct=4, seed=292 + s)); c = mix(c, np.array([.030, .024, .020]), np.clip(dirt * 1.1, 0, .93))
     toast = ss(ends + .42, ends + .04, a + .13 * burnn); c = mix(c, c * np.array([.42, .30, .22]), toast * .9)
     cc = np.array([.020, .018, .017]) * (1 + .8 * (cid - .5) + .5 * fbm(x * 12, y * 12, z * 12, seed=300 + s))[..., None]
     c = mix(c, cc, charm)

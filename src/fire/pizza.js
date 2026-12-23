@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import * as S from './shaders.js';
 import { COOK, clamp, lerp, ss } from './tracks.js';
 
-const SPOT = [.75, 1.45], SILL = [.35, 6.05];
+const SPOT = [.48, 1.55], SILL = [.35, 6.05];
 
 export async function createPizza(renderer, U, { loader }) {
   const group = new THREE.Group(), body = new THREE.Group(); group.add(body);
@@ -72,8 +72,8 @@ export async function createPizza(renderer, U, { loader }) {
     const inside = 1 - ss(4.6, 5.3, z);
     lA.position.copy(U.uPA.value).add(U.uPAd.value); lB.position.copy(U.uPB.value);
     lA.color.setRGB(L.tintA.x, L.tintA.y, L.tintA.z); lB.color.copy(lA.color); lE.color.setRGB(L.tintE.x, L.tintE.y, L.tintE.z);
-    lA.intensity = 11 * L.A; lB.intensity = 9 * L.B * inside; lE.intensity = 1.3 * L.em;
-    for (const m of mats) m.envMapIntensity = (.55 * L.A + .4 * L.B + .06 * L.em) * lerp(.28, 1, inside);
+    lA.intensity = 11 * L.A * lerp(3.2, 1, inside); lB.intensity = 9 * L.B * inside; lE.intensity = 1.3 * L.em;
+    for (const m of mats) m.envMapIntensity = (.55 * L.A + .4 * L.B + .06 * L.em) * lerp(.75, 1, inside);
   }
   // vapeur légère à la sortie
   function steam(quad, add) {

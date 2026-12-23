@@ -14,6 +14,7 @@ S = int(A[0] or 2048); SL = int(A[1] or 1024); SPP = int(A[2] or 192); STEPS = (
 W = '/home/user/bl/fire/work'; os.makedirs(W, exist_ok=True)
 OUT = '/home/user/bl/fire/out'; os.makedirs(OUT, exist_ok=True)
 T0 = time.time(); log = lambda *a: print('[%5.0fs]' % (time.time() - T0), *a, flush=True)
+M.settle()
 NAMES = ['vault', 'arch', 'wall', 'floor', 'logs']
 ONLY = os.environ.get('ONLY', ','.join(NAMES)).split(',')
 
@@ -205,6 +206,11 @@ def fires(gray=False):
         o.scale = (r[0], r[2], r[1]); o.name = f'fire{i}'
         o.data.materials.append(mat(f'fire{i}', (0, 0, 0), emit=(1, .42, .10) if gray else col, strength=st))
         o.visible_camera = False
+    if not gray:    # lumière tombée au sol de la salle et renvoyée vers la façade
+        for loc, sc, st in (((.4, -2.2, 9.0), (2.6, 1.6, .3), .55), ((2.6, 4.2, 10.5), (2., 1.2, 1.2), .50)):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=12, radius=1, location=toB(np.array([loc]))[0]); o = bpy.context.object
+            o.scale = sc; o.data.materials.append(mat('salle', (0, 0, 0), emit=(.55, 1., .45), strength=st))
+
 
 
 def build(hi, tex=False):
