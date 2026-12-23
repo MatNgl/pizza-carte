@@ -14,6 +14,7 @@ const arrow = (dir) => {
   return s;
 };
 
+const ramp = (t, a, b) => { const k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 const chevron = () => {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'chev');
@@ -21,88 +22,103 @@ const chevron = () => {
   return s;
 };
 
-export function createCard({ onStep, onPeek, onPin, onOpen, onToggle, reduced }) {
-  const names = PIZZAS.map((p) => h('span', { class: 'ribbon__name' }, p.name));
-  const track = h('div', { class: 'ribbon__track', 'aria-hidden': 'true' }, ...names);
+const GRIP = () => h('i', { class: 'grip' });
+
+export function createCard({ onStep, onPeek, onPin, onOpen, onToggle, onLayers, reduced }) {
+  const names = () => h('div', { class: 'ribbon__track', 'aria-hidden': 'true' }, ...PIZZAS.map((p) => h('span', { class: 'ribbon__name' }, p.name)));
+  const groups = () => PIZZAS.map((p) => createIngredients(p, { onPeek, onPin }));
+  const prices = PIZZAS.map((p) => ({ p, a: createPrice('card__price'), b: createPrice('quiet__price') }));
+  const openBtn = () => h('button', { type: 'button', class: 'card__open', 'aria-haspopup': 'dialog', onclick: (e) => onOpen(e.currentTarget) }, h('span', {}, 'Toute la carte'), chevron());
+
+  /* panneau normal */
+  const track = names();
   const title = h('h2', { class: 'vh' });
   const ribbon = h('div', { class: 'ribbon' }, title, track);
-  const facts = PIZZAS.map((p) => {
-    const price = createPrice('card__price');
-    return { p, price, el: h('div', { class: 'facts' }, price.el, h('p', { class: 'facts__note' }, p.note)) };
-  });
-  const groups = PIZZAS.map((p) => createIngredients(p, { onPeek, onPin }));
   const prev = h('button', { type: 'button', class: 'step', 'aria-label': 'Pizza précédente', onclick: () => onStep(-1) }, arrow(-1));
   const next = h('button', { type: 'button', class: 'step', 'aria-label': 'Pizza suivante', onclick: () => onStep(1) }, arrow(1));
-  const foldText = h('span', {}, 'Réduire');
-  const fold = h('button', { type: 'button', class: 'card__fold', 'aria-expanded': 'true', onclick: onToggle }, foldText, h('span', { class: 'vh' }, ' le panneau'), chevron(), h('i', {}));
-  const open = h('button', { type: 'button', class: 'card__open', 'aria-haspopup': 'dialog', onclick: onOpen }, h('span', {}, 'Toute la carte'), chevron());
+  const fold = h('button', { type: 'button', class: 'card__fold', 'aria-expanded': 'true', onclick: onToggle }, h('span', {}, 'Réduire'), h('span', { class: 'vh' }, ' le panneau et voir la pizza en plein écran'), chevron(), GRIP());
   const slot = h('div', { class: 'card__mode' });
-  const ings = h('div', { class: 'stack' }, ...groups);
-  // ce qui disparaît quand le panneau est réduit
-  const rest = h('div', { class: 'card__rest' },
-    h('div', { class: 'stack' }, ...facts.map((f) => f.el)),
+  const top = h('div', { class: 'card__top' }, fold, openBtn());
+  const body = h('div', { class: 'card__body' }, ribbon,
+    h('div', { class: 'stack' }, ...groups()),
+    h('div', { class: 'stack' }, ...prices.map(({ p, a }) => h('div', { class: 'facts' }, a.el, h('p', { class: 'facts__note' }, p.note)))),
     h('div', { class: 'card__bar' }, prev, slot, next),
     h('p', { class: 'card__foot' }, 'Restaurant fictif, projet de démonstration. ', worksLink()));
-  const el = h('section', { class: 'card', 'aria-label': 'Pizza choisie' },
-    h('div', { class: 'card__top' }, fold, open), ribbon, ings, rest);
+  const el = h('section', { class: 'card', 'aria-label': 'Pizza choisie' }, top, body);
+
+  /* plein écran : les mêmes informations, en petit, posées sur la couleur de scène.
+     Ce bloc vit dans l’avant-plan, donc le lavage de couleur le traite comme le reste. */
+  const layers = h('button', { type: 'button', class: 'quiet__layers', onclick: onLayers });
+  const unfold = h('button', { type: 'button', class: 'quiet__fold', 'aria-expanded': 'false', 'aria-label': 'Rouvrir le panneau', onclick: onToggle }, GRIP());
+  const quiet = h('section', { class: 'quiet', 'aria-label': 'Pizza choisie, plein écran' },
+    h('div', { class: 'quiet__head' }, h('div', { class: 'ribbon' }, names()), h('div', { class: 'stack' }, ...prices.map(({ b }) => h('div', {}, b.el)))),
+    h('div', { class: 'stack quiet__ings' }, ...groups()),
+    h('div', { class: 'quiet__bar' }, layers, unfold, openBtn()));
 
   const s = { t: 0 };
-  let size = 54, wdths = PIZZAS.map(() => 100);
-  function paint() {
-    const t = s.t;
-    names.forEach((n, i) => {
+  let wide = PIZZAS.map(() => 100), slim = wide;
+  const last = PIZZAS.length - 1;
+  function slide(t, el2, wdths) {
+    const n = el2.children;
+    for (let i = 0; i <= last; i++) {
       const a = clamp(1 - Math.abs(i - t), 0, 1);
-      stretch(n, lerp(WMIN, wdths[i], a), lerp(FAR_W, NEAR_W, a));
-    });
-    const lo = clamp(Math.floor(t), 0, names.length - 1), hi = Math.min(lo + 1, names.length - 1);
-    const over = t < 0 ? t * 90 : t > names.length - 1 ? (t - names.length + 1) * 90 : 0;
-    track.style.transform = `translate3d(${-(lerp(names[lo].offsetLeft, names[hi].offsetLeft, clamp(t - lo, 0, 1)) + over).toFixed(1)}px,0,0)`;
-    const near = Math.round(clamp(t, 0, names.length - 1));
-    const fade = clamp(1 - Math.abs(t - near) * 2.2, 0, 1);
-    [facts.map((f) => f.el), groups].forEach((set) => set.forEach((g, i) => {
+      stretch(n[i], lerp(WMIN, wdths[i], a), lerp(FAR_W, NEAR_W, a));
+    }
+    const lo = clamp(Math.floor(t), 0, last), hi = Math.min(lo + 1, last);
+    const over = t < 0 ? t * 90 : t > last ? (t - last) * 90 : 0;
+    el2.style.transform = `translate3d(${-(lerp(n[lo].offsetLeft, n[hi].offsetLeft, clamp(t - lo, 0, 1)) + over).toFixed(1)}px,0,0)`;
+  }
+  function paint() {
+    const { t } = s;
+    const near = Math.round(clamp(t, 0, last)), fade = clamp(1 - Math.abs(t - near) * 2.2, 0, 1);
+    slide(t, track, wide);
+    // les clones du lavage suivent aussi le doigt
+    document.querySelectorAll('.quiet .ribbon__track').forEach((q) => slide(t, q, slim));
+    document.querySelectorAll('.card .stack, .quiet .stack').forEach((st) => [...st.children].forEach((g, i) => {
       g.classList.toggle('is-on', i === near); g.style.opacity = i === near ? fade : 0;
     }));
   }
   return {
-    el, ribbon, slot, open, fold,
-    full: 0, mini: 0, // hauteurs visibles, panneau normal et réduit
-    /** o : px descendus depuis la position normale */
-    place(o) {
-      const t = clamp(o / Math.max(1, this.full - this.mini), 0, 1);
+    el, quiet, ribbon, slot, fold, unfold,
+    full: 0, low: 0, // hauteurs visibles : panneau normal, poignée seule
+    get travel() { return Math.max(1, this.full - this.low); },
+    /** o : px descendus depuis la position normale ; t : 0 normal, 1 plein écran */
+    place(o, t) {
       el.style.transform = o ? `translate3d(0,${o.toFixed(1)}px,0)` : '';
-      rest.style.opacity = clamp(1 - t * 1.7, 0, 1);
+      body.style.opacity = 1 - ramp(t, 0.3, 0.75);
+      top.style.opacity = 1 - ramp(t, 0.5, 0.8);
+      quiet.style.opacity = ramp(t, 0.62, 1);
       return this.full - o;
     },
-    /** réduit : une seule ligne d’ingrédients, qui défile de côté */
-    setMini(on) {
-      if (el.classList.contains('is-mini') === on) return;
-      if (on) ings.style.height = ings.offsetHeight + 'px';
-      else { groups.forEach((g) => { g.scrollLeft = 0; }); ings.style.height = ''; }
-      el.classList.toggle('is-mini', on);
-      rest.inert = on;
+    /** 'card' ou 'quiet' reçoit les gestes et le focus ; pendant le trajet, les deux se voient */
+    hold(which) {
+      const q = which === 'quiet';
+      const had = (q ? el : quiet).contains(document.activeElement);
+      el.inert = q; quiet.inert = !q;
+      el.classList.toggle('is-off', q); quiet.classList.toggle('is-live', q);
+      if (had) (q ? unfold : fold).focus({ preventScroll: true });
     },
-    label(on) { fold.setAttribute('aria-expanded', !on); foldText.textContent = on ? 'Déplier' : 'Réduire'; },
-    scrolls: (target) => { const g = target.closest?.('.is-mini .ings'); return !!g && g.scrollWidth > g.clientWidth + 1; },
+    layersLabel(text) { layers.textContent = text; },
+    scrolls: (target) => { const g = target.closest?.('.quiet .ings'); return !!g && g.scrollWidth > g.clientWidth + 1; },
     get pos() { return s.t; },
     set(t) { gsap.killTweensOf(s); s.t = t; paint(); },
     go(i, animate = true) {
       title.textContent = PIZZAS[i].name;
+      quiet.querySelectorAll('.ings').forEach((g) => { g.scrollLeft = 0; });
       gsap.killTweensOf(s);
       if (!animate || reduced()) { s.t = i; return paint(); }
       gsap.to(s, { t: i, duration: Math.abs(i - s.t) > 1.5 ? 0.9 : 0.62, ease: Math.abs(i - s.t) > 1.5 ? 'power3.inOut' : 'back.out(1.25)', onUpdate: paint });
     },
-    prices(mode, roll) { facts.forEach((f) => f.price.set(priceOf(f.p, mode), { roll })); },
+    prices(mode, roll) { prices.forEach(({ p, a, b }) => { a.set(priceOf(p, mode), { roll }); b.set(priceOf(p, mode)); }); },
     measure() {
-      const W = ribbon.clientWidth;
-      if (!W) return;
-      size = parseFloat(getComputedStyle(names[0]).fontSize);
-      wdths = PIZZAS.map((p) => fitWdth(p.name, size, NEAR_W, W * 0.8));
+      if (!ribbon.clientWidth) return;
+      const px = (n) => parseFloat(getComputedStyle(n).fontSize);
+      const q = quiet.querySelector('.ribbon');
+      wide = PIZZAS.map((p) => fitWdth(p.name, px(track.firstChild), NEAR_W, ribbon.clientWidth * 0.8));
+      slim = PIZZAS.map((p) => fitWdth(p.name, px(q.querySelector('.ribbon__name')), NEAR_W, q.clientWidth * 0.68));
       paint();
-      const mini = el.classList.contains('is-mini');
-      this.setMini(false);
       this.full = el.offsetHeight;
-      this.mini = ribbon.offsetTop + ribbon.offsetHeight + 46 + Math.max(6, parseFloat(getComputedStyle(el).paddingBottom) - 4);
-      this.setMini(mini);
+      this.low = quiet.querySelector('.quiet__bar').offsetHeight;
     },
   };
 }

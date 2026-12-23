@@ -34,7 +34,7 @@ export function createTools({ onLayers, onReplay }) {
   const replay = h('button', { type: 'button', class: 'tool', onclick: onReplay }, 'Rejouer');
   return {
     el: h('div', { class: 'tools' }, layers, replay),
-    set(exploded) { layers.textContent = exploded ? 'Rassembler' : 'Voir les couches'; },
+    set(exploded) { return (layers.textContent = exploded ? 'Rassembler' : 'Voir les couches'); },
   };
 }
 

@@ -1,5 +1,12 @@
 [
  {
+  "agent": "UI",
+  "pct": 92,
+  "msg": "Sur téléphone, trois positions : tiré vers le haut, les 8 pizzas ; au milieu, le panneau normal ; tiré vers le bas, la pizza en plein écran avec nom, prix et ingrédients en petit, à même la couleur. Un doigt la fait tourner. Reste à vérifier le zoom à deux doigts et à ajouter le retour par double appui.",
+  "at": "2026-12-23T15:51:45Z",
+  "img": "ui-155145.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 39,
   "msg": "Diavola : remise à jour avec les derniers ingrédients améliorés.",

@@ -59,7 +59,7 @@ export function createMenu({ onPick, onPeek, onPin, reduced }) {
   }
   const row = (id) => rows.find((r) => r.pizza.id === id);
   return {
-    el, grip, list, scroll, rows, row, measure, select,
+    el, grip, list, scroll, foot, rows, row, measure, select,
     prices(mode, roll) { rows.forEach((r, i) => r.price.set(priceOf(r.pizza, mode), { roll, delay: roll ? i * 28 : 0 })); },
     reveal(id) {
       const r = row(id).el, a = r.offsetTop - 12, b = a + r.offsetHeight + 24;
