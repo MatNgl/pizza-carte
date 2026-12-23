@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ASSEMBLAGE",
+  "pct": 31,
+  "msg": "Margherita : remise à jour avec les derniers ingrédients améliorés.",
+  "at": "2026-12-23T15:28:49Z",
+  "img": "assemblage-152849.webp"
+ },
+ {
   "agent": "ENGINE",
   "pct": 80,
   "msg": "Lumière et couleurs recalées sur les rendus de référence, Regina avec ses vrais ingrédients et sa vraie disposition, ombre douce sous la pizza dans la boîte. Il reste à recevoir les autres ingrédients : ils remplaceront les formes provisoires sans autre changement.",

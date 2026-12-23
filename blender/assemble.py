@@ -14,9 +14,9 @@ C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))  # glTF ->
 # par pizza et par modèle : nombre, rayon max des centres, échelle min/max, enfoncement, inclinaison aléatoire
 R = {
  'margherita': {'mozzarella': (12, .68, .8, 1.1, .014, .0), 'basil': (8, .60, .85, 1.1, 0, .22)},
- 'tonno': {'tuna': (17, .66, .85, 1.2, .012, .25), 'red_onion': (13, .64, .75, 1.1, .004, .12), 'olive': (13, .68, .9, 1.1, .006, .2), 'caper': (24, .70, .85, 1.15, .006, .5)},
- 'regina': {'ham': (8, .55, .85, 1.1, .008, .08), 'mushroom': (17, .66, .85, 1.15, .006, .16), 'olive': (12, .68, .9, 1.1, .006, .2)},
- 'quattro': {'goat_cheese': (6, .55, .9, 1.1, .014, .06), 'gorgonzola': (15, .66, .8, 1.2, .014, .2), 'parmesan': (15, .62, .75, 1.1, 0, .35)},
+ 'tonno': {'tuna': (16, .70, .85, 1.2, .012, .25), 'red_onion': (11, .68, .75, 1.1, .004, .12), 'olive': (12, .74, .9, 1.1, .006, .2), 'caper': (24, .70, .85, 1.15, .006, .5)},
+ 'regina': {'ham': (7, .52, .85, 1.05, .010, .03), 'mushroom': (12, .70, .85, 1.15, .006, .16), 'olive': (12, .74, .9, 1.1, .006, .2)},
+ 'quattro': {'goat_cheese': (5, .50, .95, 1.05, .014, .03), 'gorgonzola': (8, .64, .8, 1.15, .010, .04), 'parmesan': (9, .60, .8, 1.15, .004, .10)},
  'diavola': {'salami': (13, .64, .92, 1.08, .008, .05), 'chili': (18, .70, .85, 1.15, .003, .25), 'basil': (5, .5, .8, 1.0, 0, .22)},
  'ortolana': {'eggplant': (6, .56, .9, 1.08, .006, .08), 'zucchini': (10, .62, .9, 1.1, .006, .1), 'pepper': (12, .62, .85, 1.15, .004, .2), 'cherry_tomato': (10, .64, .9, 1.1, .012, .15)},
  'tartufo': {'mushroom': (16, .66, .85, 1.15, .006, .16), 'parmesan': (11, .6, .75, 1.1, 0, .3), 'truffle': (18, .64, .8, 1.2, 0, .2)},
@@ -59,17 +59,24 @@ def build(p):
     occupancy = np.zeros(N * N)
     for L, ing in enumerate(layers):
         m = ing['model']; cnt, outer, s0, s1, sink, tilt = R[p['id']][m]
-        vs = sorted(load(src('top', m)), key=lambda o: o.name); pts = [surface_points(o, 9000, rng) for o in vs]
+        vs = sorted(load(src('top', m)), key=lambda o: o.name)
+        if m == 'parmesan':
+            pick = [o for o in vs if ('shred' in o.name) == (p['id'] == 'quattro')] or vs
+            for o in set(vs) - set(pick): bpy.data.objects.remove(o)
+            vs = pick
+        pts = [surface_points(o, 9000, rng) for o in vs]
         placed = []; order = rng.permutation(cnt)
         for i in range(cnt):
             vi = i % len(vs); P = pts[vi]; s = rng.uniform(s0, s1); rad = np.quantile(np.hypot(P[:, 0], P[:, 2]), .97) * s
             best, bs = None, -1e9
             for _ in range(110):
-                a = rng.random() * math.tau; d = math.sqrt(rng.random()) * min(outer, max(.2, .84 - rad * .8)); x, z = d * math.cos(a), d * math.sin(a)
+                a = rng.random() * math.tau; d = math.sqrt(rng.random()) * min(outer, max(.2, .87 - rad * .75)); x, z = d * math.cos(a), d * math.sin(a)
                 near = min([math.hypot(x - q[0], z - q[1]) - .5 * (rad + q[2]) for q in placed] or [.5])
                 disc = (xr - x) ** 2 + (zr - z) ** 2 < (rad * .8) ** 2
-                sc = min(near, .35) - .55 * occupancy[disc].mean() - .15 * abs(d - .42) * (len(placed) < 2)
+                sc = min(near, .35) - 1.0 * occupancy[disc].mean() - .15 * abs(d - .42) * (len(placed) < 2)
                 if sc > bs: bs, best = sc, (x, z)
+            if m == 'goat_cheese':
+                a = math.tau * (i + .12 * rng.normal()) / cnt + .5; d = .46 + .03 * rng.normal(); best = (d * math.cos(a), d * math.sin(a))
             x, z = best; placed.append((x, z, rad))
             disc = (xr - x) ** 2 + (zr - z) ** 2 < (rad * .85) ** 2
             G = np.c_[xr[disc] - x, zr[disc] - z, np.ones(disc.sum())]; c, *_ = np.linalg.lstsq(G, F[disc], rcond=None)
