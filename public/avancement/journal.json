@@ -1,5 +1,12 @@
 [
  {
+  "agent": "BASE",
+  "pct": 93,
+  "msg": "Base crème et fromages refaite d’après vos photos : fromage fondu jaune beurre, coulées lisses et brillantes, bulles dorées à brun-rouge, un peu d’origan. Croûte inchangée. Le relief du centre a changé, les ingrédients sont à reposer dessus. En cours : la mozzarella de la margherita et de la tomate-mozzarella passe du rosé à un vrai blanc ivoire.",
+  "at": "2026-12-23T17:15:10Z",
+  "img": "base-171510.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 88,
   "msg": "Tonno : vrai thon émietté, réparti en petites miettes de tailles variées, reliées par la mozzarella fondue. Oignons rouges mieux espacés, plus aucun sur la croûte.",

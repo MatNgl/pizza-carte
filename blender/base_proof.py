@@ -31,7 +31,7 @@ if a.key:
     o = bpy.data.objects.new('k', l); sc.collection.objects.link(o); o.location = (-2.2, 2.6, 2.3); o.rotation_euler = (Vector((0, 0, 0)) - o.location).to_track_quat('-Z', 'Y').to_euler()
 cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
 V = {'hero': ((0, -3.0, 2.35), (0, -.03, .03), 62, .8), 'crust': ((.50, -1.75, 1.05), (.16, -.80, .06), 60, .75),
-     'top': ((0, -.01, 4.2), (0, 0, 0), 62, 1.0), 'cheese': ((-.25, -1.1, .75), (-.1, -.25, .05), 60, .75), 'low': ((-1.9, -2.2, .55), (0, 0, .06), 50, .6),
+     'top': ((0, -.01, 4.2), (0, 0, 0), 62, 1.0), 'cheese': ((-.25, -1.1, .75), (-.1, -.25, .05), 60, .75), 'low': ((.35, -2.35, .78), (.02, -.30, .05), 58, .62),
      'left': ((-1.75, -.55, 1.0), (-.82, -.18, .07), 60, .75), 'back': ((-.4, 1.85, .7), (-.1, .8, .07), 60, .75)}
 for v in a.views.split(','):
     p, t, f, asp = V[v]
