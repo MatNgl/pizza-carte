@@ -1,5 +1,12 @@
 [
  {
+  "agent": "BASE",
+  "pct": 100,
+  "msg": "Mozzarella de la margherita et de la tomate-mozzarella passée du rosé au blanc ivoire, seul le bord reste teinté par la tomate. Elle couvre maintenant environ 70 % de la sauce de la margherita, en flaques fondues reliées. Croûtes inchangées, planche allégée. Le relief du centre a changé : les ingrédients sont à reposer. Photo : margherita en haut, tomate-mozzarella en bas.",
+  "at": "2026-12-23T17:42:44Z",
+  "img": "base-174244.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 96,
   "msg": "Parma : première version complète avec son vrai jambon de Parme, roquette, tomates cerises et copeaux de parmesan. Les huit pizzas ont maintenant tous leurs ingrédients définitifs.",

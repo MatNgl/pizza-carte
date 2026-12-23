@@ -97,4 +97,4 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--n', type=int, default=2048); ap.add_argument('--spp', type=int, default=32); ap.add_argument('--no-ship', action='store_true')
     a = ap.parse_args(); os.makedirs(SRC, exist_ok=True); build(a.n, a.spp)
     if not a.no_ship:
-        subprocess.run([sys.executable, os.path.join(ROOT, 'blender/base_ship.py'), f'{SRC}/board.glb', f'{ROOT}/public/models/props/board.glb', '62', '46', '40'], check=True)
+        subprocess.run([sys.executable, os.path.join(ROOT, 'blender/base_ship.py'), f'{SRC}/board.glb', f'{ROOT}/public/models/props/board.glb', '56', '30', '26'], check=True)

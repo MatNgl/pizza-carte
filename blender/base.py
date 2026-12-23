@@ -166,9 +166,10 @@ def melt(S, nz, rng, inner, cover, n, spacing, R=(.030, .080), neck=(.007, .022)
         ang = rng.uniform(0, 3.14); e_ = r[i] * rng.uniform(0, .7); put(p_[0] - e_ * np.cos(ang), p_[1] - e_ * np.sin(ang), p_[0] + e_ * np.cos(ang), p_[1] + e_ * np.sin(ang), r[i], r[i], r[i])
     sd = -k * np.log(acc)
     if q > 1: sd = ndi.zoom(sd, q, order=1, grid_mode=True, mode='nearest')
-    sd = np.maximum(sd, inner)
-    zone = S.e < -.012
-    return sd - np.quantile(sd[zone], cover)
+    zone = S.e < -.012; a, b = sd[zone], np.broadcast_to(inner, sd.shape)[zone]; lo, hi = -.2, .2
+    for _ in range(24):                                    # offset giving the asked share once cut at the sauce line
+        q_ = (lo + hi) / 2; lo, hi = (q_, hi) if (np.maximum(a - q_, b) < 0).mean() < cover else (lo, q_)
+    return np.maximum(sd - q_, inner)
 
 
 def poisson(rng, n, rad, rmin, tries=4000):
@@ -235,13 +236,13 @@ def sauce_layer(S, nz, rng, cover=1.0):
     return dict(H=H, col=col, rough=rough, mask=mask, stain=np.clip(st * .75 + smear * .7, 0, .9), edge=edge, wet=wet)
 
 
-def cheese_layer(S, nz, rng, sd, thick, ew, brown, n_bub, tone='mozza', stain_c='#e2973a'):
+def cheese_layer(S, nz, rng, sd, thick, ew, brown, n_bub, tone='mozza', stain_c='#e8a045'):
     """melted cheese: rounded thick lip, lumpy flow, bubbles, browned blisters, oily film."""
     g = lambda a, s: blur(a, s / S.px)
     n = nz(.035, .012, .4); fine = nz(.010, .004, .2)
     sd = sd + .0012 * n
     mask = smooth(.0009, -.0016, sd)
-    veil = smooth(.030, .0, sd + .007 * nz(.05, .02, .4)) * (.35 + .25 * nz(.12, .05, .5)).clip(0, 1) * (1 - mask)
+    veil = smooth(.016, .0, sd + .007 * nz(.05, .02, .4)) * (.35 + .25 * nz(.12, .05, .5)).clip(0, 1) * (1 - mask)
     tt = np.clip(-sd / ew, 0, 1)
     prof = np.sqrt(np.clip(1 - (1 - tt) ** 2, 0, 1))
     big, mid = nz(.16, .08, .5), nz(.07, .03, .5)
@@ -267,23 +268,23 @@ def cheese_layer(S, nz, rng, sd, thick, ew, brown, n_bub, tone='mozza', stain_c=
         B.add(x, z, R, R * rng.uniform(.14, .32), rng, ch, crater=cr, size=rng.uniform(.6, 1.05)); placed += 1
     H = body + (D.h + B.h * (D.h < .001) + .0011 * mid * tt + .00035 * n * tt + .00008 * fine) * smooth(0, .4, tt)
     prom = H - g(H, .02)
-    thin = 1 - smooth(.10, .95, tt + .12 * big)
+    thin = 1 - smooth(.04, .42, tt + .05 * big)          # only the lip takes the tomato
     if tone == 'milk':
-        col = ramp(.54 + .24 * nz(.20, .06, .7) + .06 * n, [(0, '#ead3a0'), (.3, '#f2e1b9'), (.6, '#f8ecd0'), (1, '#fbf2db')])
+        col = ramp(.54 + .24 * nz(.20, .06, .7) + .06 * n, [(0, '#f3e3bc'), (.3, '#f8ebcb'), (.6, '#faf0d7'), (1, '#fdf6e6')])
     elif tone == 'mozza':
-        col = ramp(.52 + .24 * nz(.20, .06, .7) + .06 * n, [(0, '#e9c97e'), (.3, '#f1da9e'), (.6, '#f6e7bf'), (1, '#fcf3da')])
+        col = ramp(.52 + .24 * nz(.20, .06, .7) + .06 * n, [(0, '#f0dcae'), (.3, '#f6e7c2'), (.6, '#f9eed2'), (1, '#fcf5e2')])
     else:
         col = ramp(.5 + .20 * nz(.12, .04, .6) + .10 * n, [(0, '#efdbb0'), (.35, '#f4e6c6'), (.7, '#f8eed8'), (1, '#fbf5e6')])
     white = smooth(.5, 1.4, nz(.17, .06, .5)) * tt; col = tint(col, '#fcf3dc', white * .65)
-    col = tint(col, stain_c, np.clip(thin * (.44 if tone == 'milk' else .56) + .20 * smooth(.3, 1.5, nz(.1, .03)), 0, .8))
+    col = tint(col, stain_c, np.clip(thin, 0, 1) * .55)
     # gratin: blisters + broad golden zones
     zone = smooth(.1, 1.7, cl + .5 * nz(.06, .02, .4) + 40 * prom) * brown
-    gold = np.clip(zone * .75 * (1 - .8 * white) + 1.3 * g(B.char, .010) + 1.0 * g(B.char, .028), 0, 1) * smooth(.05, .5, tt)
-    col = tint(col, '#e2b062', smooth(.0, .5, gold) * .6); col = tint(col, '#cf8c3c', smooth(.3, 1, gold) * .8)
+    gold = np.clip(zone * .42 * (1 - .8 * white) + 1.3 * g(B.char, .010) + 1.0 * g(B.char, .028), 0, 1) * smooth(.05, .5, tt)
+    col = tint(col, '#f0cc74', smooth(.0, .5, gold) * .55); col = tint(col, '#dc9c38', smooth(.3, 1, gold) * .8)
     br = np.clip(B.char + .28 * zone * n * smooth(.3, 1, zone), 0, 1) * smooth(.1, .6, tt)
     col = tint(col, '#a55c22', smooth(.18, .75, .6 * br + .5 * g(br, .004)) * .85)
     col = tint(col, '#4d230e', smooth(.66, .98, br) * .85)
-    col = dome_colour(col, D.char, g); br = np.maximum(br, D.char * .4)
+    col = dome_colour(col, D.char, g, '#e0a02c'); br = np.maximum(br, D.char * .4)
     film = smooth(-.8, 1.2, nz(.16, .06, .5))
     rough = mix(.40, .22, film) + .10 * smooth(.3, .8, br) + .03 * n - .12 * smooth(.1, .5, D.char)
     return dict(H=H, col=col, rough=rough, mask=mask, tt=tt, br=br, cl=cl, veil=veil)
@@ -303,10 +304,10 @@ def domes(S, D, rng, cl, n, ok, R=(.0075, .036), bake=(.25, 1.0), h=(.42, .62)):
             D.add(xx, zz, rr, min(rr * rng.uniform(*h), .011), rng, np.clip(rng.uniform(*bake) * (.75 + .25 * rr / R[1]), 0, 1), power=.7, soft=True); k += 1
 
 
-def dome_colour(col, v, g):
+def dome_colour(col, v, g, first='#dd9130'):
     """butter -> gold -> amber -> mahogany, a glossy skin rather than soot."""
-    col = tint(col, '#e9b045', np.clip(1.3 * g(v, .010) + 1.6 * g(v, .026), 0, 1) * .85)
-    c = ramp(v, [(0, '#e9b045'), (.25, '#dd9130'), (.45, '#c4661f'), (.65, '#9c3f16'), (.85, '#6b2410'), (1, '#43150b')])
+    col = tint(col, '#e9b045' if first == '#dd9130' else '#edbc40', np.clip(1.3 * g(v, .010) + 1.6 * g(v, .026), 0, 1) * .85)
+    c = ramp(v, [(0, '#e9b045'), (.25, first), (.45, '#c4661f' if first == '#dd9130' else '#c8701f'), (.65, '#9c3f16'), (.85, '#6b2410'), (1, '#43150b')])
     return mix(col, c, smooth(.05, .42, v)[..., None])
 
 
@@ -315,13 +316,13 @@ def molten_layer(S, nz, rng):
     g = lambda a, s: blur(a, s / S.px); e = S.e
     edge = e - .002 - .015 * nz(.30, .12, .5) - .006 * nz(.06, .02, .4)           # approved line, first draws of the layer
     mask = smooth(.003, -.004, edge); fill = np.sqrt(np.clip(-edge / .035, 0, 1))
-    n, fine, mid, big = nz(.035, .012, .4), nz(.010, .004, .2), nz(.075, .03, .5), nz(.20, .09, .5)
+    n, fine, mid, big = nz(.035, .012, .4), nz(.010, .004, .2), nz(.10, .05, .6), nz(.22, .11, .6)
     items = [(x, z, rng.uniform(.035, .10), rng.uniform(.8, 1.25), rng.uniform(0, 3.1)) for x, z in poisson(rng, 70, .80, .13)]
     sd = blobs(S, nz, items, k=.024, wa=.030, wb=.008)
     pr = smooth(.022, -.040, sd)
-    flow = 1 - np.abs(nz(.11, .04, .6)); flow = g(flow, .004)
+    flow = 1 - np.abs(nz(.16, .07, .8)); flow = g(flow, .009)       # soft folds, no crumbs
     pool = smooth(.3, 1.3, nz(.24, .10, .5) - .8 * pr)                 # low, flat, yellow fat
-    h = .0065 + .0075 * pr + .0024 * big * (1 - pool) + (.0018 * mid + .0016 * flow + .0005 * n) * (1 - .85 * pool) + .00010 * fine
+    h = .0062 + .0095 * pr + .0024 * big * (1 - pool) + (.0016 * mid + .0020 * flow + .00012 * n) * (1 - .85 * pool) + .00004 * fine
     cl = nz(.36, .15, .3)
     D = Blisters(S, n, fine)
     ok = lambda i, j: edge[i, j] < -.015
@@ -332,11 +333,11 @@ def molten_layer(S, nz, rng):
         D.add(float(x), float(z), r, min(r * .5, .012), rng, rng.uniform(.8, 1.05), power=.65, soft=True)
     H = np.maximum(h, .003) * fill + D.h * fill
     col = ramp(.50 - .25 * pr + .26 * nz(.24, .06, .8) + .05 * n + .19 * pool, [(0, '#fbefc9'), (.25, '#f7e09c'), (.5, '#f0cc6c'), (.75, '#e8b748'), (1, '#dba02f')])
-    white = smooth(.7, 1.6, nz(.15, .05, .6)) * (1 - pool); col = tint(col, '#fdf4da', white * .6)
+    white = smooth(.7, 1.6, nz(.15, .05, .6)) * (1 - pool); col = tint(col, '#fbefc8', white * .55)
     low = np.clip((g(H, .016) - H) / .004, 0, 1); col = tint(col, '#d99a32', low * .45)
-    zone = smooth(.2, 1.9, cl + .6 * nz(.07, .02, .5) + .5 * (1 - pool)); col = tint(col, '#e2a540', zone * .6); col = tint(col, '#c9752a', smooth(.55, 1, zone) * smooth(-.2, 1.2, mid) * .6)
+    zone = smooth(.2, 1.9, cl + .6 * nz(.07, .02, .5) + .5 * (1 - pool)); col = tint(col, '#ecba3e', zone * .6); col = tint(col, '#cd8a2c', smooth(.55, 1, zone) * smooth(-.2, 1.2, mid) * .5)
     up = 0.6 * smooth(-.05, -.005, edge + .006 * n) * smooth(-1.2, .6, nz(.09, .03, .5)); col = tint(col, '#cf8432', up * .75); col = tint(col, '#8a3b14', up * smooth(.4, 1.3, n + .5 * mid) * .7)
-    col = dome_colour(col, D.char, g)
+    col = dome_colour(col, D.char, g, '#e0a02c')
     rough = .37 - .13 * pool + .05 * n + .05 * white - .13 * smooth(.1, .5, D.char) + .06 * up
     return dict(H=H, col=col, rough=np.clip(rough, .10, .7), mask=mask, tt=np.clip(-edge / .02, 0, 1))
 
@@ -402,18 +403,16 @@ def build(name, N, ao_spp, fast):
         d = d + A['H'] * A['mask']
         col = mix(col, A['col'], A['mask'][..., None]); rough = mix(rough, A['rough'], A['mask'])
     if name == 'margherita':
-        sd = melt(S, nz, rng, -1., .60, 95, .125)
-        sd = np.maximum(sd, e + .012 + .012 * nz(.16, .07))
+        sd = melt(S, nz, rng, e + .012 + .012 * nz(.16, .07), .70, 85, .13, R=(.036, .092), neck=(.010, .028), k=.023, wa=.022, wb=.003)
         ch = cheese_layer(S, nz, rng, sd, .0100, .024, .62, 520, tone='milk')
         where = .35 * A['mask'] + .1
     if name == 'rosso':
-        sd = melt(S, nz, rng, -1., .70, 90, .13, R=(.034, .088), neck=(.010, .028))
-        sd = np.maximum(sd, e + .014 + .012 * nz(.16, .07))
+        sd = melt(S, nz, rng, e + .014 + .012 * nz(.16, .07), .70, 90, .13, R=(.034, .088), neck=(.010, .028), k=.021, wb=.004)
         ch = cheese_layer(S, nz, rng, sd, .0130, .028, 1.0, 900)
         where = .2 + .3 * ch['mask']
     if name == 'bianco':
         ch = molten_layer(S, nz, rng); where = .6 * ch['mask']
-    log('toppings')
+    zc = e < -.012; log(f"toppings, cheese share {(ch['mask'][zc] > .5).mean():.2f}")
     # cheese smooths what is under it, then sits on it
     m = ch['mask']
     under = g(d, .012); d = mix(d, under, m * smooth(0, .5, ch['tt'])) + ch['H'] * m
@@ -424,7 +423,7 @@ def build(name, N, ao_spp, fast):
     oh, om = oil_drops(S, nz, rng, {'margherita': 260, 'rosso': 330, 'bianco': 240}[name], where * smooth(-.02, -.05, e))
     d = d + oh
     oc = '#e0a040' if name != 'bianco' else '#e6bc62'
-    col = mix(col, col * lin(oc) * 1.45, (om * (.55 - .36 * m))[..., None]); rough = mix(rough, .07, om)
+    col = mix(col, col * lin(oc) * 1.45, (om * (.55 - .43 * m))[..., None]); rough = mix(rough, .07, om)
 
     if name != 'margherita':
         gh, gm, gc = oregano(S, rng, 190); gm = gm * smooth(-.004, -.025, e); d = d + gh * gm; col = mix(col, gc, gm[..., None]); rough = mix(rough, .75, gm)
