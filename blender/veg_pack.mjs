@@ -21,9 +21,10 @@ if (args[0] === '--decode') {
   await io.write(args[2], doc); process.exit(0);
 }
 
-const LIMIT = 212 * 1024;
+const LIMITS = { mushroom: 252, chili: 214 };
 for (const a of args) {
   const [name, sz] = a.split(':'); const [cs, ns, os] = (sz || '1024,1024,512').split(',').map(Number);
+  const LIMIT = (LIMITS[name] || 212) * 1024;
   let q = { c: 86, n: 84, o: 72 }, size = 0, info;
   for (let it = 0; it < 14; it++) {
     const doc = await io.read(`${SRC}/${name}.glb`);

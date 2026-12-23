@@ -1,5 +1,12 @@
 [
  {
+  "agent": "VEGETAL",
+  "pct": 60,
+  "msg": "Courgettes et aubergines grillées pour l'Ortolana. Défaut des olives trouvé : les olives entières et les câpres étaient modélisées à l'envers, d'où le « trou » qui laissait voir au travers ; version corrigée en cours de calcul. Ensuite : poivrons, truffe, puis sept coupes de champignon différentes.",
+  "at": "2026-12-23T15:47:19Z",
+  "img": "vegetal-154719.webp"
+ },
+ {
   "agent": "UI",
   "pct": 84,
   "msg": "Sur téléphone, le panneau se baisse à la main ou d’un appui : il ne garde que le nom et les ingrédients, et la pizza grandit au-dessus. Prochaine étape, d’après votre dernier retour : la pizza en plein écran, avec les informations posées discrètement dessus.",

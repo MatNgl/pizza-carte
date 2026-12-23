@@ -340,7 +340,12 @@ class Tube(Part):
         u = np.linspace(0, 1, nu + 1); v = np.linspace(0, 1, nv + 1)
         ur = u[:-1] if s.wrap else u
         uu, vv = np.meshgrid(ur, v[:-1], indexing='ij')
-        p, n = s.normals(uu, vv); h = s.isl.sample(s.Hm, uu * s.size[0], vv * s.size[1])
+        p, n = s.normals(uu, vv)
+        # outward orientation from the signed volume: revolved bodies must never come out inside-out
+        q = np.concatenate([p, p[:1]], 0) if s.wrap else p; q = np.concatenate([q, q[:, :1]], 1)
+        A_, B_, C_, D_ = q[:-1, :-1], q[1:, :-1], q[1:, 1:], q[:-1, 1:]
+        vol = (np.cross(A_, B_) * C_).sum() + (np.cross(A_, C_) * D_).sum(); s.flip = vol < 0; n = -n if s.flip else n
+        h = s.isl.sample(s.Hm, uu * s.size[0], vv * s.size[1])
         V = (p + n * h[..., None]).reshape(-1, 3); R = len(ur)
         if not s.wrap:      # collapse poles
             for row in (0, R - 1):
@@ -426,6 +431,7 @@ def make_mesh(name, parts):
 
 def bake(name, variants, size=1024, pad=6, bump=1., ao_dist=.12, ao_mul=.35, extra=None, sink=None, centre=True, ior_level=.5, coat=None):
     """variants: {suffix: [parts]}; bakes and exports SRC/<name>.glb"""
+    if os.environ.get('VEG_DRY'): size = 256
     t0 = time.time(); s = reset(); S = size * SS
     parts = [p for v in variants.values() for p in v]
     sc = pack([i for p in parts for i in p.islands()], S, pad * SS)
@@ -435,6 +441,9 @@ def bake(name, variants, size=1024, pad=6, bump=1., ao_dist=.12, ao_mul=.35, ext
     for p in parts:
         if p.share: p.paint_all(A)
         p.build()
+    for p in parts:
+        a = p.V[p.F]; v = (np.cross(a[:, 0], a[:, 1]) * a[:, 2]).sum() / 6
+        if isinstance(p, Tube) and v <= 0: raise RuntimeError('inside-out tube')
     fill_area = A.m.mean(); A.fill()
     print(f'[{name}] {sc/SS:.0f} px/unit, atlas used {fill_area:.0%}, painted in {time.time()-t0:.1f}s')
     obs, info = [], {}
@@ -446,6 +455,9 @@ def bake(name, variants, size=1024, pad=6, bump=1., ao_dist=.12, ao_mul=.35, ext
         co -= np.array([c[0], c[1], z]); me.vertices.foreach_set('co', co.ravel()); me.update()
         info[ob.name] = dict(tris=len(me.polygons), verts=len(me.vertices), dims=[round(float(v), 3) for v in hi - lo], height=round(float(hi[2] - z), 4))
         ob['nobake'] = all(p.share is not None for p in ps); ob.location = (k * 3, 0, 0); obs.append(ob)
+    if os.environ.get('VEG_DRY'):
+        for k, v in info.items(): print('  ', k, v)
+        return info
     # ---- bake material
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; N, L = nt.nodes, nt.links; bs = N['Principled BSDF']
     def tex(im, interp='Cubic'):

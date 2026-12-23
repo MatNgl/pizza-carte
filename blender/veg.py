@@ -17,3 +17,4 @@ if __name__ == '__main__':
     for n in names:
         BUILD[n]()
         subprocess.check_call(['node', os.path.join(C.HERE, 'veg_pack.mjs'), f'{n}:{SIZES[n]}'], cwd=C.REPO)
+        subprocess.check_call(['node', os.path.join(C.HERE, 'veg_check.mjs'), n], cwd=C.REPO)      # fails on an inside-out mesh

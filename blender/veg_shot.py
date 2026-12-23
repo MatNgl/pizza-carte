@@ -15,6 +15,11 @@ for n in a.names.split(','):
         f = f'{C.WORK}/{n}_dec.glb'; subprocess.check_call(['node', f'{C.HERE}/veg_pack.mjs', '--decode', f'{C.OUT}/{n}.glb', f], cwd=C.REPO)
     before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=f)
     obs += sorted([o for o in set(bpy.data.objects) - before if o.type == 'MESH'], key=lambda o: o.name)
+for m in bpy.data.materials:      # like three.js: back faces are not drawn, so an inside-out mesh shows
+    if not m.use_nodes: continue
+    N, L = m.node_tree.nodes, m.node_tree.links; o = next((n for n in N if n.type == 'OUTPUT_MATERIAL'), None)
+    if o is None or not o.inputs[0].links: continue
+    src = o.inputs[0].links[0].from_socket; mx = N.new('ShaderNodeMixShader'); L.new(N.new('ShaderNodeNewGeometry').outputs['Backfacing'], mx.inputs[0]); L.new(src, mx.inputs[1]); L.new(N.new('ShaderNodeBsdfTransparent').outputs[0], mx.inputs[2]); L.new(mx.outputs[0], o.inputs[0])
 if a.only: obs = [o for o in obs if o.name.split('.')[0] in a.only.split(',')]
 items = [(o, 0) for o in obs]
 for k in range(a.n): items += [(o, k + 1) for o in obs]
