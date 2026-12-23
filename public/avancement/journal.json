@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ENGINE",
+  "pct": 55,
+  "msg": "La Margherita s’affiche avec les vrais modèles : pâte, mozzarella, basilic. Couleurs et reflets recalés sur une photo de référence, farine réduite à un anneau bas au bord de la pâte, vapeur en fines volutes au-dessus de la pizza. Les pizzas dont des ingrédients manquent, et la boîte, gardent des formes provisoires.",
+  "at": "2026-12-23T15:02:46Z",
+  "img": "engine-150246.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 15,
   "msg": "La vraie Margherita arrive dans la carte : pâte, sauce, mozzarella et basilic modélisés dans Blender. Les autres pizzas gardent des ingrédients provisoires.",

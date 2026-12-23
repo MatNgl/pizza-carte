@@ -30,8 +30,7 @@ export function solveFrame(view, insets, what) {
   const box = what.mode === 'box';
   let pitch = lerp(box ? 47 : 53, box ? 41 : 39, wide) * DEG;
   if (what.exploded && !box) pitch = lerp(34, 24, wide) * DEG;
-  // Generous: on wide screens the crust may slightly pass the free area.
-  const fillW = box ? 1.02 : lerp(0.99, 1.04, wide); const fillH = box ? 0.98 : 0.94;
+  const fillW = box ? 1.0 : 0.965; const fillH = box ? 0.98 : 0.92;
   const { points, lookAt } = subject(what);
   const F = h / 2 / Math.tan((FOV * DEG) / 2);
   const sp = Math.sin(pitch); const cp = Math.cos(pitch);

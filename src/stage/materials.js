@@ -32,7 +32,7 @@ function common(shader, u) {
 }
 
 const SOFT = {
-  mozzarella: [0.7, '#ffe2b8'], gorgonzola: [0.6, '#ffe6bd'], goat_cheese: [0.65, '#fff0d8'], parmesan: [0.45, '#ffd89a'],
+  mozzarella: [0.3, '#fff0e0'], gorgonzola: [0.3, '#fff0dc'], goat_cheese: [0.3, '#fff4e6'], parmesan: [0.45, '#ffd89a'],
   basil: [0.45, '#b9e06a'], arugula: [0.45, '#b9e06a'], cherry_tomato: [0.4, '#ff6a3c'], pepper: [0.35, '#ff8a4a'],
   ham: [0.5, '#ffb09a'], prosciutto: [0.5, '#ff9a80'], red_onion: [0.45, '#ffb6cf'], tuna: [0.35, '#ffd9b8'],
   mushroom: [0.4, '#ffe6c4'], zucchini: [0.4, '#e8f0a0'], chili: [0.35, '#ff7a5a'], salami: [0.25, '#ff7a52'],

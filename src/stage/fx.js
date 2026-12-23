@@ -11,10 +11,11 @@ const PREMUL = {
 };
 
 export function noiseTexture() {
-  const N = 128; const ch = [1, 2, 3, 4].map((i) => tileNoise(N, i < 3 ? 4 : 8, 4, 'fx' + i));
-  const d = new Uint8Array(N * N * 4);
-  for (let i = 0; i < N * N; i++) for (let k = 0; k < 4; k++) d[i * 4 + k] = 255 * ch[k][i];
-  const t = new THREE.DataTexture(d, N, N);
+  const N = 128; const ch = [1, 2, 3, 4].map((i) => tileNoise(N, i < 3 ? 4 : 8, i < 3 ? 2 : 4, 'fx' + i));
+  // Half floats: with 8 bits the wisps show the quantisation steps as kinks.
+  const d = new Uint16Array(N * N * 4);
+  for (let i = 0; i < N * N; i++) for (let k = 0; k < 4; k++) d[i * 4 + k] = THREE.DataUtils.toHalfFloat(ch[k][i]);
+  const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, THREE.HalfFloatType);
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true; t.needsUpdate = true;
   return t;
@@ -97,8 +98,9 @@ export class Steam {
     g.instanceCount = count;
     const r = rng('steam'); const a = []; const b = [];
     for (let i = 0; i < count; i++) {
-      const an = (i / count) * TAU * 2.4; const d = 0.12 + 0.5 * Math.sqrt((i + 0.5) / count);
-      a.push(Math.cos(an) * d, Math.sin(an) * d, 0.5 + r() * 0.25, 1.15 + r() * 0.75);
+      // spread across the pizza, mostly over its far half so the food stays clear
+      const k = (i + 0.5) / count;
+      a.push((((i * 0.618) % 1) - 0.5) * 1.25, -0.62 + 0.55 * k * r(), 0.42 + r() * 0.22, 1.0 + r() * 0.6);
       b.push(r() * 7, r() * 7, 0.8 + r() * 0.5, r());
     }
     g.setAttribute('a', new THREE.InstancedBufferAttribute(new Float32Array(a), 4));
@@ -106,28 +108,32 @@ export class Steam {
     this.u = { uTime: { value: 0 }, uAmount: { value: 0 }, uNoise: { value: noise }, uAt: { value: new THREE.Vector3() }, uLit: { value: new THREE.Color('#fff6ea') } };
     this.material = new THREE.ShaderMaterial({
       ...PREMUL, uniforms: this.u, side: THREE.DoubleSide,
-      vertexShader: `attribute vec4 a; attribute vec4 b; uniform vec3 uAt; varying vec2 q; varying vec4 vb;
+      vertexShader: `attribute vec4 a; attribute vec4 b; uniform vec3 uAt; varying vec3 vq; varying vec4 vb;
         void main(){ ${billboard}
-          q=position.xy; vb=b; vec3 p=uAt+vec3(a.x,.06,a.y)+right*position.x*a.z*(.55+.6*position.y)+vec3(0.,position.y*a.w,0.);
+          float spread=.55+.6*position.y; vq=vec3(position.x*spread,position.y,spread); vb=b; vec3 p=uAt+vec3(a.x,.06,a.y)+right*position.x*a.z*spread+vec3(0.,position.y*a.w,0.);
           gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
-      fragmentShader: /* glsl */`uniform float uTime,uAmount; uniform sampler2D uNoise; uniform vec3 uLit; varying vec2 q; varying vec4 vb;
+      fragmentShader: /* glsl */`uniform float uTime,uAmount; uniform sampler2D uNoise; uniform vec3 uLit; varying vec3 vq; varying vec4 vb;
+        // A sheet of vapour seen edge on: one crisp side, one that trails off.
+        float veil(float x,float w,float side){ x*=side; return smoothstep(-.8*w,.5*w,x)*exp(-max(x,0.)/w); }
         void main(){
+          vec2 q=vec2(vq.x/vq.z,vq.y); // the sprite widens upwards: undo it per pixel
           float t=uTime*vb.z; float y=q.y;
-          // two octaves of a rising flow bend the coordinates before the density is read
-          vec2 n1=texture2D(uNoise,vec2(q.x*.13+vb.x,y*.22-t*.045)).rg-.5;
-          vec2 n2=texture2D(uNoise,vec2(q.x*.3+n1.y*.5+vb.y,y*.5-t*.10)).gr-.5;
-          float x=q.x+(n1.x*2.6+n2.x*1.1)*pow(y,.75)+sin(y*4.-t*.7+vb.x)*.10*y;
-          float sheet=texture2D(uNoise,vec2(x*.42+vb.y,y*.24-t*.085)).b;
-          float fine=texture2D(uNoise,vec2(x*1.05+n2.y*.6,y*.5-t*.15+vb.x)).a;
-          float ridge=1.-abs(sheet*2.-1.); ridge=pow(clamp(ridge,0.,1.),5.);   // thin folded veils
-          float body=smoothstep(.42,.78,sheet*.65+fine*.45);
-          float d=(ridge*.75+body*.5)*(.45+fine*.9);
-          float env=smoothstep(0.,.22,y)*(1.-smoothstep(.38,.98,y+n2.y*.3))*(1.-smoothstep(.35,.95,abs(x*.8)))*(1.-smoothstep(.72,1.,abs(q.x)));
-          float life=.6+.4*sin(t*.55+vb.w*6.28);
-          float al=clamp(d*env*life*uAmount*.42,0.,.7);
-          // lit from the back left; the thick parts shade themselves a little
-          float lit=clamp(.72+n2.x*1.3+(.5-fine)*.5,0.,1.);
-          vec3 c=mix(vec3(.70,.70,.73),uLit,lit);
+          // rising flow, two octaves, the second carried by the first
+          vec2 n1=texture2D(uNoise,vec2(q.x*.07+vb.x,y*.20-t*.050)).rg-.5;
+          vec2 n2=texture2D(uNoise,vec2(q.x*.22+n1.y*.4+vb.y,y*.42-t*.105)).gr-.5;
+          // the path itself is a sum of travelling waves: always smooth, never kinked
+          float bend=pow(y+.02,.8)*(.30*sin(y*2.3-t*.50+vb.x*2.)+.15*sin(y*4.9-t*.92+vb.y*2.)+.05*sin(y*9.5-t*1.7+vb.x*5.))+n1.x*.5*y;
+          float w=.05+.22*y*y+.10*y;
+          float s1=vb.w<.5?1.:-1.;
+          float a=veil(q.x+bend+.10,w,s1);
+          float b=veil(q.x+bend*1.3+.18*y*sin(y*3.1-t*.4+vb.y)-.16,w*.8,-s1);
+          float fine=texture2D(uNoise,vec2((q.x+bend)*.8+vb.y,y*.45-t*.13)).a;
+          float d=(a+b*.7)*smoothstep(.22,.72,fine+.12);
+          float env=smoothstep(.02,.3,y)*(1.-smoothstep(.45,1.,y+n2.y*.35))*(1.-smoothstep(.7,1.,abs(q.x)));
+          float life=.55+.45*sin(t*.5+vb.w*6.28);
+          float al=clamp(d*env*life*uAmount*.5,0.,.6);
+          float lit=clamp(.8+n2.x*1.2-b*.25,0.,1.);
+          vec3 c=mix(vec3(.72,.72,.75),uLit,lit);
           gl_FragColor=vec4(c*al,al); }`,
     });
     this.mesh = new THREE.Mesh(g, this.material);
@@ -142,13 +148,13 @@ export class Steam {
 
 /** Puff of flour pushed out by the landing base. age is in seconds, < 0 = off. */
 export class Flour {
-  constructor(noise, puffs = 40, grains = 70) {
+  constructor(noise, puffs = 84, grains = 70) {
     const n = puffs + grains; const r = rng('flour'); const a = []; const b = [];
     for (let i = 0; i < n; i++) {
       const grain = i >= puffs;
       const an = (i / (grain ? grains : puffs)) * TAU * (grain ? 7 : 1) + r() * 0.4;
-      a.push(an, 0.86 + r() * 0.14, grain ? 0.35 + r() * 1.1 : 0.3 + r() * 0.75, grain ? 0.4 + r() * 1.3 : 0.12 + r() * 0.34);
-      b.push(r() * 5, r() * 5, grain ? 0.004 + r() * 0.008 : 0.16 + r() * 0.2, grain ? 1 : 0);
+      a.push(an, grain ? 0.95 : 1.03 + r() * 0.05, grain ? 0.12 + r() * 0.42 : 0.04 + r() * 0.17, grain ? 0.3 + r() * 0.8 : 0.02 + r() * 0.07);
+      b.push(r() * 5, r() * 5, grain ? 0.003 + r() * 0.006 : 0.05 + r() * 0.075, grain ? 1 : 0);
     }
     const g = new THREE.InstancedBufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
@@ -164,14 +170,14 @@ export class Flour {
           float push=1.-exp(-t*mix(4.2,3.,b.w)); float r=a.y+a.z*push*mix(.62,1.,b.w);
           float y=b.w>.5 ? max(.004,a.w*t-2.6*t*t) : .02+a.w*(1.-exp(-t*2.6));
           float s=b.z*(b.w>.5 ? 1. : .5+1.5*push);
-          float life=b.w>.5 ? 1.-smoothstep(.55,1.15,t) : exp(-t*2.5)*smoothstep(0.,.07,t);
+          float life=b.w>.5 ? 1.-smoothstep(.55,1.15,t) : exp(-t*3.4)*smoothstep(0.,.06,t);
           vA=life; vec3 p=vec3(cos(a.x)*r,y,sin(a.x)*r)+(right*position.x*1.5+up*position.y)*s;
           gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
       fragmentShader: `uniform float uAge; uniform sampler2D uNoise; varying vec2 q; varying vec4 vb; varying float vA;
         void main(){ float r=length(q); float al;
           if(vb.w>.5) al=(1.-smoothstep(.5,1.,r))*vA*.8;
-          else { float n=texture2D(uNoise,q*.16+vb.xy-vec2(0.,uAge*.06)).r; float m=texture2D(uNoise,q*.4+vb.yx).a;
-            al=smoothstep(.36,.8,n*.75+m*.4+(1.-r)*.32)*(1.-smoothstep(.35,1.,r))*vA*.5; }
+          else { float n=texture2D(uNoise,q*.12+vb.xy-vec2(0.,uAge*.06)).r; float m=texture2D(uNoise,q*.3+vb.yx).a;
+            al=smoothstep(.38,1.05,n*.45+m*.6+(1.-r)*.35)*(1.-smoothstep(.2,1.,r))*vA*.6; }
           gl_FragColor=vec4(vec3(.99,.965,.92)*al,al); }`,
     });
     this.mesh = new THREE.Mesh(g, this.material);

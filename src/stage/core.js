@@ -21,6 +21,7 @@ import { TAU, clamp, damp, idle, nextFrame } from './util.js';
 
 const DEG = Math.PI / 180;
 const LID_OPEN = 112 * DEG;
+const BOX_FRONT = 0.3; // the box rests slightly turned, three-quarter view
 const DPR_STEPS = [1, 0.85, 0.72, 0.6];
 
 export async function createCore(canvas, opts, emit) {
@@ -45,8 +46,9 @@ class Core {
     this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
     const r = this.renderer;
     r.setClearColor(0x000000, 0);
-    r.toneMapping = THREE.AgXToneMapping;
-    r.toneMappingExposure = 1.15;
+    // Khronos Neutral keeps tomato red and basil green where ACES shifts and AgX greys them.
+    r.toneMapping = THREE.NeutralToneMapping;
+    r.toneMappingExposure = 0.82;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
 
@@ -145,7 +147,7 @@ class Core {
       if (!this.director.busy('yaw')) {
         if (this.mode === 'box' && !this.reduced) {
           // the lid is at the back: come back to the front and sway
-          const front = Math.round(this.yaw / TAU) * TAU + Math.sin(this.time * 0.32) * 0.2 * this.idleAmount;
+          const front = Math.round(this.yaw / TAU) * TAU + BOX_FRONT + Math.sin(this.time * 0.32) * 0.16 * this.idleAmount;
           const pull = this.calm > 2.5 ? 1 : 0;
           this.yawVel += (pull * (front - this.yaw) * 1.1 - this.yawVel) * damp(2.2, dt);
         } else {
@@ -277,7 +279,7 @@ class Core {
     if (this.reduced) return this.#crossfade(actor, mode);
     leave();
     this.actor = actor;
-    this.yaw = 0; this.yawVel = 0;
+    this.yaw = box ? BOX_FRONT : 0; this.yawVel = 0;
     this.rig.user.zoom = 1;
     const wait = gone ? clamp(0.26 - (this.time - gone), 0, 0.26) : 0;
     this.#recolour(pizza, 0.6);
@@ -485,7 +487,7 @@ class Core {
     }
     this.mode = mode; this.calm = 0;
     this.director.stop('main');
-    const front = Math.round(this.yaw / TAU) * TAU;
+    const front = Math.round(this.yaw / TAU) * TAU + (mode === 'box' ? BOX_FRONT : 0);
     this.director.play('yaw', (tl) => tl.to(this, { yaw: front, duration: 0.9, ease: 'power2.inOut' }));
     this.yawVel = 0;
     this.reframe(1.1);
@@ -560,7 +562,7 @@ class Core {
     }
     this.fx.fade = 0; this.actor = actor;
     Object.assign(actor.s, { visible: 1, y: 0, rain: RAIN_END, inBox: box ? 1 : 0, boxVisible: box ? 1 : 0, lid: LID_OPEN, explode: this.exploded ? 1 : 0 });
-    this.yaw = 0; this.fx.side = box ? 1 : 0;
+    this.yaw = box ? BOX_FRONT : 0; this.fx.side = box ? 1 : 0;
     this.tint.set(actor.pizza.colors.stage);
     this.reframe(0);
     const how = await this.director.play('fade', (tl) => tl.to(this.fx, { fade: 1, duration: 0.35, ease: 'none' }));
