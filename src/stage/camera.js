@@ -16,7 +16,7 @@ function subject({ mode, exploded, layers, box }) {
     const pts = [[-w, 0, d], [w, 0, d], [-w, 0, -d], [w, 0, -d], [-w, h, d], [w, h, d], [-w * 0.92, h + 1.25, -d - 0.3], [w * 0.92, h + 1.25, -d - 0.3]];
     return { points: pts.map(([x, y, z]) => [c * x + s * z, y, -s * x + c * z]), lookAt: 0.3 };
   }
-  if (exploded) return { points: [...ring(1.0, 0), ...ring(0.8, 0.45 + 0.4 * layers)], lookAt: 0.2 + 0.2 * layers };
+  if (exploded) return { points: [...ring(1.0, 0), ...ring(0.8, 0.34 + 0.33 * layers)], lookAt: 0.15 + 0.17 * layers };
   return { points: [...ring(1.0, 0.0), ...ring(0.97, 0.16)], lookAt: 0.06 };
 }
 

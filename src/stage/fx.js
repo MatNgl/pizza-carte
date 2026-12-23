@@ -63,7 +63,8 @@ export class Ground {
             }
           }
           float a=(1.-keep)*(1.-smoothstep(3.,5.5,length(w)));
-          gl_FragColor=vec4(uTint*a,a);
+          a+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.007*step(.002,a); // no banding on flat colours
+          a=max(a,0.); gl_FragColor=vec4(uTint*a,a);
         }`,
     });
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(14, 14).rotateX(-Math.PI / 2), this.material);

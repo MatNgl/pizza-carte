@@ -21,7 +21,7 @@ import { TAU, clamp, damp, idle, nextFrame } from './util.js';
 
 const DEG = Math.PI / 180;
 const LID_OPEN = 112 * DEG;
-const BOX_FRONT = 0.3; // the box rests slightly turned, three-quarter view
+const BOX_FRONT = 0.24; // the box rests slightly turned, three-quarter view
 const DPR_STEPS = [1, 0.85, 0.72, 0.6];
 
 export async function createCore(canvas, opts, emit) {
@@ -112,7 +112,7 @@ class Core {
     this.watchSpeed(raw);
     if (!this.awake()) return;
     // A slow frame slows the scene down instead of jumping.
-    this.step(Math.min(raw, 50) / 1000);
+    this.step(Math.min(raw, 90) / 1000);
     this.render();
   }
 
@@ -171,7 +171,7 @@ class Core {
     this.dirty = false;
     const actors = [this.actor, ...this.leaving].filter(Boolean);
     for (const a of actors) a.update(this.time);
-    light.setSide(fx.side, 1.5);
+    light.setSide(fx.side, Math.round((1.5 + 0.95 * Math.min(1, fx.side * 4)) * 20) / 20); // the open lid needs a wider shadow map
     light.bounce.groundColor.copy(this.tint);
     this.ground.setLight(light.key);
     this.ground.u.uTint.value.copy(this.tint).multiplyScalar(0.1).convertLinearToSRGB();
@@ -281,7 +281,7 @@ class Core {
     this.actor = actor;
     this.yaw = box ? BOX_FRONT : 0; this.yawVel = 0;
     this.rig.user.zoom = 1;
-    const wait = gone ? clamp(0.26 - (this.time - gone), 0, 0.26) : 0;
+    const wait = gone ? clamp(0.2 - (this.time - gone), 0, 0.2) : 0;
     this.#recolour(pizza, 0.6);
     this.reframe(gone ? 0.8 : 0);
     const end = box ? this.#enterBox(actor, wait) : this.#enterTable(actor, wait, !!gone);
@@ -518,7 +518,8 @@ class Core {
     const rain = this.#resumeRain(actor, 1.55);
     return this.director.play('main', (tl) => {
       this.#lift(tl, s);
-      tl.to(cine, { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0, duration: 0.7, ease: 'power2.inOut' }, 0)
+      tl.to(cine, { pitch: 0, zoom: 1.16, yaw: 0, roll: 0, lift: 0, duration: 0.55, ease: 'power2.inOut' }, 0)
+        .to(cine, { zoom: 1, duration: 0.9, ease: 'power2.inOut' }, 0.7)
         .to(fx, { side: 1, duration: 0.9 }, 0).to(fx, { steam: 0.25, duration: 0.4 }, 0)
         .to(s, { boxX: 0, boxZ: 0, duration: 0.95, ease: 'power3.out' }, 0.18)
         .to(s, { boxYaw: 0, duration: 1.1, ease: 'power3.out' }, 0.18)
@@ -535,7 +536,8 @@ class Core {
     const rain = this.#resumeRain(actor, 1.5);
     return this.director.play('main', (tl) => {
       this.#lift(tl, s);
-      tl.to(cine, { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0, duration: 0.7, ease: 'power2.inOut' }, 0)
+      tl.to(cine, { pitch: 0, zoom: 1.3, yaw: 0, roll: 0, lift: 0, duration: 0.6, ease: 'power2.inOut' }, 0)
+        .to(cine, { zoom: 1, duration: 0.95, ease: 'power2.inOut' }, 0.95)
         .to(fx, { side: 0, duration: 1.0 }, 0.2).to(fx, { steam: 0.25, duration: 0.4 }, 0)
         .set(s, { inBox: 0 }, 0.5)
         .call(() => this.#phase('lid', actor), null, 0.4)

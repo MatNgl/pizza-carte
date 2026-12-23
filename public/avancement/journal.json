@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ENGINE",
+  "pct": 70,
+  "msg": "Le mode à emporter utilise la vraie boîte imprimée : elle glisse, s’ouvre et la pizza tombe dedans ; passage table vers boîte et retour sans rechargement. Changements rapides de pizza testés sans blocage. Restent provisoires : les ingrédients pas encore modélisés et la disposition des garnitures de sept pizzas sur huit.",
+  "at": "2026-12-23T15:18:19Z",
+  "img": "engine-151819.webp"
+ },
+ {
   "agent": "FIRE",
   "pct": 45,
   "msg": "La page Le four est visible : l’allumette, le feu qui prend, l’entrée sous la voûte, la Margherita qui cuit 90 secondes, puis l’adresse et les horaires. Encore à faire : l’arc de briques autour de la bouche est invisible (éclairage en cours de calcul), le lit de braises est trop maigre, le mur trop noir, et la version téléphone n’est pas encore vérifiée.",

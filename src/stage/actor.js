@@ -117,8 +117,19 @@ export class PizzaActor {
     pivot.attach(lid);
     const ray = new THREE.Raycaster(new THREE.Vector3(0.02, 5, 0.03), new THREE.Vector3(0, -1, 0));
     const hit = ray.intersectObject(base, true)[0];
+    // Soft contact shadow of the pizza on the bottom of the box.
+    const shade = new THREE.Mesh(new THREE.PlaneGeometry(2.14, 2.14).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, toneMapped: false, uniforms: { k: { value: 0 }, spread: { value: 0 } },
+      vertexShader: 'varying vec2 p; void main(){ p=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: `uniform float k,spread; varying vec2 p; void main(){ float d=max(length(p)-.92,0.);
+        float a=(exp(-d*mix(16.,4.,spread))*.62+exp(-d*5.)*.2)*k*smoothstep(1.07,1.0,max(abs(p.x),abs(p.y)));
+        gl_FragColor=vec4(.13,.06,.02,a); }`,
+    }));
+    shade.position.y = (hit ? hit.point.y : 0.03) + 0.004;
+    shade.renderOrder = 1;
+    group.add(shade);
     this.box = {
-      group, pivot, sign: -side, floor: hit ? hit.point.y : 0.03,
+      shade, group, pivot, sign: -side, floor: hit ? hit.point.y : 0.03,
       width: bb.max.x - bb.min.x, depth: bb.max.z - bb.min.z, height: lb.max.y,
     };
     group.visible = false;
@@ -147,7 +158,7 @@ export class PizzaActor {
         const o = poseAt(it.m, s.rain);
         const f = this.focus.get(it.ing);
         const ex = s.explode > 0 ? smooth(0, 1, clamp(s.explode * 1.5 - it.delay * 0.5)) : 0;
-        const lift = f.lift * (0.1 + 0.05 * it.delay) + ex * (0.34 + it.layer * 0.4);
+        const lift = f.lift * (0.1 + 0.05 * it.delay) + ex * (0.28 + it.layer * 0.33);
         const bob = (f.lift * 0.012 + ex * 0.014) * Math.sin(time * 1.5 + it.ph);
         const up = o.y + lift + bob;
         _p.set(it.p.x + o.dx, it.p.y + up, it.p.z + o.dz);
@@ -183,6 +194,9 @@ export class PizzaActor {
       group.visible = s.boxVisible > 0.001;
       group.position.set(s.boxX, s.boxY, s.boxZ);
       group.rotation.y = s.boxYaw + this.yaw;
+      const u = this.box.shade.material.uniforms;
+      u.k.value = s.inBox * (s.visible > 0 ? 1 : 0) * Math.exp(-Math.max(0, s.y) * 2.6);
+      u.spread.value = clamp(s.y * 2);
       pivot.rotation.set(sign * (s.lid + s.lidFlex), 0, 0);
     }
   }
@@ -192,6 +206,7 @@ export class PizzaActor {
     this.disposed = true;
     this.root.removeFromParent();
     this.box?.group.removeFromParent();
+    this.box?.shade.geometry.dispose(); this.box?.shade.material.dispose();
     this.meshes.forEach((m) => m.dispose());
     this.materials.forEach(({ material }) => material.dispose());
     this.base.material.dispose();
