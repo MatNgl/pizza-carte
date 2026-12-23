@@ -80,6 +80,23 @@ export class Assets {
     e.used = performance.now();
     this.trim();
   }
+  /** Bring the files of these pizzas into the browser's cache, one by one, without decoding anything. */
+  async fetchAhead(pizzas, alive) {
+    const seen = this.ahead ??= new Set();
+    const get = (path) => fetch(ROOT + path, { priority: 'low' });
+    const folder = { base: 'base', topping: 'toppings', prop: 'props' };
+    for (const p of pizzas) for (const key of this.keysFor(p, false)) {
+      if (seen.has(key) || this.entries.has(key)) continue;
+      if (!alive()) return;
+      seen.add(key);
+      const [kind, name] = key.split(':');
+      try {
+        if (kind !== 'layout') { await (await get(`models/${folder[kind]}/${name}.glb`)).arrayBuffer(); continue; }
+        const { contact } = await (await get(`models/layouts/${name}.json`)).json();
+        if (contact) await (await get(contact)).arrayBuffer();
+      } catch { seen.delete(key); return; }
+    }
+  }
   has(key) { return !!this.entries.get(key)?.value; }
 
   trim() {

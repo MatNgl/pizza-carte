@@ -12,6 +12,7 @@ Read tool, list what betrays them as CG, fix, repeat. Do not stop at the first v
 
 ## File ownership (edit only yours)
 - BASE     : blender/base*.py, public/models/base/, public/models/props/board.glb
+- `models/props/peel.glb` (`blender/peel.py`): wooden peel that takes the pizza away on every change; blade centred on the origin, handle along +X, underside at y=0, blade 0.055 thick.
 - VEGETAL  : blender/veg*.py, its files in public/models/toppings/
 - DELI     : blender/deli*.py, blender/box.py, its files in public/models/toppings/, public/models/props/box.glb
 - ENGINE   : src/stage/**, public/hdri/, dev page stage-dev.html

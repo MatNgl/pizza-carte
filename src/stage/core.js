@@ -13,6 +13,7 @@ import { Assets } from './assets.js';
 import { PizzaActor } from './actor.js';
 import { Director } from './director.js';
 import { Lighting } from './light.js';
+import { Peel, BLADE, PEEL_ANGLE } from './peel.js';
 import { Ground, Steam, Flour, Fade, noiseTexture } from './fx.js';
 import { Rig, solveFrame, offscreen, PITCH_MIN, PITCH_MAX, ZOOM_MAX } from './camera.js';
 import { Controls } from './controls.js';
@@ -75,7 +76,7 @@ class Core {
     this.actor = null; this.leaving = new Set();
     this.mode = 'table'; this.exploded = false; this.focused = null;
     this.insets = { top: 0, right: 0, bottom: 0, left: 0 };
-    this.run = 0; this.time = 0;
+    this.run = 0; this.time = 0; this.clearAt = 0;
     this.yaw = 0; this.yawVel = 0; this.pitchVel = 0; this.idleAmount = 0; this.calm = 0;
     this.wanted = null; this.playing = null;
     this.paused = false; this.lost = false; this.dirty = true;
@@ -111,7 +112,22 @@ class Core {
     canvas.addEventListener('webglcontextlost', this.onLost);
     canvas.addEventListener('webglcontextrestored', this.onBack);
     document.addEventListener('visibilitychange', this.onVis);
+    this.peelReady = this.#fetchPeel();
     if (!this.manual) this.renderer.setAnimationLoop((t) => this.loop(t));
+  }
+
+  /** Kept for the whole visit. Without it, pizzas slide away on their own. */
+  async #fetchPeel() {
+    if (this.reduced) return;
+    try {
+      const prop = await this.assets.take('prop:peel');
+      if (prop.missing || this.disposed) return;
+      const peel = new Peel(prop);
+      this.scene.add(peel.group);
+      this.renderer.compile(peel.group, this.rig.camera, this.scene);
+      for (const t of peel.textures) { if (!this.manual) await nextFrame(); if (this.disposed) return; this.renderer.initTexture(t); }
+      this.peel = peel;
+    } catch { /* same as missing */ }
   }
 
   // ---------------------------------------------------------------- clock
@@ -225,11 +241,12 @@ class Core {
     this.dirty = false;
     const actors = [this.actor, ...this.leaving].filter(Boolean);
     for (const a of actors) a.update(this.time);
-    light.setSide(fx.side, Math.round((1.5 + 0.95 * Math.min(1, fx.side * 4)) * 20) / 20); // the open lid needs a wider shadow map
+    light.setSide(fx.side, Math.round((1.5 + 0.95 * (this.peel?.s.visible ? 1 : Math.min(1, fx.side * 4))) * 20) / 20); // the open lid needs a wider shadow map
     light.bounce.groundColor.copy(this.tint);
     this.ground.setLight(light.key);
     this.ground.u.uTint.value.copy(this.tint).multiplyScalar(0.1).convertLinearToSRGB();
-    this.ground.update(actors);
+    this.peel?.update();
+    this.ground.update(actors, this.peel);
     const s = this.actor?.s;
     const at = this.steamAt ??= new THREE.Vector3();
     if (s) at.set(s.x, s.y + s.inBox * (this.actor.box?.floor ?? 0), s.z);
@@ -334,17 +351,10 @@ class Core {
     this.resetView();
     this.#clearFocus();
 
-    const ready = this.assets.keysFor(pizza, box).every((k) => this.assets.has(k));
-    let gone = 0; // stage time at which the previous pizza started to leave
-    const leave = () => { if (this.actor) { gone = this.time; this.#retire(); } };
-    if (ready && !this.reduced) leave();
+    const leave = () => { if (this.actor) this.clearAt = this.time + this.#retire(); };
+    if (!this.reduced) this.#recolour(pizza, 0.6); // shadows follow the page, which changes now
+    if (!this.reduced) leave(); // the peel comes at once and covers the loading of the next one
     const loading = this.assets.bundle(pizza, box, (value) => { if (!stale()) this.emit('progress', { id: pizza.id, value }); });
-    if (!ready && !this.reduced && this.actor) {
-      // Short loads keep the previous pizza on stage, long ones let it go.
-      const slow = Symbol('slow');
-      const first = await Promise.race([loading.catch(() => null), new Promise((r) => setTimeout(r, 380, slow))]);
-      if (first === slow && !stale()) leave();
-    }
     const bundle = await loading;
     if (stale()) { bundle.release(); return 'interrupted'; }
 
@@ -358,11 +368,10 @@ class Core {
     leave();
     this.actor = actor;
     this.yaw = box ? BOX_FRONT : 0; this.yawVel = 0;
-    const gap = box && [...this.leaving].some((a) => a.s.boxVisible > 0) ? 0.42 : 0.2; // two boxes must not cross
-    const wait = gone ? clamp(gap - (this.time - gone), 0, gap) : 0;
-    this.#recolour(pizza, 0.6);
-    this.reframe(gone ? 0.8 : 0);
-    const end = box ? this.#enterBox(actor, wait) : this.#enterTable(actor, wait, !!gone);
+    const wait = Math.max(0, this.clearAt - this.time); // the previous pizza is still in the way
+    const follows = this.clearAt > 0;
+    this.reframe(follows ? 0.8 : 0);
+    const end = box ? this.#enterBox(actor, wait) : this.#enterTable(actor, wait, follows);
     return this.#finish(end, actor, run);
   }
 
@@ -380,17 +389,13 @@ class Core {
   async #warm(actor) {
     this.warming = true;
     try {
-      actor.s.visible = 1; actor.s.boxVisible = actor.box ? 1 : 0;
+      actor.s.visible = 0; actor.s.boxVisible = 0; // compiling takes several frames: it must not show in the meantime
       actor.update(this.time);
       const { renderer: r, scene, rig } = this;
       if (this.manual || !r.extensions.has('KHR_parallel_shader_compile')) r.compile(actor.root, rig.camera, scene);
       else await Promise.race([r.compileAsync(actor.root, rig.camera, scene), new Promise((ok) => setTimeout(ok, 2500))]);
       for (const t of actor.bundle.textures) { if (this.disposed) return; r.initTexture(t); if (!this.manual) await nextFrame(); }
-    } finally {
-      actor.s.visible = 0; actor.s.boxVisible = 0;
-      actor.update(this.time); // hide it again before the next frame
-      this.warming = false;
-    }
+    } finally { this.warming = false; }
   }
 
   #recolour(pizza, duration) {
@@ -428,9 +433,9 @@ class Core {
         .to(s, { squash: 0, duration: 0.62, ease: 'elastic.out(1,0.38)' }, `in+=${hit + 0.07}`)
         .call(() => { fx.flour = 0; }, null, `in+=${hit}`)
         .fromTo(cine, { pitch: follows ? cine.pitch : 30 * DEG, zoom: follows ? cine.zoom : 1.16, yaw: cine.yaw, roll: cine.roll, lift: cine.lift },
-          { pitch: 32 * DEG, zoom: 1.1, yaw: 0, roll: 0, lift: 0, duration: 0.34, ease: 'power2.out' }, follows ? 0 : 'in')
-        .to(cine, { pitch: 0, duration: 2.1, ease: 'power3.inOut' }, `in+=${follows ? 0.34 : 0.3}`)
-        .to(cine, { zoom: 1, duration: 2.4, ease: 'power2.inOut' }, `in+=${follows ? 0.34 : 0.3}`)
+          { pitch: (follows ? 14 : 32) * DEG, zoom: follows ? 1.04 : 1.1, yaw: 0, roll: 0, lift: 0, duration: follows ? 0.5 : 0.34, ease: 'power2.out' }, 'in') // the camera holds still while the peel works
+        .to(cine, { pitch: 0, duration: 2.1, ease: 'power3.inOut' }, `in+=${follows ? 0.5 : 0.3}`)
+        .to(cine, { zoom: 1, duration: 2.4, ease: 'power2.inOut' }, `in+=${follows ? 0.5 : 0.3}`)
         .to(fx, { side: 0, duration: 0.6 }, 0)
         .to(fx, { steam: 0, duration: 0.3 }, 0)
         .call(() => this.#phase('steam', actor), null, 'in+=1.6')
@@ -508,20 +513,28 @@ class Core {
   /** The current pizza becomes a leaving actor; it frees itself at the end. */
   #retire() {
     const a = this.actor;
-    if (!a) return;
+    if (!a) return 0;
     this.actor = null;
     this.director.stop('main'); this.director.stop('rain'); this.director.stop('focus'); this.director.stop('explode');
     const { s } = a; const boxed = s.boxVisible > 0; const off = this.#offX(boxed ? this.#reveal(a.box) : 1);
-    if (!boxed && s.visible < 0.001) { a.dispose(); return; }
+    if (!boxed && s.visible < 0.001) { a.dispose(); return Math.max(0, this.clearAt - this.time); } // it had not appeared yet
     this.leaving.add(a);
     // Never more pizzas in flight than the ground shader can shade.
     for (const old of this.leaving) { if (this.leaving.size < Ground.MAX) break; this.#gone(old); }
     this.#phase('exit', a);
+    const peel = !boxed && s.y <= 0.25 && this.peel && !this.peel.owner ? this.peel : null;
+    if (peel) peel.owner = a;
     this.director.play('steam', (tl) => tl.to(this.fx, { steam: 0, duration: 0.22 }));
     this.director.play('exit' + a.uid, (tl) => {
       if (s.rain < RAIN_END) tl.to(s, { rain: Math.min(RAIN_END, s.rain + 0.7), duration: 0.45, ease: 'none' }, 0);
       if (s.explode) tl.to(s, { explode: 0, duration: 0.2, ease: 'power2.in' }, 0);
-      if (!boxed) {
+      if (!boxed && s.y > 0.25) {
+        // caught in mid-air by the next choice: it goes back where it came from
+        tl.to(s, { y: 3.2, z: -2.2, duration: 0.34, ease: 'power2.in' }, 0)
+          .to(s, { tiltX: 0.5, squash: 0, duration: 0.34, ease: 'power1.in' }, 0);
+      } else if (peel) {
+        this.#fetch(tl, s, peel);
+      } else if (!boxed) {
         tl.to(s, { x: off, duration: 0.46, ease: 'power2.in' }, 0)
           .to(s, { yaw: s.yaw + 4.2, duration: 0.46, ease: 'power1.in' }, 0)
           .to(s, { tiltZ: -0.24, duration: 0.46, ease: 'power2.in' }, 0)
@@ -537,9 +550,35 @@ class Core {
           .to(s, { boxYaw: s.boxYaw + 0.5, yaw: s.yaw + 0.5, duration: 0.42, ease: 'power1.in' }, 0.18);
       }
     }).then(() => this.#gone(a));
+    return boxed ? 0.42 : peel ? 0.74 : 0.3; // when the next one may enter
+  }
+
+  /** The peel slides under the pizza, takes its weight, then pulls it out to the right. */
+  #fetch(tl, s, peel) {
+    const far = this.#offRight() + 1.5; // blade and pizza out of the frame
+    const under = 0.48; const pull = 0.5; const go = 0.54;
+    const p = peel.s; const ux = Math.cos(PEEL_ANGLE); const uz = Math.sin(PEEL_ANGLE);
+    Object.assign(p, { visible: 1, away: far, y: 0, tilt: 0 });
+    tl.to(p, { away: 0, duration: under, ease: 'power1.out' }, 0)
+      // the edge catches the crust, pushes it a little and lifts it, near side first
+      .to(s, { x: -0.07 * ux, z: -0.07 * uz, duration: 0.2, ease: 'power2.out' }, under - 0.22)
+      .to(s, { tiltZ: 0.075, y: BLADE + 0.03, duration: 0.1, ease: 'power2.out' }, under - 0.24)
+      .to(s, { tiltZ: 0, tiltX: 0, y: BLADE, squash: 0, duration: 0.14, ease: 'power2.inOut' }, under - 0.14)
+      .to(s, { ground: 0.2, duration: 0.2 }, under - 0.2)
+      // up, then away in one accelerating pull; the pizza stays a hair behind
+      .to(p, { y: 0.16, duration: 0.3, ease: 'power2.inOut' }, go - 0.05)
+      .to(s, { y: 0.16 + BLADE, duration: 0.3, ease: 'power2.inOut' }, go - 0.05)
+      .to(p, { away: far, duration: pull, ease: 'power2.in' }, go)
+      .to(s, { x: (far - 0.1) * ux, z: (far - 0.1) * uz, duration: pull, ease: 'power2.in' }, go);
+  }
+  /** Width of the world visible to the right of the pizza. */
+  #offRight() {
+    const { view, goal, cine } = this.rig;
+    return offscreen(view, goal) * ((view.w / 2 - goal.ox) / (view.w / 2 + Math.abs(goal.ox))) * Math.max(1, cine.zoom);
   }
   #gone(a) {
     if (!this.leaving.delete(a)) return;
+    if (this.peel?.owner === a) { this.peel.owner = null; this.peel.s.visible = 0; }
     this.director.stop('exit' + a.uid);
     a.dispose();
     this.dirty = true;
@@ -719,7 +758,12 @@ class Core {
     const keys = [PIZZAS[(i + 1) % n], PIZZAS[(i + n - 1) % n]].flatMap((p) => this.assets.keysFor(p, box)).filter((k) => !this.assets.has(k));
     const next = () => idle(async () => {
       const k = keys.shift();
-      if (!k || run !== this.run || this.disposed) return;
+      if (run !== this.run || this.disposed) return;
+      if (!k) { // then the files of all the others, nearest first
+        const near = (p) => { const d = Math.abs(PIZZAS.indexOf(p) - i); return Math.min(d, n - d); };
+        this.assets.fetchAhead([...PIZZAS].sort((a, b) => near(a) - near(b)), () => run === this.run && !this.disposed);
+        return;
+      }
       try { await this.assets.take(k); this.assets.drop(k); } catch { return; }
       next();
     });
@@ -752,6 +796,7 @@ class Core {
     for (const a of [this.actor, ...this.leaving]) a?.dispose();
     this.actor = null; this.leaving.clear();
     this.assets.dispose();
+    this.peel?.dispose();
     for (const f of [this.ground, this.steam, this.flour, this.fade, this.light]) f.dispose();
     this.noise.dispose();
     this.renderer.dispose();

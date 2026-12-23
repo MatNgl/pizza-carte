@@ -335,7 +335,7 @@ window.addEventListener('hashchange', () => { const n = readHash(); if (n.id) { 
 
 /* ---------- scène 3D, ou image fixe à défaut ---------- */
 let stage = null, stageOn = false, loader = null, flat = false;
-let waitTimer = 0, booting = true;
+let booting = true;
 let standIn = false; // image fixe provisoire, scène encore vivante
 function still3d(again) {
   if (!flat && !standIn) return;
@@ -358,17 +358,12 @@ const ratio = (e) => {
   const v = typeof e === 'number' ? e : e?.progress ?? e?.value ?? e?.ratio ?? (e?.total ? e.loaded / e.total : null);
   return Number.isFinite(v) ? clamp(v, 0, 1) : null;
 };
-/** la pâte de l’attente laisse la place */
+/** la pâte de l’attente laisse la place. Elle ne sert qu’à l’ouverture du site : ensuite, la pelle qui
+    emporte la pizza couvre le chargement de la suivante */
 async function opened() {
-  clearTimeout(waitTimer); waitTimer = 0; booting = false;
+  booting = false;
   if (!loader) return;
   const l = loader; loader = null; await l.done();
-}
-/** pizza longue à charger : la boule de pâte revient, mais seulement si l’attente se remarque */
-function waiting(p) {
-  if (loader) return loader.progress(p);
-  if (p >= 1) return;
-  if (!waitTimer) waitTimer = setTimeout(() => { loader = createLoader({ reduced, onStretch() {} }); loader.progress(0.05); under.append(loader.el); }, 450);
 }
 const hasGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 
@@ -380,11 +375,10 @@ async function startStage() {
     const { createPizzaStage } = await load();
     stage = createPizzaStage(canvas, { quality: 'auto', reducedMotion: reduced() });
     if (import.meta.env.DEV) window.__stage = stage;
-    let started = false;
     stage.on('progress', (e) => {
       const p = ratio(e);
       if (p == null || (e?.id && e.id !== state.id)) return;
-      waiting(started ? p : 0.12 + p * 0.88);
+      loader?.progress(0.12 + p * 0.88);
     });
     // 'webgl' et 'init' sont définitifs ; une pizza qui ne charge pas ou un contexte perdu, non
     stage.on('error', (e) => {
@@ -393,8 +387,8 @@ async function startStage() {
       if (e.code === 'load' || e.code === 'context-lost') { opened(); standIn = true; still3d(); }
     });
     stage.on('restored', () => { standIn = false; still.hidden = true; });
-    stage.on('phase', (e) => { if ((e?.phase ?? e?.name ?? e) === 'base') { started = true; opened(); setTimeout(() => wash.thud(), 640); } });
-    stage.on('settled', () => { started = true; opened(); });
+    stage.on('phase', (e) => { if ((e?.phase ?? e?.name ?? e) === 'base') { opened(); setTimeout(() => wash.thud(), 640); } });
+    stage.on('settled', () => opened());
     stage.setInsets(geometry().insets); limitZoom();
     await stage.ready;
     if (flat) return;

@@ -1,5 +1,12 @@
 [
  {
+  "agent": "SCENE",
+  "pct": 100,
+  "msg": "Changement de pizza : une pelle en bois emporte la pizza, la suivante tombe directement, sans écran de chargement ; lien « Le four » retiré",
+  "at": "2026-12-23T22:03:59Z",
+  "img": null
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 100,
   "msg": "Images de secours des huit pizzas pour les appareils sans 3D, et aperçu quand on partage le lien.",

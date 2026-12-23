@@ -71,10 +71,9 @@ ol, ul { list-style: none; }
 .front > * { pointer-events: auto; }
 .front-old, .front-old * { pointer-events: none !important; }
 
-.brand { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; }
+.brand::after { content: ''; height: 44px; }
 .brand__name { font: 800 24px/1 var(--display); font-stretch: 116%; letter-spacing: -.01em; white-space: nowrap; }
-.brand__link { font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: .28em; text-decoration-thickness: 1.5px; transition: text-underline-offset .2s; }
-.brand__link:hover { text-underline-offset: .42em; }
 
 /* verre dépoli : la teinte (--veil) est calculée pour que le texte reste lisible quoi qu’il y ait dessous */
 .tool { font-weight: 600; font-size: 15px; line-height: 1; white-space: nowrap; min-height: 44px; padding: 0 12px; position: relative; }

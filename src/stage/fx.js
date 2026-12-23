@@ -33,16 +33,25 @@ export class Ground {
       uRad: { value: new Float32Array(M) },
       uBox: { value: Array.from({ length: M }, () => new THREE.Vector4(0, 0, 0, 0)) },    // x z yaw strength
       uHalf: { value: new THREE.Vector3(1.1, 1.1, 0.3) },
+      uPeel: { value: new THREE.Vector4(0, 0, 0, 0) },     // x z yaw strength
+      uPeelY: { value: 0 },
     };
     this.material = new THREE.ShaderMaterial({
-      ...PREMUL, uniforms: this.u,
+      ...PREMUL, transparent: false, uniforms: this.u, // drawn first: a tilted pizza dipping under the table must not be shaded
       vertexShader: 'varying vec2 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xz; gl_Position=projectionMatrix*viewMatrix*p; }',
       fragmentShader: /* glsl */`
-        uniform vec3 uTint; uniform vec2 uL; uniform vec4 uDisc[${M}]; uniform float uRad[${M}]; uniform vec4 uBox[${M}]; uniform vec3 uHalf; varying vec2 w;
+        uniform vec3 uTint; uniform vec2 uL; uniform vec4 uDisc[${M}]; uniform float uRad[${M}]; uniform vec4 uBox[${M}]; uniform vec3 uHalf; uniform vec4 uPeel; uniform float uPeelY; varying vec2 w;
         float soft(float d,float r){ return 1.-smoothstep(-r,r,d); }
         float boxd(vec2 p){ vec2 q=abs(p)-uHalf.xy+.03; return length(max(q,0.))+min(max(q.x,q.y),0.)-.03; }
+        float peeld(vec2 q){ vec2 a=abs(q-vec2(-.12,0.))-vec2(1.1,1.12)+.55; vec2 h=abs(q-vec2(3.3,0.))-vec2(2.03,.17);
+          return min(length(max(a,0.))+min(max(a.x,a.y),0.)-.55,max(h.x,h.y)); }
         void main(){
           float keep=1.;
+          if(uPeel.w>0.){
+            float c=cos(uPeel.z),s=sin(uPeel.z); vec2 p=w-uPeel.xy; float h=uPeelY; vec2 q=p+uL*(h+.04);
+            float direct=soft(peeld(vec2(c*q.x-s*q.y,s*q.x+c*q.y)),.03+h*.4); float e=max(peeld(vec2(c*p.x-s*p.y,s*p.x+c*p.y)),0.);
+            keep*=1.-uPeel.w*(1.-(1.-direct*.42/(1.+h))*(1.-exp(-e*(16./(1.+h*7.)))*exp(-h*3.)*.45)*(1.-soft(e,.45+h*.4)*.18));
+          }
           for(int i=0;i<${M};i++){
             vec4 d=uDisc[i];
             if(d.w>0.){
@@ -73,7 +82,10 @@ export class Ground {
     this.mesh.frustumCulled = false;
   }
   setLight(key) { const p = key.position; this.u.uL.value.set(p.x / p.y, p.z / p.y); }
-  update(actors) {
+  update(actors, peel) {
+    const on = peel?.s.visible > 0;
+    this.u.uPeel.value.set(on ? peel.x : 0, on ? peel.z : 0, on ? peel.group.rotation.y : 0, on ? 1 : 0);
+    this.u.uPeelY.value = on ? Math.max(0, peel.s.y) : 0;
     const { uDisc, uRad, uBox, uHalf } = this.u;
     for (let i = 0; i < Ground.MAX; i++) {
       const a = actors[i]; const s = a?.s;
