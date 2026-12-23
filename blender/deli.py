@@ -115,6 +115,7 @@ def gorgonzola():
         C.append(np.clip(col, 0, 1)); N.append(normal_from_height(det, S.px)); R.append(np.clip(.24 + .14 * g + .16 * cr + .22 * dot - .08 * sstep(.2, .7, thin), .1, .7))
     base, nrm, ro = grid4(C), grid4(N), grid4(R)
     L = bake_light(meshes, 1024, (.86, .70, .38), sss=.022, radius=(1, .75, .4), ground=(.72, .5, .2))
+    for m in meshes: m.V[:, :2] *= .70                                        # footprint of the pieces already placed in the layouts
     finish('gorgonzola', meshes, dict(base=srgb(lin(base) * np.clip(L * 1.06, .62, 1.04)), normal=nrm, rough=ro), specular=.5)
 
 # ================================================================== salami
@@ -127,12 +128,12 @@ def marbled_meat(X, Y, seed):
             q = rnd[i[..., j]]; f = np.maximum(f, np.where(q < prob, lo + (hi - lo) * (q / prob) ** 2.2, -1) - d[..., j])
         return f
     n = fbm(X, Y, 3, 150, 3, seed + 4); nl = fbm(X, Y, 3, 26, 3, seed + 14); nb = fbm(X, Y, 6, 9, 2, seed + 15)
-    f1 = sstep(-.0016, .0026, grains(.0125, .0006, .0044, .70, seed, 110, .013) + .0013 * n)
+    f1 = sstep(-.0008, .0010, grains(.0136, .0020, .0057, .80, seed, 100, .013) + .0012 * n)
     f2 = sstep(-.0007, .0012, grains(.0068, .0004, .0020, .55, seed + 30, 160, .005))
-    fat = np.maximum(f1 * np.clip(.62 + .7 * nl, .25, 1), .55 * f2)
-    meat = mix(rgb('#701a10'), rgb('#a5331b'), np.clip(.48 + .75 * nl + .45 * n + .45 * nb, 0, 1))
-    fatc = mix(rgb('#cb7444'), rgb('#ecb98c'), np.clip(.45 + .8 * nl + .5 * n, 0, 1))
-    return mix(meat, fatc, .70 * fat), -.00025 * fat + .0004 * n + .0008 * nl, fat
+    fat = np.maximum(f1 * np.clip(.90 + .5 * nl, .55, 1), .50 * f2)
+    meat = mix(rgb('#8c2414'), rgb('#c0432a'), np.clip(.48 + .75 * nl + .45 * n + .45 * nb, 0, 1))
+    fatc = mix(rgb('#e09a66'), rgb('#f8d8b4'), np.clip(.45 + .8 * nl + .5 * n, 0, 1))
+    return mix(meat, fatc, .88 * fat), -.00025 * fat + .0004 * n + .0008 * nl, fat
 
 def salami():
     specs = [(.126, 1.10, .30, 61), (.114, .95, .34, 67), (.131, 1.30, .27, 71), (.120, 1.15, .36, 79)]     # radius, curl angle, curl band, seed
@@ -156,9 +157,9 @@ def salami():
         pool = sstep(-.0030, .0026, lev + .0022 + .0016 * n - zf) * sstep(.012, .034, Dp)
         # rim: the same meat, a little deeper and drier, fading unevenly inwards
         hot = np.clip(.55 + 1.1 * polar_noise(seed + 20, 1., 1.6, 3)(TH) + .5 * gl, 0, 1); rim = np.exp(-Dp / (.0055 + .016 * hot)) * np.clip(.80 + .5 * n, .4, 1)
-        col = mix(col, col * np.array([.80, .66, .62]) + np.array([.02, .012, .008]), .85 * rim * (.45 + .55 * hot))
-        bl = sstep(.22, .55, fbm(X, Y, 11, 20, 3, seed + 11)) * (1 - pool); col = mix(col, col * np.array([.82, .70, .66]), .55 * bl)
-        oil = np.clip(col * np.array([1.04, .92, .72]) + np.array([.045, .030, .0]), 0, 1); col = mix(col, oil, .80 * pool)
+        col = mix(col, col * np.array([.90, .80, .76]) + np.array([.02, .012, .008]), .70 * rim * (.45 + .55 * hot))
+        bl = sstep(.22, .55, fbm(X, Y, 11, 20, 3, seed + 11)) * (1 - pool); col = mix(col, col * np.array([.88, .80, .76]), .40 * bl)
+        oil = np.clip(col * np.array([1.04, .92, .72]) + np.array([.045, .030, .0]), 0, 1); col = mix(col, oil, .55 * pool)
         H = H + .0011 * bubbles(S, seed + 6, .0175, .50, .0022, .0075) * (1 - pool) + .0006 * n; H = H * (1 - .78 * pool)
         wet = sstep(-.20, .35, gl); rough = .43 - .12 * wet + .06 * n + .05 * rim - .03 * fat
         C.append(np.clip(col, 0, 1)); N.append(normal_from_height(H, S.px)); R.append(np.clip(mix(rough, .25 + .04 * n, .8 * pool), .22, .50))

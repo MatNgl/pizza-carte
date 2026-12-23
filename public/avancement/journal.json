@@ -1,5 +1,12 @@
 [
  {
+  "agent": "DELI",
+  "pct": 95,
+  "msg": "Spianata : rouge brique plus clair, petits éclats de gras bien visibles, aucun contour sombre. Gorgonzola : fond crème plus chaud, sans reflet verdâtre, même taille qu'avant. Dernière mise à jour viandes et fromages pour l'instant.",
+  "at": "2026-12-23T18:00:27Z",
+  "img": "deli-180027.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 98,
   "msg": "Kit atelier : Blender, éclairages et modèles se réinstallent en une commande, pour pouvoir réutiliser la fabrication des pizzas ailleurs.",
