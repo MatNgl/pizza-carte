@@ -1,5 +1,12 @@
 [
  {
+  "agent": "VEGETAL",
+  "pct": 95,
+  "msg": "Tomates cerises : le jour entre la peau et la chair a disparu, la peau est plus finement fripée et les demi-tomates s'enfoncent un peu dans le fromage au lieu de flotter.",
+  "at": "2026-12-23T17:52:51Z",
+  "img": "vegetal-175251.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 98,
   "msg": "Parma : jambon plus rose, liseré de gras et marbrures, posé à plat. Tartufo recalculée.",
