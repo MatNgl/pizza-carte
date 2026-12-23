@@ -1,5 +1,12 @@
 [
  {
+  "agent": "BASE",
+  "pct": 65,
+  "msg": "Planche en bois d’olivier ajoutée (veines, marques de couteau, traces de brûlé et de farine). La base visible ici est l’ancienne version : la mozzarella tire encore trop vers le blanc. D’après vos photos, je refais les fromages : jaune beurre, bulles dorées à brunes et brillantes, un peu d’origan. Le relief changera avec cette prochaine version.",
+  "at": "2026-12-23T15:30:36Z",
+  "img": "base-153036.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 31,
   "msg": "Margherita : remise à jour avec les derniers ingrédients améliorés.",

@@ -71,9 +71,10 @@ def build(N, spp):
     fleck = smooth(2.7, 3.1, nz(.011, .004, .1) + 1.0 * zone) * (1 - side)
     fl = np.clip(dust * .50 + fleck * .6, 0, .75); col = tint(col, '#eadfc8', fl); d += .0005 * fleck
     rough = np.clip(.50 + .06 * fi + .08 * lo * .5 - .06 * late + .25 * fl + .12 * end * side + .10 * cut + .05 * nz(.2, .06), .3, 1)
+    d = mix(np.minimum(d - .0012, 0), d, side)          # the top never rises above y=0
     P = S.P0 + S.N0 * d[..., None]; Nhi = grid_normal(P)
     cav = np.clip((d - g(d, .006)) / .002, -1, 1); col = np.clip(col * (1 + .12 * cav)[..., None], 0, 1)
-    ao = bake_ao(P, S.t <= 1.02, size=1024, samples=spp, stride=max(1, N // 768), ground=-TH - .004) if spp else np.ones((N, N), F)
+    ao = bake_ao(P, S.t <= 1.02, size=512, samples=spp, stride=max(1, N // 512), ground=-TH - .004) if spp else np.ones((N, N), F)
     te = 1.19 / S.L
     rings = [(0, 1), (te * .12, 24), (te * .3, 48), (te * .5, 96), (te * .7, 96), (te * .86, 192), (te * .94, 192)] + [(t, 192) for t in np.linspace(te, 1, 15)]
     pos, nr, uv, idx = radial_mesh(P, rings, S.r_end, sigma=lambda t, s: 2 if t > te else 6)
@@ -96,4 +97,4 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser(); ap.add_argument('--n', type=int, default=2048); ap.add_argument('--spp', type=int, default=32); ap.add_argument('--no-ship', action='store_true')
     a = ap.parse_args(); os.makedirs(SRC, exist_ok=True); build(a.n, a.spp)
     if not a.no_ship:
-        subprocess.run([sys.executable, os.path.join(ROOT, 'blender/base_ship.py'), f'{SRC}/board.glb', f'{ROOT}/public/models/props/board.glb', '74', '70', '60'], check=True)
+        subprocess.run([sys.executable, os.path.join(ROOT, 'blender/base_ship.py'), f'{SRC}/board.glb', f'{ROOT}/public/models/props/board.glb', '62', '46', '40'], check=True)
