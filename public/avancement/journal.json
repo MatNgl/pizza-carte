@@ -1,6 +1,13 @@
 [
  {
   "agent": "ASSEMBLAGE",
+  "pct": 96,
+  "msg": "Parma : première version complète avec son vrai jambon de Parme, roquette, tomates cerises et copeaux de parmesan. Les huit pizzas ont maintenant tous leurs ingrédients définitifs.",
+  "at": "2026-12-23T17:40:02Z",
+  "img": "assemblage-174002.webp"
+ },
+ {
+  "agent": "ASSEMBLAGE",
   "pct": 94,
   "msg": "Tartufo : truffe en fines tranches rondes et marbrées, posées à plat. Regina : les champignons reposent bien sur le jambon.",
   "at": "2026-12-23T17:30:50Z",

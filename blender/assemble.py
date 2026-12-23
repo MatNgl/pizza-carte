@@ -20,7 +20,7 @@ R = {
  'diavola': {'salami': (14, .68, .92, 1.08, .008, .05), 'olive': (8, .66, .85, 1.0, .010, .3), 'chili': (13, .68, .7, 1.0, .003, .12), 'basil': (5, .5, .8, 1.0, 0, .22)},
  'ortolana': {'eggplant': (6, .56, .9, 1.08, .006, .08), 'zucchini': (10, .62, .9, 1.1, .006, .1), 'pepper': (12, .62, .85, 1.15, .004, .2), 'cherry_tomato': (10, .64, .9, 1.1, .012, .15)},
  'tartufo': {'mushroom': (13, .66, .8, 1.15, .005, .05), 'truffle': (14, .66, .8, 1.15, .002, .03), 'parmesan': (8, .62, .75, 1.05, .002, .04)},
- 'parma': {'cherry_tomato': (10, .64, .9, 1.1, .012, .15), 'prosciutto': (6, .46, .9, 1.08, .004, .06), 'arugula': (20, .54, .8, 1.15, 0, .35), 'parmesan': (11, .55, .75, 1.15, 0, .35)},
+ 'parma': {'cherry_tomato': (9, .66, .85, 1.05, .012, .10), 'prosciutto': (6, .50, .8, 1.0, .010, .04), 'arugula': (24, .60, .6, .95, .002, .10), 'parmesan': (9, .60, .38, .62, .002, .04)},
 }
 N = 440; H = 1.1; cell = 2 * H / N
 
@@ -58,7 +58,8 @@ def build(p):
     layers = [i for i in p['ing'] if i['model']]; items = []; objs = []
     occupancy = np.zeros(N * N); solid = np.zeros(N * N); skipped = 0; hovers = []; vis = []
     # les grosses pièces choisissent leur place en premier ; l'ordre de chute (t) reste celui de la recette
-    for L, ing in sorted(enumerate(layers), key=lambda e: e[1]['model'] != 'goat_cheese'):
+    for L, ing in sorted(enumerate(layers), key=lambda e: e[1]['model'] not in ('goat_cheese', 'prosciutto')):
+        if layers[0]['model'] and any(q['model'] == 'prosciutto' for q in layers): L = 0 if ing['model'] == 'prosciutto' else L + (L < [q['model'] for q in layers].index('prosciutto'))  # le jambon tombe d'abord, le reste se pose dessus
         m = ing['model']; cnt, outer, s0, s1, sink, tilt = R[p['id']][m]
         vs = sorted(load(src('top', m)), key=lambda o: o.name)
         # variantes préférées selon la pizza (repli : toutes)
@@ -73,10 +74,10 @@ def build(p):
         for i in range(cnt):
             # empreinte réelle : on cherche une place libre ; sinon on rétrécit, sinon on renonce
             vi = i % len(vs); P = pts[vi]; s_ = rng.uniform(s0, s1)
-            lim = {'arugula': .5, 'basil': .12, 'parmesan': .05, 'truffle': .06, 'mozzarella': .4, 'ham': .15, 'prosciutto': .15}.get(m, .03)
+            lim = {'arugula': .5, 'basil': .12, 'parmesan': .05, 'truffle': .06, 'mozzarella': .4, 'ham': .15, 'prosciutto': .3}.get(m, .03)
             if (p['id'], m) == ('quattro', 'parmesan'): lim = .4  # râpé fondu : les voiles se rejoignent
             keepbest = None
-            leaf = m in ('basil', 'arugula', 'prosciutto')  # pièces fines et courbes : rien ne doit les transpercer
+            leaf = m in ('basil', 'arugula', 'prosciutto') or (p['id'], m) == ('parma', 'parmesan')  # pièces fines et courbes : rien ne doit les transpercer
             for attempt in range(9 if leaf else 5):
                 found = None
                 for shrink in (1, .88, .76):
@@ -90,7 +91,7 @@ def build(p):
                             if m == 'goat_cheese': a = math.tau * (i + .05 * rng.normal()) / cnt + .5; d = .50 + .02 * rng.normal()
                             x, z = d * math.cos(a), d * math.sin(a)
                             fi = foot[:, 0] + int((x + H) / cell); fj = foot[:, 1] + int((z + H) / cell); ok = (fi >= 0) & (fi < N) & (fj >= 0) & (fj < N)
-                            ov = solid[fj[ok] * N + fi[ok]].mean()
+                            ov = ((occupancy > 0) if m == 'cherry_tomato' else solid)[fj[ok] * N + fi[ok]].mean()  # une tomate ne se perche pas sur le jambon
                             near = min([math.hypot(x - q[0], z - q[1]) - .5 * (rad + q[2]) for q in placed] or [.4])
                             sc = min(near, .3) - 6 * max(0, ov - lim * .3) - .4 * ov + (4 * min(0, near) if m == 'red_onion' else 0)
                             if sc > bs: bs, best = sc, (x, z, yaw, ov, fj[ok] * N + fi[ok])
@@ -115,7 +116,7 @@ def build(p):
                 hover = float(np.quantile(np.maximum(0, y - gap), .35 if leaf else .12))
                 if keepbest is None or hover < keepbest[0]: keepbest = (hover, x, y, z, q, s, rad, k, hi)
                 if hover < (.012 if leaf else .008): break
-            if keepbest is None or keepbest[0] > (.045 if leaf else .03): skipped += 1; continue
+            if keepbest is None or keepbest[0] > ({'prosciutto': .10, 'arugula': .08}.get(m, .045) if leaf else .03): skipped += 1; continue
             hover, x, y, z, q, s, rad, k, hi = keepbest; placed.append((x, z, rad)); hovers.append(hover); vis.append((float(np.mean(hi + y > F[k] + .001)), m))
             F[k] = np.maximum(F[k], hi + y); occupancy[k] += 1
             if m not in ('ham', 'prosciutto', 'mozzarella'): solid[k] = 1
