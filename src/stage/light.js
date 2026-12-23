@@ -5,13 +5,13 @@ import * as THREE from 'three';
 export class Lighting {
   constructor(renderer, scene, { shadowSize }) {
     this.renderer = renderer; this.scene = scene;
-    this.key = new THREE.DirectionalLight('#fff1e0', 3.2);
+    this.key = new THREE.DirectionalLight('#fff7ee', 3.1);
     this.key.castShadow = true;
     this.key.shadow.mapSize.set(shadowSize, shadowSize);
     this.key.shadow.radius = 2.2;
     this.key.shadow.bias = -0.0006;
     this.key.shadow.normalBias = 0.012;
-    this.rim = new THREE.DirectionalLight('#ffd2a6', 0.85);
+    this.rim = new THREE.DirectionalLight('#ffe4c8', 0.8);
     this.rim.position.set(2.6, 1.5, -3);
     this.bounce = new THREE.HemisphereLight('#000000', '#b8321f', 0.6);
     scene.add(this.key, this.key.target, this.rim, this.bounce);
@@ -48,7 +48,7 @@ export class Lighting {
       vertexShader: 'varying vec3 d; void main(){ d=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
       fragmentShader: `uniform sampler2D t; uniform float turn; varying vec3 d; void main(){ vec3 n=normalize(d);
         vec2 uv=vec2(atan(n.z,n.x)/6.2831853+.5+turn, .5-asin(clamp(n.y,-1.,1.))/3.14159265);
-        vec3 c=textureLod(t,uv,0.).rgb; c*=c; c*=c; gl_FragColor=vec4(c*16.*vec3(1.,.97,.92),1.); }`,
+        vec3 c=textureLod(t,uv,0.).rgb; c*=c; c*=c; gl_FragColor=vec4(c*16.*vec3(1.,.985,.96),1.); }`,
     }));
     room.add(sky);
     const panel = (w, h, x, y, z, color, k) => {

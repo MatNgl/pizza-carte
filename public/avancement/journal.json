@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ENGINE",
+  "pct": 80,
+  "msg": "Lumière et couleurs recalées sur les rendus de référence, Regina avec ses vrais ingrédients et sa vraie disposition, ombre douce sous la pizza dans la boîte. Il reste à recevoir les autres ingrédients : ils remplaceront les formes provisoires sans autre changement.",
+  "at": "2026-12-23T15:23:58Z",
+  "img": "engine-152358.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 33,
   "msg": "Pizza regina assemblée avec ses vrais ingrédients Blender et ses ombres de contact. Première disposition, à affiner.",

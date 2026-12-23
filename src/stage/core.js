@@ -48,7 +48,7 @@ class Core {
     r.setClearColor(0x000000, 0);
     // Khronos Neutral keeps tomato red and basil green where ACES shifts and AgX greys them.
     r.toneMapping = THREE.NeutralToneMapping;
-    r.toneMappingExposure = 0.82;
+    r.toneMappingExposure = 0.9;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
 
@@ -56,7 +56,7 @@ class Core {
     this.rig = new Rig();
     this.director = new Director();
     this.assets = new Assets({
-      budgetMB: coarse ? 150 : 420, maxTexture: this.low ? 1024 : 4096,
+      budgetMB: coarse ? 170 : 420, maxTexture: this.low ? 1024 : 4096,
       anisotropy: Math.min(coarse ? 4 : 8, r.capabilities.getMaxAnisotropy()),
     });
     this.light = new Lighting(r, this.scene, { shadowSize: this.low ? 1024 : coarse ? 1536 : 2048 });
@@ -305,7 +305,7 @@ class Core {
       actor.s.visible = 1; actor.s.boxVisible = actor.box ? 1 : 0;
       actor.update(this.time);
       const { renderer: r, scene, rig } = this;
-      if (this.manual) r.compile(actor.root, rig.camera, scene);
+      if (this.manual || !r.extensions.has('KHR_parallel_shader_compile')) r.compile(actor.root, rig.camera, scene);
       else await Promise.race([r.compileAsync(actor.root, rig.camera, scene), new Promise((ok) => setTimeout(ok, 2500))]);
       for (const t of actor.bundle.textures) { if (this.disposed) return; r.initTexture(t); if (!this.manual) await nextFrame(); }
     } finally {

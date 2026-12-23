@@ -51,7 +51,7 @@ export function toppingMaterial(source, model) {
 export function baseMaterial(source, matrix, splat, contact) {
   const m = source.clone();
   const u = {
-    uDim: { value: 0 }, uGlow: { value: 0 }, uSoft: { value: 0.45 }, uSoftTint: { value: new THREE.Color('#ffcf9a') },
+    uDim: { value: 0 }, uGlow: { value: 0 }, uSoft: { value: 0.35 }, uSoftTint: { value: new THREE.Color('#ffe8cf') },
     uSplat: { value: splat }, uContact: { value: contact }, uHasContact: { value: contact ? 1 : 0 },
     uToPizza: { value: matrix },
   };
