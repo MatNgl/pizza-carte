@@ -2,6 +2,13 @@
  {
   "agent": "ASSEMBLAGE",
   "pct": 97,
+  "msg": "Regina et Tartufo : champignons affinés, lamelles plus visibles.",
+  "at": "2026-12-23T17:43:40Z",
+  "img": "assemblage-174340.webp"
+ },
+ {
+  "agent": "ASSEMBLAGE",
+  "pct": 97,
   "msg": "Basilic refait sur la Margherita et la Diavola : feuilles plus bombées et plus variées, toujours posées sur le fromage.",
   "at": "2026-12-23T17:42:51Z",
   "img": "assemblage-174251.webp"
