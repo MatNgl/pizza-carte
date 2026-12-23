@@ -1,5 +1,12 @@
 [
  {
+  "agent": "UI",
+  "pct": 55,
+  "msg": "La carte est en place, sur ordinateur et sur mobile : les huit noms qui s’étirent, le changement de couleur, le choix sur place / à emporter avec son prix, le glissement au doigt. La pizza 3D n’est pas encore branchée : le centre de la page est vide pour l’instant.",
+  "at": "2026-12-23T14:50:55Z",
+  "img": "ui-145055.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 5,
   "msg": "Fondations posées : carte des huit pizzas, couleurs, contrat commun et mise en ligne au fil de l'eau.",

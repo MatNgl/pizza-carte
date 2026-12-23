@@ -1,0 +1,172 @@
+// Le lavage : la nouvelle couleur s’ouvre comme une pâte depuis le geste et recouvre l’écran.
+// - `sheets` (sous le canvas 3D) : fonds panneau + scène + nom géant, une feuille par pizza en cours.
+// - `front` (au-dessus) : les commandes posées sur la scène. L’ancien état est un clone figé, découpé
+//   par l’extérieur du contour ; le vrai est découpé par l’intérieur. Le texte change donc de couleur
+//   exactement au passage du bord, et chaque encre reste sur son propre fond.
+import { gsap } from 'gsap';
+import { h, lerp } from './format.js';
+import { doughPath, fitWdth, emWidth, fontMetrics, splitName, stretch, WMIN } from './dough.js';
+import { setTokens } from './palette.js';
+
+const BIG_W = 800;
+let seed = 1;
+
+export function createWash({ sheets, frontRoot, front, geometry, reduced }) {
+  let current = null; // feuille en place (ou en train de s’ouvrir)
+  let live = [];      // lavages en cours, du plus ancien au plus récent
+
+  /* ---------- feuilles ---------- */
+  function makeSheet(pizza) {
+    const lines = splitName(pizza).map((t) => h('span', { class: 'big' }, t));
+    const el = h('div', { class: 'sheet' },
+      h('div', { class: 'sheet__rim' }),
+      h('div', { class: 'sheet__in' }, h('div', { class: 'sheet__panel' }), h('div', { class: 'sheet__stage' }, ...lines)));
+    setTokens(el, pizza.id);
+    const s = { pizza, el, lines, rim: el.firstChild, inner: el.lastChild, k: 1, target: [] };
+    fit(s);
+    return s;
+  }
+
+  // chaque ligne prend toute la largeur de la scène grâce à l’axe wdth, puis déborde un peu
+  function fit(s) {
+    const g = geometry();
+    const m = fontMetrics();
+    const W = g.stage.width * 1.035;
+    const top = g.big.top, bottom = g.big.bottom; // zone des lettres, repère de la scène
+    const H = bottom - top;
+    s.lines.forEach((el, i) => {
+      const text = el.textContent;
+      let size = (H * (g.wide ? 0.5 : 0.46)) / m.cap;
+      size = Math.min(size, W / emWidth(text, WMIN, BIG_W));
+      const wdth = fitWdth(text, size, BIG_W, W);
+      const cap = m.cap * size;
+      const y = i === 0 ? top - (g.wide ? cap * 0.07 : 0) : bottom - cap;
+      el.style.fontSize = size.toFixed(1) + 'px';
+      el.style.left = -g.stage.width * 0.0175 + 'px';
+      el.style.top = (y - (m.base - m.cap) * size).toFixed(1) + 'px';
+      s.target[i] = wdth;
+    });
+    pull(s, s.k);
+  }
+  // k = 0 : pâte tassée ; k = 1 : étirée à fond
+  function pull(s, k) {
+    s.k = k;
+    s.lines.forEach((el, i) => stretch(el, lerp(WMIN, s.target[i], k), lerp(500, BIG_W, k)));
+  }
+  function enter(s) {
+    if (reduced()) return pull(s, 1);
+    pull(s, 0);
+    gsap.to(s, { k: 1, duration: 1.7, ease: 'elastic.out(1,0.55)', delay: 0.12, onUpdate: () => pull(s, s.k) });
+    gsap.fromTo(s.lines, { yPercent: (i) => (i ? 26 : -26) }, { yPercent: 0, duration: 1.1, ease: 'expo.out', delay: 0.1 });
+  }
+
+  /* ---------- contour ---------- */
+  const clip = (d) => `path("${d}")`;
+  const anti = (d, W, H) => `path(evenodd,"M-9 -9H${W + 9}V${H + 9}H-9Z${d}")`;
+
+  function start(pizza, { x, y }) {
+    const W = window.innerWidth, H = window.innerHeight;
+    const old = current;
+    const sheet = makeSheet(pizza);
+    sheets.append(sheet.el);
+
+    // clone figé de l’ancien avant-plan, et enveloppe qui emporte aussi les clones encore visibles
+    const ghost = front.cloneNode(true);
+    ghost.inert = true; ghost.setAttribute('aria-hidden', 'true'); ghost.classList.add('is-ghost');
+    const wrap = h('div', { class: 'front-old' });
+    wrap.append(...[...frontRoot.children].filter((n) => n !== front), ghost);
+    frontRoot.prepend(wrap);
+    live.forEach((w) => { const i = w.inside.indexOf(front); if (i >= 0) w.inside[i] = ghost; });
+
+    const reach = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([a, b]) => Math.hypot(a - x, b - y))) * 1.09;
+    const w = {
+      sheet, old, wrap, inside: [front], p: 0, seed: seed++, done: false,
+      draw() {
+        if (reduced()) {
+          sheet.el.style.opacity = w.p; wrap.style.opacity = 1 - w.p;
+          w.inside.forEach((el) => { el.style.opacity = w.p; });
+          return;
+        }
+        const wob = 0.085 * (1 - w.p * 0.45);
+        const o = { seed: w.seed, wobble: wob, turn: w.p * 1.4 };
+        const r = w.p * reach;
+        const lead = Math.min(r * 0.3, Math.max(W, H) * 0.045) * Math.sin(Math.min(1, w.p * 1.15) * Math.PI) ** 0.5 || 0;
+        const inner = doughPath(x, y, r, o);
+        const outer = doughPath(x, y, r + Math.max(0, lead), { ...o, seed: o.seed + 0.12 });
+        sheet.inner.style.clipPath = clip(inner);
+        sheet.rim.style.clipPath = clip(outer);
+        w.inside.forEach((el) => { el.style.clipPath = clip(inner); });
+        wrap.style.clipPath = anti(outer, W, H);
+      },
+      finish() {
+        if (w.done) return;
+        w.done = true; w.tween?.kill();
+        live = live.filter((v) => v !== w);
+        wrap.remove();
+        w.inside.forEach((el) => { el.style.clipPath = ''; el.style.opacity = ''; });
+        sheet.inner.style.clipPath = ''; sheet.rim.remove(); sheet.el.style.opacity = '';
+        // tout ce qui est dessous est désormais caché
+        while (sheet.el.previousElementSibling) sheet.el.previousElementSibling.remove();
+      },
+      undo() { // geste annulé
+        if (w.done) return;
+        w.done = true; w.tween?.kill();
+        live = live.filter((v) => v !== w);
+        ghost.remove();
+        frontRoot.prepend(...wrap.childNodes); wrap.remove();
+        live.forEach((v) => { const i = v.inside.indexOf(ghost); if (i >= 0) v.inside[i] = front; });
+        front.style.clipPath = ''; front.style.opacity = '';
+        sheet.el.remove(); current = old;
+      },
+    };
+    live.push(w); current = sheet;
+    w.draw();
+    return w;
+  }
+
+  return {
+    get current() { return current; },
+    set(pizza) {
+      current = makeSheet(pizza); current.rim.remove();
+      sheets.replaceChildren(current.el);
+      return current;
+    },
+    /** lavage complet */
+    run(pizza, origin, paint, { enter: play = true } = {}) {
+      // on presse un peu les lavages précédents : la carte reste vive aux flèches répétées
+      live.forEach((w) => w.tween?.timeScale(2.4));
+      const old = current;
+      const w = start(pizza, origin); paint();
+      if (old && !reduced()) { gsap.killTweensOf(old); gsap.to(old, { k: 0.25, duration: 0.7, ease: 'power2.in', onUpdate: () => pull(old, old.k) }); }
+      if (play) enter(w.sheet);
+      w.tween = gsap.to(w, { p: 1, duration: reduced() ? 0.3 : 1.15, ease: reduced() ? 'none' : 'power2.inOut', onUpdate: w.draw, onComplete: w.finish });
+      return w;
+    },
+    /** lavage tenu par le doigt : set(p), puis commit() ou cancel() */
+    grab(pizza, origin, paint) {
+      const w = start(pizza, origin); paint();
+      if (!reduced()) pull(w.sheet, 0);
+      return {
+        set(p) { w.p = p; w.draw(); if (!reduced()) pull(w.sheet, Math.min(1, p * 1.6)); },
+        commit() {
+          if (!reduced()) gsap.to(w.sheet, { k: 1, duration: 1.4, ease: 'elastic.out(1,0.6)', onUpdate: () => pull(w.sheet, w.sheet.k) });
+          w.tween = gsap.to(w, { p: 1, duration: reduced() ? 0.2 : 0.7, ease: 'power2.out', onUpdate: w.draw, onComplete: w.finish });
+        },
+        cancel(repaint) {
+          w.tween = gsap.to(w, { p: 0, duration: 0.28, ease: 'power2.out', onUpdate: w.draw, onComplete: () => { w.undo(); repaint(); } });
+        },
+        drop(repaint) { w.undo(); repaint(); },
+      };
+    },
+    pull: (k) => current && pull(current, k),
+    enter: () => current && enter(current),
+    /** petit rebond des lettres quand la pâte touche la table */
+    thud() {
+      if (!current || reduced() || gsap.isTweening(current)) return;
+      const s = current;
+      gsap.timeline({ onUpdate: () => pull(s, s.k) }).to(s, { k: 0.9, duration: 0.09, ease: 'power2.out' }).to(s, { k: 1, duration: 0.9, ease: 'elastic.out(1,0.4)' });
+    },
+    settle() { [...live].forEach((w) => { w.tween?.progress(1); w.finish(); }); },
+    refit() { this.settle(); if (current) { gsap.killTweensOf(current); current.k = 1; fit(current); } },
+  };
+}
