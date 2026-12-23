@@ -10,17 +10,18 @@ export const ZOOM_MIN = 0.85; export const ZOOM_MAX = 2.6;
 
 const ring = (r, y, n = 20) => Array.from({ length: n }, (_, i) => [Math.cos((i / n) * TAU) * r, y, Math.sin((i / n) * TAU) * r]);
 
-function subject({ mode, exploded, layers, box }) {
+function subject({ mode, exploded, layers, box, radius = 1 }) {
   const floor = mode === 'box' ? box?.floor ?? 0.03 : 0;
-  if (exploded) return { points: [...ring(1.0, floor), ...ring(0.8, 0.34 + 0.33 * layers + floor)], lookAt: 0.15 + 0.17 * layers };
+  if (exploded) return { points: [...ring(radius, floor), ...ring(0.8, 0.34 + 0.33 * layers + floor)], lookAt: 0.15 + 0.17 * layers };
   if (mode === 'closed-box') { // the reveal of the printed lid
     const w = (box?.width ?? 2.25) / 2; const h = box?.height ?? 0.3; const d = (box?.depth ?? 2.25) / 2;
     return { points: [[-w, 0, d], [w, 0, d], [-w, h, -d], [w, h, -d], [-w, h, d], [w, h, d]], lookAt: 0.06 };
   }
-  return { points: [...ring(1.0, floor), ...ring(0.97, 0.16 + floor)], lookAt: 0.06 + floor };
+  return { points: [...ring(radius, 0.06 + floor), ...ring(radius - 0.06, floor), ...ring(radius - 0.05, 0.17 + floor)], lookAt: 0.06 + floor };
 }
 
-export function solveFrame(view, insets, what) {
+/** at: { pitch, dist } solves again for another tilt, never closer than dist. */
+export function solveFrame(view, insets, what, at) {
   const { w, h } = view;
   const L = clamp(insets.left, 0, w * 0.8); const R = clamp(insets.right, 0, w * 0.8 - L);
   const T = clamp(insets.top, 0, h * 0.8); const B = clamp(insets.bottom, 0, h * 0.8 - T);
@@ -32,8 +33,9 @@ export function solveFrame(view, insets, what) {
   let pitch = (aspect < 0.8 ? lerp(60, 53, clamp((aspect - 0.5) / 0.3)) : lerp(53, 39, wide)) * DEG;
   if (box) pitch += lerp(0, 4, wide) * DEG; // look into the box rather than at its front
   if (what.exploded) pitch = lerp(34, 24, wide) * DEG;
+  if (at) pitch = at.pitch;
   // The box is only a setting: the pizza keeps the size it has on the table, the cardboard bleeds.
-  const fillW = 0.965; const fillH = 0.92;
+  const fillW = lerp(0.95, 0.965, wide); const fillH = 0.92;
   const { points, lookAt } = subject(what);
   const F = h / 2 / Math.tan((FOV * DEG) / 2);
   const sp = Math.sin(pitch); const cp = Math.cos(pitch);
@@ -51,10 +53,11 @@ export function solveFrame(view, insets, what) {
     const mid = (lo + hi) / 2; const m = measure(mid);
     if (m.x1 - m.x0 > fw * fillW || m.y1 - m.y0 > fh * fillH) lo = mid; else hi = mid;
   }
+  if (at) hi = Math.max(hi, at.dist);
   const m = measure(hi);
   return {
     pitch, dist: hi, lookAt,
-    rx: (m.x1 - m.x0) / 2, ry: (m.y1 - m.y0) / 2, // half size of the subject on screen
+    fw, fh, cx: L + fw / 2 - w / 2, cy: T + fh / 2 - h / 2, // the free area: size, centre from the screen's
     ox: L + fw / 2 - w / 2 - (m.x0 + m.x1) / 2,
     oy: T + fh / 2 - h / 2 + (m.y0 + m.y1) / 2,
   };
@@ -75,29 +78,34 @@ class Lens {
     this.rig = rig;
     this.z = 1; this.x = 0; this.y = 0;
     this.to = { z: 1, x: 0, y: 0 }; this.rate = 9;
+    this.max = ZOOM_MAX;
     this.raw = null; // during a pinch: values before the rubber band
   }
-  /** Pan allowed at zoom z: the crust can come to the middle of the free area, not the void. */
+  /** Pan allowed at zoom z: the pizza's centre stays in the middle 40 % of the free area, and in its very centre up to 1.05. */
   limit(z) {
-    const { rx, ry } = this.rig.frame; const k = z <= 1 ? 0 : z - 1 + 0.55 * smooth(1, 1.5, z);
-    return [rx * k, ry * k];
+    const { fw, fh } = this.rig.frame; const k = 0.2 * smooth(1.05, 1.5, z);
+    return [fw * k, fh * k];
   }
   hold(x, y, z, soft) {
-    const [lx, ly] = this.limit(z); const n = Math.hypot(x / Math.max(lx, 1), y / Math.max(ly, 1));
-    if (n <= 1) return [x, y];
-    const give = soft ? 46 / Math.max(lx, ly, 46) : 0;
+    const [lx, ly] = this.limit(z); const [ox, oy] = this.rig.shift(); const f = this.rig.frame;
+    // pan that puts the middle of the picture of the pizza in the middle of the free area at this zoom
+    const mx = (f.cx - ox) * (1 - z); const my = (f.cy - oy) * (1 - z);
+    x -= mx; y -= my;
+    const n = Math.hypot(x / Math.max(lx, 1), y / Math.max(ly, 1));
+    if (n <= 1) return [x + mx, y + my];
+    const give = soft ? 60 / Math.max(lx, ly, 24) : 0;
     const k = (soft ? band(n, 0, 1, give) : 1) / n;
-    return [x * k, y * k];
+    return [x * k + mx, y * k + my];
   }
   /** Shift that keeps the screen point (px, py) in place while the zoom is multiplied by k. */
   anchor(px, py, k, x, y) {
-    const { view, frame } = this.rig;
-    return [x + (px - view.w / 2 - frame.ox - x) * (1 - k), y + (py - view.h / 2 - frame.oy - y) * (1 - k)];
+    const { view } = this.rig; const [ox, oy] = this.rig.shift();
+    return [x + (px - view.w / 2 - ox - x) * (1 - k), y + (py - view.h / 2 - oy - y) * (1 - k)];
   }
   pinch(k, px, py, dx, dy) {
     const r = this.raw ??= { z: this.z, x: this.x, y: this.y };
     r.z = clamp(r.z * k, 0.3, 8);
-    const z = band(r.z, ZOOM_MIN, ZOOM_MAX, r.z > 1 ? 0.45 : 0.14);
+    const z = band(r.z, ZOOM_MIN, this.max, r.z > 1 ? 0.14 * this.max : 0.14);
     [r.x, r.y] = this.anchor(px, py, z / this.z, r.x, r.y);
     r.x += dx; r.y += dy;
     this.z = z; [this.x, this.y] = this.hold(r.x, r.y, z, true);
@@ -106,13 +114,21 @@ class Lens {
   /** Back inside the limits after a pinch. */
   settle() {
     this.raw = null;
-    const z = clamp(this.z, ZOOM_MIN, ZOOM_MAX); const [x, y] = this.hold(this.x, this.y, z);
+    const z = clamp(this.z, ZOOM_MIN, this.max); const [x, y] = this.hold(this.x, this.y, z);
     this.to = { z, x, y }; this.rate = 11;
   }
   zoomTo(z, px, py, rate) {
-    const t = this.to; z = clamp(z, ZOOM_MIN, ZOOM_MAX);
+    const t = this.to; z = clamp(z, ZOOM_MIN, this.max);
     const [x, y] = this.anchor(px, py, z / t.z, t.x, t.y); const [hx, hy] = this.hold(x, y, z);
     this.to = { z, x: hx, y: hy }; this.rate = rate; this.raw = null;
+  }
+  /** New upper limit. A view beyond it comes back smoothly, unless fingers are on it: then on release. */
+  setMax(max) {
+    this.max = clamp(max, 1, 4);
+    if (!this.raw && this.to.z > this.max) {
+      const z = this.max; const k = z / this.to.z; const [x, y] = this.hold(this.to.x * k, this.to.y * k, z);
+      this.to = { z, x, y }; this.rate = 9;
+    }
   }
   reset(rate = 7) { this.to = { z: 1, x: 0, y: 0 }; this.rate = rate; this.raw = null; }
   follow(dt) {
@@ -127,9 +143,9 @@ class Lens {
 export class Rig {
   constructor() {
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 80);
-    this.frame = { pitch: 0.7, dist: 6, lookAt: 0.06, ox: 0, oy: 0, rx: 100, ry: 100 }; // where the shot rests, follows goal
+    this.frame = { pitch: 0.7, dist: 6, lookAt: 0.06, ox: 0, oy: 0, fw: 100, fh: 100, cx: 0, cy: 0 }; // where the shot rests, follows goal
     this.goal = { ...this.frame };
-    this.speed = { pitch: 0, dist: 0, lookAt: 0, ox: 0, oy: 0, rx: 0, ry: 0 };
+    this.speed = { pitch: 0, dist: 0, lookAt: 0, ox: 0, oy: 0, fw: 0, fh: 0, cx: 0, cy: 0 };
     this.omega = 8; this.omegaGoal = 8;
     this.cine = { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0 };       // camera moves of the entrances
     this.user = { pitch: 0 };
@@ -147,6 +163,8 @@ export class Rig {
       this.speed[k] = (v - w * c * dt) * e;
     }
   }
+  /** Where the point looked at is on screen, from the middle, before the visitor's zoom and pan. */
+  shift() { const fit = this.fit?.(this.user.pitch); return [this.frame.ox + (fit?.ox ?? 0), this.frame.oy + (fit?.oy ?? 0)]; }
   snap() { Object.assign(this.frame, this.goal); for (const k in this.speed) this.speed[k] = 0; }
   get moving() {
     const { frame: f, goal: g } = this;
@@ -156,7 +174,9 @@ export class Rig {
     const { camera: c, frame: f, cine, user, drift, view } = this;
     const pitch = clamp(f.pitch + cine.pitch + user.pitch + drift.y * 0.045, PITCH_MIN, PITCH_MAX);
     const yaw = cine.yaw + drift.x * 0.075;
-    const dist = f.dist * cine.zoom;
+    // Tilted by the visitor, the near crust grows: step back just enough, and keep it centred.
+    const fit = this.fit?.(user.pitch); const [ox, oy] = this.shift();
+    const dist = f.dist * cine.zoom * (fit?.k ?? 1);
     const cp = Math.cos(pitch);
     const y = f.lookAt + cine.lift;
     c.position.set(Math.sin(yaw) * cp * dist, y + Math.sin(pitch) * dist, Math.cos(yaw) * cp * dist);
@@ -165,6 +185,6 @@ export class Rig {
     c.aspect = view.w / view.h;
     // Lens shift and zoom are done on the picture plane: the point under the fingers stays there.
     const z = this.lens.z;
-    c.setViewOffset(view.w, view.h, view.w / 2 - (view.w / 2 + f.ox + this.lens.x) / z, view.h / 2 - (view.h / 2 + f.oy + this.lens.y) / z, view.w / z, view.h / z); // also updates the projection
+    c.setViewOffset(view.w, view.h, view.w / 2 - (view.w / 2 + ox + this.lens.x) / z, view.h / 2 - (view.h / 2 + oy + this.lens.y) / z, view.w / z, view.h / z); // also updates the projection
   }
 }

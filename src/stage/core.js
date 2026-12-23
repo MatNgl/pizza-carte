@@ -14,7 +14,7 @@ import { PizzaActor } from './actor.js';
 import { Director } from './director.js';
 import { Lighting } from './light.js';
 import { Ground, Steam, Flour, Fade, noiseTexture } from './fx.js';
-import { Rig, solveFrame, offscreen, PITCH_MIN, PITCH_MAX } from './camera.js';
+import { Rig, solveFrame, offscreen, PITCH_MIN, PITCH_MAX, ZOOM_MAX } from './camera.js';
 import { Controls } from './controls.js';
 import { RAIN_START, RAIN_END } from './motion.js';
 import { TAU, clamp, damp, idle, nextFrame, smooth } from './util.js';
@@ -53,7 +53,7 @@ class Core {
     r.shadowMap.type = THREE.PCFShadowMap;
 
     this.scene = new THREE.Scene();
-    this.rig = new Rig();
+    this.rig = new Rig(); this.rig.fit = (pitch) => this.#fit(pitch);
     this.director = new Director();
     this.assets = new Assets({
       budgetMB: coarse ? 170 : 420,
@@ -95,7 +95,7 @@ class Core {
       wheel: (k, x, y) => { this.calm = 0; const { lens } = this.rig; lens.zoomTo(lens.to.z * k, x, y, 18); this.#viewChanged(); },
       doubleTap: (x, y) => {
         this.calm = 0; const { lens } = this.rig;
-        if (lens.to.z > 1.1 || lens.to.z < 0.95) return this.resetView();
+        if (lens.to.z > 1.08 || lens.to.z < 0.95) return this.resetView();
         lens.zoomTo(2.1, x, y, this.reduced ? 1e3 : 8); this.#viewChanged();
       },
       hover: (e) => { this.hoverAt = e ? { x: e.clientX, y: e.clientY } : null; this.hoverDirty = true; },
@@ -153,8 +153,9 @@ class Core {
     const low = this.mode === 'box' ? 24 * DEG : PITCH_MIN;
     user.pitch = clamp(user.pitch + d, low - frame.pitch, PITCH_MAX - frame.pitch);
     this.untilt = false;
+    if (this.rig.lens.z !== 1 && !this.rig.lens.raw) this.rig.lens.settle();
   }
-  get zoomed() { return this.rig.lens.to.z > 1.12; }
+  get zoomed() { return this.rig.lens.to.z > 1.25; }
   #viewChanged() {
     const { lens } = this.rig; const { insets, rig: { view } } = this;
     this.viewArea = (view.w - insets.left - insets.right) * (view.h - insets.top - insets.bottom);
@@ -263,7 +264,21 @@ class Core {
   // ---------------------------------------------------------------- framing
 
   frameFor(mode = this.mode, exploded = this.exploded) {
-    return solveFrame(this.rig.view, this.insets, { mode, exploded, layers: this.actor?.layers ?? 3, box: this.actor?.box });
+    return solveFrame(this.rig.view, this.insets, this.#subject(mode, exploded));
+  }
+  #subject(mode, exploded) { return { mode, exploded, layers: this.actor?.layers ?? 3, box: this.actor?.box, radius: this.actor?.radius ?? 1 }; }
+  /** Correction of the framing for a tilt of `pitch` from the resting one: distance factor and shift. */
+  #fit(pitch) {
+    if (Math.abs(pitch) < 1e-4 || !this.rig.goal.fw) return null;
+    const { goal } = this.rig; const c = this.fitted;
+    if (c && c.goal === goal && c.pitch === pitch) return c;
+    const f = solveFrame(this.rig.view, this.insets, this.#subject(this.mode, this.exploded), { pitch: goal.pitch + pitch, dist: goal.dist });
+    return this.fitted = { goal, pitch, k: f.dist / goal.dist, ox: f.ox - goal.ox, oy: f.oy - goal.oy };
+  }
+  /** Largest zoom allowed to the visitor (2.6 by default). Can be called at any time. */
+  setZoomLimit(max = ZOOM_MAX) {
+    if (!Number.isFinite(+max)) return;
+    this.rig.lens.setMax(+max); this.dirty = true; this.#viewChanged();
   }
   /** duration 0 = cut. Otherwise a spring that settles in about that time. */
   reframe(duration = 0.9) {

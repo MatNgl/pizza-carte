@@ -65,6 +65,7 @@ export function createPizzaStage(canvas, opts = {}) {
     setExploded: call('setExploded'),
     setInsets: call('setInsets'),
     resetView: call('resetView'),
+    setZoomLimit: call('setZoomLimit'),
     pause: call('pause'),
     resume: call('resume'),
     dispose() {

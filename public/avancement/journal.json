@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ENGINE",
+  "pct": 96,
+  "msg": "Cadrage sur téléphone : la croûte tient en entier dans la largeur même vue presque à plat, et la pizza revient toujours au centre après un zoom ou un déplacement. Tous les ingrédients se posent exactement à leur place, avec leur ombre. À corriger encore : la Margherita montre des taches grises tant que sa disposition n'est pas recalculée avec la nouvelle mozzarella.",
+  "at": "2026-12-23T17:03:29Z",
+  "img": "engine-170329.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 71,
   "msg": "Diavola : remise à jour avec les derniers ingrédients améliorés.",

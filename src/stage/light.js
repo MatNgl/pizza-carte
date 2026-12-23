@@ -9,8 +9,8 @@ export class Lighting {
     this.key.castShadow = true;
     this.key.shadow.mapSize.set(shadowSize, shadowSize);
     this.key.shadow.radius = 2.2;
-    this.key.shadow.bias = -0.0006;
-    this.key.shadow.normalBias = 0.012;
+    this.key.shadow.bias = -0.0004;
+    this.key.shadow.normalBias = 0.005;
     this.rim = new THREE.DirectionalLight('#ffe4c8', 0.8);
     this.rim.position.set(2.6, 1.5, -3);
     this.bounce = new THREE.HemisphereLight('#000000', '#b8321f', 0.6);

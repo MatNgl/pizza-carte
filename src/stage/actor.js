@@ -106,6 +106,16 @@ export class PizzaActor {
     });
   }
 
+  /** Real reach of the crust from the axis, for the framing. */
+  get radius() {
+    if (!this.reach) {
+      const p = this.base.geometry.attributes.position; const v = new THREE.Vector3(); let r = 0;
+      for (let i = 0; i < p.count; i += 2) { v.fromBufferAttribute(p, i).applyMatrix4(this.base.matrix); r = Math.max(r, Math.hypot(v.x, v.z)); }
+      this.reach = clamp(r, 0.9, 1.2);
+    }
+    return this.reach;
+  }
+
   attachBox(prop) {
     if (this.box) return;
     const scene = prop.scene.clone(true);
