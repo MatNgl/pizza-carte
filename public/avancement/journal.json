@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ASSEMBLAGE",
+  "pct": 55,
+  "msg": "Quattro Formaggi : première version complète avec ses vrais ingrédients.",
+  "at": "2026-12-23T16:01:46Z",
+  "img": "assemblage-160146.webp"
+ },
+ {
   "agent": "FIRE",
   "pct": 62,
   "msg": "Le feu est refait : plusieurs langues de flamme séparées qui montent, se déchirent et lèchent la voûte, cœur presque blanc. Les bûches reposent vraiment les unes sur les autres, bouts carbonisés, braises et mur visibles. La pelle tourne la pizza à mi-cuisson. Encore à faire : les briques de l’arc d’entrée se lisent mal, textures du four à recalculer en haute définition, scène finale trop sombre.",
