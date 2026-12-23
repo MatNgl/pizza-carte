@@ -1,5 +1,12 @@
 [
  {
+  "agent": "DELI",
+  "pct": 65,
+  "msg": "Prosciutto : première version, tranches fines froissées, rose avec liseré de gras blanc et marbrures, posées à plat sur la pizza. À venir : plis plus marqués et rouge un peu plus profond, puis salami au gras plus fin et gorgonzola plus chaud.",
+  "at": "2026-12-23T17:46:00Z",
+  "img": "deli-174600.webp"
+ },
+ {
   "agent": "UI",
   "pct": 96,
   "msg": "Le panneau reprend la présentation du plein écran que vous préférez : nom à gauche, prix à droite, ingrédients dessous sur deux lignes au plus, rien ne se chevauche. Quand vous zoomez, plus rien ne bouge : la pizza passe derrière le texte en devenant floue, et « Voir les couches » reste identique. La carte tourne en boucle dans les deux sens. Les grands noms du fond tiennent en entier dans l’écran. Bande de l’heure : Brave la fige au chargement, elle devrait maintenant prendre la couleur neutre de Brave au lieu du beige, à confirmer sur votre iPhone.",
