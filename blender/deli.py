@@ -33,7 +33,7 @@ def melt_height(S, T, seed, wmin=.030, wvar=.022, lump=.42):
     body = 1 - np.exp(-(Dp / w) ** 1.35); H = T * body * np.clip(.74 + lump * n1 + .22 * n2, .25, 1.05)
     return H, body, n1, n2
 
-def blister(S, rng, n, seed, rmin, rmax, dmin=.03, near=None):
+def blister(S, rng, n, seed, rmin, rmax, dmin=.045):
     """Scattered raised blisters: q (0 centre, 1 edge) and strength per texel."""
     pts = []; t = 0
     while len(pts) < n and t < 6000:
@@ -58,44 +58,34 @@ def melt_mesh(S, H, spacing, seed, low=-.008):
     z = z + low * (1 - sstep(-.002, .007, d)); uv = S.uv(P); return M(np.c_[P, z], tri, uv[tri]), det
 
 def mozzarella():
-    # blobs (x,y,r) | tongues and strands (ax,ay,bx,by,r0,r1,sag) | holes (x,y,r)
-    specs = [
-        (.80, [(-.09, .0, .100), (.07, .06, .080), (.03, -.085, .070), (-.19, .08, .050), (.18, -.03, .055)],
-         [(.10, .08, .28, .20, .034, .010, .14), (-.07, -.06, -.22, -.21, .034, .010, -.12), (.05, -.10, .12, -.29, .026, .006, .12), (.19, -.03, .34, -.09, .026, .007, .2), (-.20, .09, -.34, .06, .022, .006, -.2), (-.05, .08, -.09, .25, .024, .006, .15)],
-         [(.02, .010, .030), (-.12, -.055, .020), (.125, .005, .022), (-.135, .075, .013), (.05, -.13, .012)], .0195, 11, 11),
-        (.64, [(0, 0, .080), (.13, -.03, .055), (-.12, .045, .050)],
-         [(.13, -.04, .27, -.13, .028, .008, .15), (-.13, .05, -.28, .02, .026, .007, .2), (0, .06, .05, .22, .024, .006, -.15), (-.02, -.06, -.08, -.20, .024, .006, .1)], [(.062, .005, .024), (-.055, .025, .017)], .0180, 23, 6),
-        (.50, [(0, 0, .070), (.065, .055, .045)], [(-.02, -.05, -.08, -.19, .026, .006, .12), (.07, .07, .20, .13, .022, .005, .2), (-.05, .02, -.19, .07, .024, .006, -.15)], [(.025, .035, .016)], .0170, 37, 4),
-        (.84, [(-.17, -.03, .068), (.0, .03, .080), (.16, .0, .060), (.09, -.10, .045), (-.07, -.08, .040)],
-         [(.18, .01, .36, .08, .028, .008, -.12), (-.19, -.05, -.34, -.14, .030, .009, .1), (-.01, .09, -.08, .27, .026, .006, .12), (.09, -.11, .05, -.28, .024, .006, .15), (-.21, .0, -.35, .08, .016, .005, -.25), (.12, .04, .20, .22, .022, .006, -.1)],
-         [(-.085, -.010, .028), (.085, -.030, .026), (.02, -.045, .017), (.10, .045, .013)], .0190, 41, 10)]
+    # rounded puddles, some of them two joined lobes: blobs (x,y,r), thickness, seed, blisters
+    specs = [(.54, [(-.075, .0, .125), (.085, .035, .110), (.02, -.07, .085)], .0215, 11, 7), (.42, [(0, 0, .118), (.055, -.03, .085)], .0205, 23, 4),
+             (.34, [(0, 0, .098), (-.03, .035, .070)], .0190, 37, 3), (.56, [(-.105, -.02, .105), (.095, .02, .118), (-.02, .045, .075)], .0210, 41, 6)]
     meshes, C, N, R = [], [], [], []
-    for (size, blobs, arms, holes, T, seed, nb), cell in zip(specs, CELLS4):
+    for (size, blobs, T, seed, nb), cell in zip(specs, CELLS4):
         rng = np.random.default_rng(seed)
         def sd(X, Y):
-            wx = X + .050 * fbm(X, Y, seed, 6, 3, seed); wy = Y + .050 * fbm(X, Y, seed + 5, 6, 3, seed + 1); d = np.full(X.shape, 9.)
+            wx = X + .040 * fbm(X, Y, seed, 5.5, 2, seed); wy = Y + .040 * fbm(X, Y, seed + 5, 5.5, 2, seed + 1); d = np.full(X.shape, 9.)
             for a, b, r in blobs: d = smin(d, np.hypot(wx - a, wy - b) - r, .045)
-            for a in arms: d = smin(d, capsule(wx, wy, a[:2], a[2:4], a[4], a[5], a[6]), .022)
-            for a, b, r in holes: d = np.maximum(d, -(np.hypot((wx - a), (wy - b) * 1.35) - r))
-            return d + .018 * fbm(X, Y, seed, 20, 3, seed + 4)
+            return d + .013 * fbm(X, Y, seed, 13, 2, seed + 4)
         S = Patch(sd, size, 512, cell); X, Y, D = S.X, S.Y, S.D
-        H, body, n1, n2 = melt_height(S, T, seed, .034, .026, .40)
+        H, body, n1, n2 = melt_height(S, T, seed, .030, .016, .34)
         rd = ridged(X + .05 * n1, Y + .05 * n2, seed, 8, 2, seed + 3); H += T * .14 * body * sstep(.6, .96, rd)      # stretched curd
-        q, amp = blister(S, rng, nb, seed, .009, .028); H += .0030 * amp * (1 - sstep(0, 1.05, q))
+        q, amp = blister(S, rng, nb, seed, .009, .028); H += .0026 * amp * (1 - sstep(0, 1.05, q))
         bub = bubbles(S, seed + 5, .021, .42, .0015, .0052) * sstep(-.1, .45, n1 + .25) * sstep(.012, .03, D); H += .0011 * bub
         H += .00030 * fbm(X, Y, 2, 80, 3, seed + 6) * body
         H = .022 * (1 - np.exp(-H / .022 * 1.25)) * 1.2; H = np.minimum(H, .022)
         me, det = melt_mesh(S, H, .0150 * (size / .7) ** .5, seed); meshes.append(me)
-        col = mix(rgb('#f6e8c8'), rgb('#efd59c'), sstep(-.25, .5, fbm(X, Y, 5, 9, 4, seed + 8))); col = mix(col, rgb('#fbf3df'), .7 * sstep(.05, .45, fbm(X, Y, 9, 12, 3, seed + 9)) * body)
-        thin = np.exp(-H / .0048); col = mix(col, rgb('#f0bd74'), .85 * sstep(.12, .5, thin)); col = mix(col, rgb('#d9702f'), .9 * sstep(.42, .78, thin)); col = mix(col, rgb('#a8300f'), .9 * sstep(.75, .97, thin))
-        oil = sstep(.10, .5, fbm(X, Y, 14, 6, 3, seed + 31)); col = mix(col, rgb('#eebf66'), .42 * oil * body)
-        col, ring = paint_blister(S, col, q, amp, seed)
+        col = mix(rgb('#faefd6'), rgb('#f6e2b6'), sstep(-.25, .5, fbm(X, Y, 5, 9, 4, seed + 8))); col = mix(col, rgb('#fdf7e8'), .75 * sstep(.05, .45, fbm(X, Y, 9, 12, 3, seed + 9)) * body)
+        thin = np.exp(-H / .0040); col = mix(col, rgb('#f7e3b8'), .75 * sstep(.25, .85, thin))                                  # translucent cream, never a dark rim
+        oil = sstep(.10, .5, fbm(X, Y, 14, 6, 3, seed + 31)); col = mix(col, rgb('#f3d592'), .30 * oil * body); fr2 = fbm(X, Y, 6, 28, 2, seed + 15); inn = sstep(.02, .045, D)
+        ring = (1 - sstep(.5, 1.5, q + .5 * fr2)) * (.4 + .6 * amp) * inn; col = mix(col, rgb('#f0cd86'), .85 * (1 - sstep(.8, 2.1, q + .5 * fr2)) * inn); col = mix(col, rgb('#dda650'), .75 * ring); col = mix(col, rgb('#bd7a30'), .70 * (1 - sstep(.1, .8, q + .5 * fr2)) * sstep(.45, .85, amp) * inn)
         cav = np.clip(cavity(H, S.px, .006) / .0016, -1, 1); col = np.clip(col * (1 + .05 * cav[..., None]), 0, 1)
-        rough = .30 + .12 * fbm(X, Y, 7, 14, 3, seed + 14) - .17 * oil + .10 * ring - .12 * sstep(.3, .8, thin)
+        rough = .25 + .10 * fbm(X, Y, 7, 14, 3, seed + 14) - .11 * oil + .10 * ring - .04 * sstep(.3, .8, thin)
         C.append(col); N.append(normal_from_height(det, S.px)); R.append(np.clip(rough, .09, .6))
     base, nrm, ro = grid4(C), grid4(N), grid4(R)
     L = bake_light(meshes, 1024, (.88, .74, .50), sss=.03, radius=(1, .75, .4), ground=(.6, .25, .08))
-    finish('mozzarella', meshes, dict(base=srgb(lin(base) * np.clip(L * 1.04, .2, 1.04)), normal=nrm, rough=ro), specular=.5)
+    finish('mozzarella', meshes, dict(base=srgb(lin(base) * np.clip(L * 1.06, .62, 1.04)), normal=nrm, rough=ro), specular=.5)
 
 def gorgonzola():
     specs = [(.46, [(0, 0, .095), (.095, .045, .065), (-.085, -.05, .060)], 271, .028), (.38, [(0, 0, .088), (.055, -.06, .058)], 277, .025),
@@ -125,7 +115,7 @@ def gorgonzola():
         C.append(np.clip(col, 0, 1)); N.append(normal_from_height(det, S.px)); R.append(np.clip(.24 + .14 * g + .16 * cr + .22 * dot - .08 * sstep(.2, .7, thin), .1, .7))
     base, nrm, ro = grid4(C), grid4(N), grid4(R)
     L = bake_light(meshes, 1024, (.86, .70, .38), sss=.022, radius=(1, .75, .4), ground=(.72, .5, .2))
-    finish('gorgonzola', meshes, dict(base=srgb(lin(base) * np.clip(L * 1.04, .2, 1.04)), normal=nrm, rough=ro), specular=.5)
+    finish('gorgonzola', meshes, dict(base=srgb(lin(base) * np.clip(L * 1.06, .62, 1.04)), normal=nrm, rough=ro), specular=.5)
 
 # ================================================================== salami
 def marbled_meat(X, Y, seed):
@@ -208,7 +198,7 @@ def ham():
             return th
         mid = bend(Q, slope); dv = S.sample(D, P); tp = np.arctan2(P[:, 1], P[:, 0])
         up = np.zeros(len(P))
-        for a, w, h in lifts: up += h * np.exp(-(angd(tp, a) / w) ** 2) * sstep(.10, 0, dv) ** 1.7
+        for a, w, h in lifts: up += .5 * h * np.exp(-(angd(tp, a) / w) ** 2) * sstep(.10, 0, dv) ** 1.7
         ux, uy = mid[:, 0], mid[:, 1]; und = .011 * fbm(ux, uy, seed, 5.5, 3, seed + 8) + (.012 * fbm(ux, uy, seed, 13, 2, seed + 9) * sstep(.10, 0, dv) if fo is None else 0)
         mid[:, 2] += (up if fo is None else up * (Q[:, 0] < fo - .05)) + und
         t = .0070 * (1 + .25 * fbm(P[:, 0], P[:, 1], 1, 14, 2, seed)) * (.45 + .55 * sstep(0, .012, dv))
@@ -274,7 +264,7 @@ def prosciutto():
 # ================================================================== parmesan shavings
 def parmesan():
     # half length, half width, bend (rad over the length), direction (+1 cup, -1 arch), wave, seed
-    specs = [(.150, .062, 2.0, 1, .25, 181), (.165, .075, 1.5, -1, .35, 191), (.115, .055, 3.6, 1, .2, 197), (.140, .085, .9, -1, .6, 211)]
+    specs = [(.150, .062, .80, -1, .22, 181), (.165, .075, .62, -1, .30, 191), (.115, .055, .70, 1, .15, 197), (.140, .085, .60, -1, .40, 211)]
     meshes, C, N, R = [], [], [], []
     for (a, b, curl, sg, wv, seed), cell in zip(specs, [(0, 0, .5), (.5, 0, .5), (0, .25, .5), (.5, .25, .5)]):
         na = polar_noise(seed, .16, 1.6, 3); nb = polar_noise(seed + 1, .07, 13, 4, .7)
@@ -286,45 +276,54 @@ def parmesan():
         th0 = .35 * math.sin(seed); ca, sa = math.cos(th0), math.sin(th0); Q = np.c_[P[:, 0] * ca + P[:, 1] * sa, -P[:, 0] * sa + P[:, 1] * ca]
         n = 80; u = (np.arange(n) + .5) / n; ss = Q[:, 0][:, None] * u; y = np.repeat(Q[:, 1:2], n, 1); ds = (Q[:, 0] / n)[:, None]
         sl = sg * curl * ss / a * .5 * (1 + 1.2 * y / b * .35 * math.cos(seed)) + wv * fbm(ss, y, seed, 9, 2, seed + 2)
-        mid = np.stack([(np.cos(sl) * ds).sum(1), Q[:, 1], (np.sin(sl) * ds).sum(1) + .018 * wv * np.sin(Q[:, 1] / b * 2 + seed)], 1)
-        dv = S.sample(D, P); t = .0085 * (1 + .5 * fbm(P[:, 0], P[:, 1], 1, 16, 2, seed)) * (.45 + .55 * sstep(0, .012, dv))
+        mid = np.stack([(np.cos(sl) * ds).sum(1), Q[:, 1], (np.sin(sl) * ds).sum(1) + .010 * wv * np.sin(Q[:, 1] / b * 2 + seed)], 1)
+        dv = S.sample(D, P); mid[:, 2] -= mid[:, 2].min(); mid[:, 2] *= (.22 + .78 * sstep(0, .045, dv)) if sg < 0 else 1; t = .0055 * (1 + .5 * fbm(P[:, 0], P[:, 1], 1, 16, 2, seed)) * (.45 + .55 * sstep(0, .012, dv))
         m = shell(S, P, tri, nr, mid, t); m = settle(m); meshes.append(m)
-        g = fbm(X, Y, 3, 90, 4, seed + 8, .65); gl = fbm(X, Y, 4, 12, 3, seed + 9)
+        g = fbm(X, Y, 3, 80, 3, seed + 8, .5); gl = fbm(X, Y, 4, 12, 3, seed + 9)
         stri = fbm(X * .12, Y, 5, 130, 3, seed + 10)          # knife marks
-        col = mix(rgb('#e9d08e'), rgb('#f4e6b9'), np.clip(.5 + .8 * gl + .5 * g + .25 * stri, 0, 1))
+        col = mix(rgb('#edc873'), rgb('#f8e4a6'), np.clip(.5 + .8 * gl + .5 * g + .25 * stri, 0, 1))
         d, i, rnd, _ = worley(X, Y, .012, seed + 11); cr = (rnd[i[..., 0]] > .82) * (1 - sstep(.0012, .0030, d[..., 0])); col = mix(col, rgb('#fffaea'), .8 * cr)
         crk = sstep(.90, .98, ridged(X + .02 * gl, Y, seed, 15, 2, seed + 12)) * sstep(0, .3, gl); col = mix(col, rgb('#cfa85c'), .5 * crk)
-        ed = np.maximum(D, 0) + .004 * g; edge = 1 - sstep(.001, .009, ed); col = mix(col, rgb('#d9b56a'), .55 * edge)
+        ed = np.maximum(D, 0) + .004 * g; edge = 1 - sstep(.001, .009, ed); col = mix(col, rgb('#e2ab4c'), .55 * edge)
         H = .0011 * g * (.5 + 1.8 * edge) + .0006 * stri + .0010 * gl - .0014 * crk + .0005 * cr
         C.append(col); N.append(normal_from_height(H, S.px, 1.0)); R.append(np.clip(.50 + .12 * g + .12 * edge - .08 * sstep(0, .4, gl), .3, .85))
-    # ---- grated strands: every strand owns a row of the atlas, a on the left half, b on the right half
-    rows = 44; rh = 512 // rows; u = np.linspace(0, 1, 512)[None]; v = np.arange(512)[:, None]; row = np.minimum(v // rh, rows - 1); r = np.random.default_rng(5); SC, SN, SR = [], [], []
-    for half in (0, 1):
-        t1, t2 = r.random(rows)[row], r.random(rows)[row]; g = fbm(u * 26, v / 5., half, 1, 3, 31); gl = fbm(u * 5, row * 3.7, half, 1, 2, 33)
-        c = mix(rgb('#f0d283'), rgb('#fbedbb'), np.clip(t1 + .5 * g + .5 * gl, 0, 1)); tip = np.clip(sstep(.18, 0, np.minimum(u, 1 - u)) + 1.2 * (t2 > .78) * sstep(-.1, .4, gl), 0, 1)
-        c = mix(c, rgb('#dc9d42'), .62 * tip * sstep(-.3, .3, g + .3)); SC.append(c); SN.append(normal_from_height(.0007 * g + .0004 * gl, .13 / 512)); SR.append(np.clip(.34 + .12 * g, .2, .6) + 0 * c[..., 0])
-    lower = lambda a: np.concatenate([np.concatenate(a[:2], 1), np.concatenate(a[2:4], 1)], 0); full = lambda a, b: np.concatenate([lower(a), np.concatenate(b, 1)], 0)
-    for half, (rad, seed) in enumerate(((.150, 401), (.130, 409))):
-        r = np.random.default_rng(seed); V, F, U = [], [], []; n0 = 0; hgt = np.zeros((64, 64)); ce = .40; ix = lambda q: np.clip(((q / ce + .5) * 64).astype(int), 0, 63)
-        for k in range(rows):
-            ln = r.uniform(.05, .125); an = r.uniform(0, math.pi) if r.random() < .55 else .5 + r.normal(0, .5); cu = r.normal(0, 9); ns = 7; t = np.linspace(-.5, .5, ns) * ln
-            p0 = r.normal(0, .42, 2) * rad; hd = an + cu * t; pts = np.cumsum(np.stack([np.cos(hd), np.sin(hd)], 1) * ln / (ns - 1), 0); pts += p0 - pts.mean(0)
-            w = r.uniform(.0030, .0046) * np.array([.55, .9, 1, 1.05, 1, .9, .5]); th = .0024 + .0010 * r.random()
-            hh = hgt[ix(pts[:, 1]), ix(pts[:, 0])]; z = ndi.gaussian_filter1d(np.maximum(hh, .8 * hh.max()), 1.2) + .0004; z = np.minimum(z, .026)
-            for q, zq in zip(np.linspace(0, ns - 1, 24), np.interp(np.linspace(0, ns - 1, 24), np.arange(ns), z)):
-                x, y = np.interp(q, np.arange(ns), pts[:, 0]), np.interp(q, np.arange(ns), pts[:, 1]); a, b = ix(np.array(y)), ix(np.array(x)); hgt[max(a - 0, 0):a + 1, max(b - 0, 0):b + 1] = zq + 1.7 * th
-            nx = np.stack([-np.sin(hd), np.cos(hd)], 1); prof = np.array([[-1, -.35], [-.55, 1], [.55, 1], [1, -.35]])     # flattened, slightly melted section, open below
-            for j in range(4):
-                V.append(np.c_[pts + nx * (w * prof[j, 0])[:, None], z + th * (prof[j, 1] + .35)])
-            idx = n0 + np.arange(4 * ns).reshape(4, ns); n0 += 4 * ns
-            x0 = .5 * half + .004; uu = x0 + np.linspace(0, 1, ns) * .492; vv = .5 + (k + np.array([.12, .38, .62, .88])) * rh / 1024; UVs = np.stack(np.broadcast_arrays(uu[None], vv[:, None]), -1).reshape(-1, 2)
-            q = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4) ; f = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]); F.append(f); U.append(UVs[f - idx[0, 0]])
-        V, F, U = np.vstack(V), np.vstack(F), np.vstack(U); nn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
-        if nn[:, 2].sum() < 0: F = F[:, ::-1]; U = U[:, ::-1]
-        V[:, 2] -= .0010; meshes.append(M(V, F, U))
-    base, nrm, ro = full(C, SC), full(N, SN), full(R, SR)
+    # ---- grated: a thin lacy film of melted cheese with strands drawn into it, and loose strands lying flat on top
+    rows = 44; rh = 11; T_ = {k: np.zeros((512, 1024) + s_) for k, s_ in (('c', (3,)), ('n', (3,)), ('r', ()))}; T_['n'][..., 2] = 1; T_['r'] += .4; T_['c'] += rgb('#f4dc98')
+    u = np.linspace(0, 1, 256)[None]; v = np.arange(rows * rh)[:, None]; row = v // rh; r = np.random.default_rng(5); t1, t2 = r.random(rows)[row], r.random(rows)[row]
+    g = fbm(u * 14, v / 5., 0, 1, 2, 31); gl = fbm(u * 4, row * 3.7, 0, 1, 2, 33); c = mix(rgb('#f9df98'), rgb('#fef1c8'), np.clip(t1 + .4 * g + .5 * gl, 0, 1))
+    c = mix(c, rgb('#f0c670'), .40 * (t2 > .80) * sstep(-.1, .4, gl) + .15 * sstep(.12, 0, np.minimum(u, 1 - u))); T_['c'][:rows * rh, 768:] = c; T_['n'][:rows * rh, 768:] = normal_from_height(.0003 * g, .10 / 256); T_['r'][:rows * rh, 768:] = np.clip(.32 + .08 * g, .2, .5)
+    for half, (rad, seed) in enumerate(((.145, 401), (.125, 409))):
+        r = np.random.default_rng(seed); size = 2.75 * rad; px = 384; strands = []
+        for k in range(92):
+            ln = r.uniform(.026, .070); an = r.uniform(0, math.pi) if r.random() < .6 else .5 + r.normal(0, .5); rr = math.sqrt(r.random()) * (1.05 if k % 4 == 0 else .80) * rad; a = r.uniform(0, TAU)
+            strands.append((np.array([math.cos(a), math.sin(a) * .88]) * rr, an, ln, r.normal(0, 8), r.uniform(.0021, .0033)))
+        def film(X, Y):
+            d = np.hypot(X, Y * 1.12) - rad * .90 + .075 * fbm(X, Y, seed, 11, 3, seed)
+            return np.maximum(d, .10 * (-.10 - fbm(X, Y, seed, 13, 4, seed + 3)))
+        S = Patch(film, size, px, (half * .375, .5, .375)); X, Y, D = S.X, S.Y, S.D; Dp = np.maximum(D, 0)
+        H = .0036 * (1 - np.exp(-(Dp / .012) ** 1.3)) * (1 + .5 * fbm(X, Y, 2, 14, 2, seed + 5)); g = fbm(X, Y, 3, 70, 3, seed + 6); gl = fbm(X, Y, 5, 12, 3, seed + 7)
+        col = mix(rgb('#f6d480'), rgb('#fbe6b0'), np.clip(.45 + .8 * gl + .3 * g, 0, 1)); emb = np.zeros_like(X)
+        for p, an, ln, cu, w in strands[::2]:                        # half of the strands have sunk into the film
+            dx, dy = X - p[0], Y - p[1]; uu = dx * math.cos(an) + dy * math.sin(an); vv = -dx * math.sin(an) + dy * math.cos(an) - .5 * cu * uu * uu
+            f = np.sqrt(np.clip(1 - (vv / (w * 1.25)) ** 2, 0, 1)) * sstep(ln / 2, ln / 2 - .012, np.abs(uu)); emb = np.maximum(emb, f)
+        H = H + .0022 * emb * sstep(.0, .006, D); col = mix(col, rgb('#fdecb4'), .6 * emb); gold = sstep(.12, .5, fbm(X, Y, 8, 13, 3, seed + 8)); col = mix(col, rgb('#e3a03a'), .55 * gold); col = mix(col, rgb('#eec06a'), .6 * sstep(.007, 0, D))
+        me, det = melt_mesh(S, H, .0125, seed, -.004); meshes.append(me); sl = (slice(0, px), slice(half * px, half * px + px)); T_['c'][sl] = np.clip(col, 0, 1); T_['n'][sl] = normal_from_height(det, S.px); T_['r'][sl] = np.clip(.26 + .08 * g + .10 * emb, .15, .5)
+        V, F, U = [me.V], [me.F], [me.UV]; n0 = len(me.V); ns = 5; top = np.zeros_like(H)
+        for k, (p, an, ln, cu, w) in enumerate([q for i, q in enumerate(strands) if i % 2]):
+            t = np.linspace(-.5, .5, ns) * ln; hd = an + cu * t; pts = np.cumsum(np.stack([np.cos(hd), np.sin(hd)], 1) * ln / (ns - 1), 0); pts += p - pts.mean(0)
+            fine = np.linspace(-.5, .5, 60); q = np.stack([np.interp(fine, t / ln, pts[:, i]) for i in (0, 1)], 1); z = np.maximum(S.sample(np.maximum(H, 0), pts), S.sample(top, pts)); z = np.minimum(ndi.gaussian_filter1d(z, .7), .0060) - .55 * w; z[[0, -1]] -= .35 * w
+            hw = w * np.array([.5, 1, 1.1, 1, .5]); th = w * 1.15; nx = np.stack([-np.sin(hd), np.cos(hd)], 1); prof = np.array([[-1.1, -1.], [-.6, .85], [.6, .85], [1.1, -1.]]); prof[:, 1] = prof[:, 1] * .5 + .5
+            for j in range(4): V.append(np.c_[pts + nx * (hw * prof[j, 0])[:, None], np.where(prof[j, 1] < .1, np.minimum(z - .003, -.001), z + th * prof[j, 1])])
+            c_ = ((q + size / 2) / S.px).astype(int).clip(0, px - 1); m = np.zeros_like(H); m[c_[:, 1], c_[:, 0]] = np.interp(fine, t / ln, z) + th; top = np.maximum(top, ndi.maximum_filter(m, 5))
+            idx = n0 + np.arange(4 * ns).reshape(4, ns); n0 += 4 * ns; ro_ = (k * 7 + 22 * half) % rows
+            uu = .755 + np.linspace(0, 1, ns) * .24; vv = .5 + (ro_ + np.array([.12, .38, .62, .88])) * rh / 1024; UVs = np.stack(np.broadcast_arrays(uu[None], vv[:, None]), -1).reshape(-1, 2)
+            q = np.stack([idx[:-1, :-1], idx[:-1, 1:], idx[1:, 1:], idx[1:, :-1]], -1).reshape(-1, 4); f = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
+            VV = np.vstack(V); nn = np.cross(VV[f[:, 1]] - VV[f[:, 0]], VV[f[:, 2]] - VV[f[:, 0]]); f = f[:, ::-1] if nn[:, 2].sum() < 0 else f; F.append(f); U.append(UVs[f - idx[0, 0]])
+        meshes[-1] = M(np.vstack(V), np.vstack(F), np.vstack(U))
+    lower = lambda a: np.concatenate([np.concatenate(a[:2], 1), np.concatenate(a[2:4], 1)], 0); base, nrm, ro = (np.concatenate([lower(a), T_[k]], 0) for a, k in ((C, 'c'), (N, 'n'), (R, 'r')))
     L = bake_light(meshes, 1024, (.86, .68, .32), sss=.015, radius=(1, .75, .35), ground=(.6, .42, .2))
-    finish('parmesan', meshes, names=[f'parmesan_{c}' for c in 'abcd'] + ['parmesan_shred_a', 'parmesan_shred_b'], tex= dict(base=srgb(lin(base) * np.clip(L * 1.04, .1, 1.03)), normal=nrm, rough=ro), specular=.45)
+    L[512:] = np.clip(L[512:], .90, None)
+    finish('parmesan', meshes, names=[f'parmesan_{c}' for c in 'abcd'] + ['parmesan_shred_a', 'parmesan_shred_b'], tex= dict(base=srgb(lin(base) * np.clip(L * 1.06, .60, 1.04)), normal=nrm, rough=ro), specular=.45)
 
 def settle(m, it=60):
     """Tilt a rigid piece until it rests stably on z=0 (centre of mass above its support)."""
@@ -339,90 +338,89 @@ def settle(m, it=60):
 
 # ================================================================== goat cheese
 def goat_cheese():
-    specs = [(.172, .046, .012, 223, .05), (.180, .042, .024, 227, .08), (.166, .047, .008, 229, .03), (.176, .044, .018, 233, .10)]   # radius, rim height, melt foot, seed, ovality
+    specs = [(.138, .0325, .022, 223, .05), (.142, .0305, .028, 227, .07), (.134, .0335, .019, 229, .03), (.139, .0315, .025, 233, .08)]   # rind radius, height, skirt width, seed, ovality
+    from scipy.interpolate import PchipInterpolator
     meshes, C, N, R = [], [], [], []
     for (r0, h0, foot, seed, ov), cell in zip(specs, CELLS4):
-        # profile by arc length: sunk creamy centre, rind standing proud, wrinkled side, molten foot
+        # profile: sunk creamy centre, thin rind partly standing and partly collapsed, sides flowing out into a feathered skirt
         nth = 256; tg = np.linspace(-math.pi, math.pi, nth + 1); cs, sn = np.cos(tg), np.sin(tg); nz = lambda f, k, o=2: fbm(cs * f, sn * f, seed, 1, o, seed + k)
-        rt = r0 * (1 + ov * np.cos(2 * tg + seed) + .05 * nz(1.2, 0) + .018 * nz(5, 9, 3)); hh = h0 * (1 + .26 * nz(1.5, 1) + .14 * nz(6, 8)); ft = foot * (.25 + 1.7 * sstep(-.25, .45, nz(1.8, 2, 3)))
-        ns = 440; Lp = (r0 + h0 + foot) * 1.42; s = (np.arange(ns) + .5) / ns * Lp; ds = Lp / ns; PR, PZ, PE = [], [], []
-        for a, b, c, kr in zip(rt, hh, ft, 1 + .8 * nz(2.5, 12)):
-            rise = np.clip(.013 * kr, .004, .024); w = .012; amp = rise / (w * 1.77); cr = .0075; s1 = a - cr; s2 = s1 + cr * 1.55; s3 = s2 + (b - cr) * .70
-            an = np.where(s < s1, 0, np.where(s < s2, (s - s1) / (s2 - s1) * 1.60, np.where(s < s3, 1.60 - .22 * (s - s2) / (s3 - s2), np.maximum(.14, 1.38 - (s - s3) / (.010 + .5 * c) * 1.3))))
-            an = an - amp * np.exp(-((s - (a - .024)) / w) ** 2) * (s < s1)
-            r_ = np.cumsum(np.cos(an)) * ds; z_ = (b - rise) - np.cumsum(np.sin(an)) * ds; e = np.argmax(z_ < 0) if (z_ < 0).any() else ns - 1
-            PR.append(r_); PZ.append(np.maximum(z_, -.004)); PE.append(s[e])
-        PR, PZ, PE = np.array(PR), np.array(PZ), np.array(PE); PE = ndi.gaussian_filter1d(PE, 2, mode='wrap'); PE[-1] = PE[0]
+        rt = r0 * (1 + ov * np.cos(2 * tg + seed) + .06 * nz(1.2, 0) + .022 * nz(5, 9, 3)); stand = sstep(-.45, .30, nz(1.6, 12) + .35 * nz(5, 13)); ft = foot * (.18 + 1.6 * sstep(-.05, .50, nz(1.9, 2, 3) + .35 * nz(4.5, 7)))
+        hh = h0 * (.80 + .20 * stand) * (1 + .10 * nz(6, 8)); ns = 440; Lp = (r0 + h0 + foot) * 1.50; s = (np.arange(ns) + .5) / ns * Lp; PR, PZ, PE = [], [], []
+        for a, b, c, k in zip(rt, hh, ft, stand):
+            zc = b - (.0015 + .0085 * k); w = .010 + .006 * (1 - k)
+            pr = [0, a - .046, a - .026, a - .013, a - .006, a + .15 * w, a + w, a + w + .30 * c, a + w + .70 * c, a + w + c, a + w + c + .006]; pz = [zc, zc, zc + .20 * (b - zc), b - .0004, b, b * .80, b * .40, b * .155, b * .055, .0002, -.005]
+            q = np.linspace(0, 1, len(pr)); f = np.linspace(0, 1, 500); rr_, zz_ = PchipInterpolator(q, pr)(f), PchipInterpolator(q, pz)(f); al = np.r_[0, np.cumsum(np.hypot(np.diff(rr_), np.diff(zz_)))]
+            PR.append(np.interp(s, al, rr_)); PZ.append(np.interp(s, al, zz_)); PE.append(al[-1])
+        PR, PZ, PE = np.array(PR), np.array(PZ), np.array(PE); PE = ndi.gaussian_filter1d(PE, 1.5, mode='wrap'); PE[-1] = PE[0]
         rf = lambda th, tg=tg, PE=PE: np.interp(th, tg, PE)
         S = Sheet(rf, 2.10 * PE.max(), 512, cell); X, Y, D, TH = S.X, S.Y, S.D, S.TH
         look = lambda A, th, r: ndi.map_coordinates(A, [(th + math.pi) / TAU * nth, np.clip(r / Lp * ns - .5, 0, ns - 1)], order=1, mode='nearest')
-        zz = look(PZ, TH, S.R); q_ = S.R - np.interp(TH, tg, rt); side = sstep(-.0045, .001, q_); footm = sstep(.018, .008, zz) * side; top = 1 - side
+        zz = look(PZ, TH, S.R); q_ = S.R - np.interp(TH, tg, rt); side = sstep(-.0045, .003, q_); footm = sstep(.0175, .010, zz) * side; top = 1 - side
         g = fbm(X, Y, 3, 70, 4, seed + 8, .6); gl = fbm(X, Y, 4, 9, 3, seed + 9); q = q_ + .010 * gl
-        ringm = sstep(-.080, -.030, q + .022 * fbm(X, Y, 6, 14, 3, seed + 19)) * (1 - sstep(-.016, -.008, q)); rimm = sstep(-.016, -.008, q) * (1 - footm); centre = 1 - sstep(-.075, -.035, q)
+        ringm = sstep(-.046, -.020, q + .016 * fbm(X, Y, 6, 14, 3, seed + 19)) * (1 - sstep(-.016, -.008, q)); rimm = sstep(-.016, -.008, q) * (1 - footm); centre = 1 - sstep(-.046, -.022, q)
         # wrinkled skin: folds running around the rind, broken up
         ua = TH * r0; wr = ridged(np.cos(TH) * 3 + 0 * q, np.sin(TH) * 3, q_ * 150 + .8 * gl, 1.7, 3, seed + 11)
-        H = centre * (.0055 * gl + .0010 * g) + ringm * (.0040 * gl + .0009 * g) + rimm * (.0045 * (wr - .5) + .0007 * g) + footm * .003 * gl
+        H = centre * (.0055 * gl + .0010 * g) + ringm * (.0040 * gl + .0009 * g) + rimm * (.0034 * (wr - .5) + .0007 * g) + footm * .003 * gl
         H += .0010 * bubbles(S, seed + 5, .019, .30, .0015, .0050) * top * (1 - rimm)
         rng = np.random.default_rng(seed); hb = np.zeros_like(X); hc = np.zeros_like(X); ctr = rng.uniform(-.5, .5, (2, 2)) * r0
-        for k in range(115):                                       # dried herbs: tiny flakes, gathered in drifts
+        for k in range(190):                                       # dried herbs: tiny flakes, gathered in drifts
             p = rng.normal(0, .55, 2) * r0 if k % 3 else ctr[k % 2] + rng.normal(0, .16, 2) * r0; an = rng.uniform(0, math.pi); l = rng.uniform(.0010, .0030) + (.0035 if rng.random() < .15 else 0); w = rng.uniform(.0008, .0017)
             dx, dy = X - p[0], Y - p[1]; m = (np.abs(dx) < .007) & (np.abs(dy) < .007); u, v = dx[m] * math.cos(an) + dy[m] * math.sin(an), -dx[m] * math.sin(an) + dy[m] * math.cos(an)
             f = 1 - sstep(.7, 1.15, np.hypot(u / l, v / w)); hb[m] = np.maximum(hb[m], f); hc[m] = np.where(f > .3, rng.random(), hc[m])
         hb *= top; H += .0011 * hb; macro, det = split_height(H, 6)
-        P, tri, nr = S.triangulate(92, .0165, ((.008, .9), (.017, .9), (.026, .9), (.035, .9), (.044, .9), (.053, .9), (.063, .85), (.076, .8)), seed)
+        P, tri, nr = S.triangulate(92, .0165, ((.007, .9), (.016, .9), (.026, .9), (.036, .9), (.046, .9), (.055, .9), (.065, .85), (.078, .8)), seed)
         th = np.arctan2(P[:, 1], P[:, 0]); r = np.hypot(P[:, 0], P[:, 1]); qq = look(PR, th, r); z = look(PZ, th, r); mz = S.sample(macro, P)
-        sd = S.sample(side, P); V = np.c_[(qq + mz * sd) * np.cos(th), (qq + mz * sd) * np.sin(th), z + mz * (1 - sd)]; V[:nr, 2] = -.004
-        uv = S.uv(P); meshes.append(M(V, tri, uv[tri]))
-        col = mix(rgb('#f4e6b4'), rgb('#fbf3d6'), np.clip(.5 + .8 * fbm(X, Y, 5, 8, 3, seed + 15) + .3 * g, 0, 1)); col = mix(col, rgb('#eed488'), .7 * sstep(-.02, .4, gl) * centre)
-        tn = fbm(np.cos(TH) * 1.1, np.sin(TH) * 1.1, seed, 1, 2, seed + 16); toast = ringm * np.clip(.50 + 1.7 * tn + .8 * gl + .35 * g, .05, 1)
-        col = mix(col, rgb('#e6b452'), .9 * sstep(.05, .55, toast)); col = mix(col, rgb('#c98026'), .8 * sstep(.45, .95, toast)); col = mix(col, rgb('#8f4c17'), .75 * sstep(.85, 1.15, toast + .35 * g))
-        rc = mix(rgb('#f3e4bd'), rgb('#d8b877'), np.clip(1.25 - 1.1 * wr + .4 * g, 0, 1)); rc = mix(rc, rgb('#c88c3e'), .65 * sstep(.0, .5, tn + .3 * gl) * (1 - side)); col = mix(col, rc, .95 * rimm)
-        col = mix(col, rgb('#f0d796'), .85 * footm); col = mix(col, rgb('#dfa550'), .5 * footm * sstep(.006, 0, zz))
+        sd = S.sample(side, P); V = np.c_[(qq + mz * sd) * np.cos(th), (qq + mz * sd) * np.sin(th), z + mz * (1 - sd)]; V[:nr, 2] = -.005; meshes.append(M(V, tri, S.uv(P)[tri]))
+        col = mix(rgb('#f8eac6'), rgb('#fdf6e4'), np.clip(.5 + .8 * fbm(X, Y, 5, 8, 3, seed + 15) + .3 * g, 0, 1)); col = mix(col, rgb('#f3dca4'), .7 * sstep(-.02, .4, gl) * centre)
+        tn = fbm(np.cos(TH) * 1.1, np.sin(TH) * 1.1, seed, 1, 2, seed + 16); toast = ringm * np.clip(.68 + 1.4 * tn + .8 * gl + .35 * g, .12, 1.1)
+        col = mix(col, rgb('#e9b653'), .9 * sstep(.05, .55, toast)); col = mix(col, rgb('#c98026'), .8 * sstep(.45, .95, toast)); col = mix(col, rgb('#8f4c17'), .75 * sstep(.85, 1.15, toast + .35 * g))
+        rc = mix(rgb('#f7ebcf'), rgb('#e2c594'), np.clip(1.25 - 1.1 * wr + .4 * g, 0, 1)); rc = mix(rc, rgb('#c88c3e'), .65 * sstep(.0, .5, tn + .3 * gl) * (1 - side)); col = mix(col, rc, .95 * rimm)
+        col = mix(col, rgb('#f6e0ae'), .92 * footm); col = mix(col, rgb('#efc97c'), .85 * footm * sstep(.0055, .0005, zz))
         herb = mix(rgb('#2d2a12'), rgb('#6a6a2c'), hc); col = mix(col, herb, .92 * hb)
-        C.append(np.clip(col, 0, 1)); N.append(normal_from_height(det, S.px)); R.append(np.clip(.26 * centre + .30 * ringm + .58 * rimm + .24 * footm + .30 * hb + .06 * g + .06, .14, .8))
+        C.append(np.clip(col, 0, 1)); N.append(normal_from_height(det, S.px)); R.append(np.clip(.26 * centre + .30 * ringm + .58 * rimm + .14 * footm + .30 * hb + .06 * g + .06, .14, .8))
     base, nrm, ro = grid4(C), grid4(N), grid4(R)
     L = bake_light(meshes, 1024, (.88, .74, .45), sss=.025, radius=(1, .78, .45), ground=(.72, .5, .2))
-    finish('goat_cheese', meshes, dict(base=srgb(lin(base) * np.clip(L * 1.06, .55, 1.04)), normal=nrm, rough=ro), specular=.5)
+    finish('goat_cheese', meshes, dict(base=srgb(lin(base) * np.clip(L * 1.08, .68, 1.04)), normal=nrm, rough=ro), specular=.5)
 
 # ================================================================== tuna
 def tuna():
-    """Loose low piles of shredded tuna: every flake is a bundle of parallel fibres laid over the previous ones."""
-    # half extents, seed, clusters, flakes per cluster, stray strands, cell (px x, px y, px size)
-    specs = [(.135, .105, 241, 9, 10, 16, (0, 0, 512)), (.120, .115, 251, 8, 10, 14, (512, 0, 512)), (.145, .085, 257, 8, 10, 18, (0, 512, 512)),
-             (.080, .065, 263, 5, 8, 10, (512, 512, 256)), (.066, .055, 269, 4, 7, 12, (768, 512, 256))]
+    """Flaked cooked tuna: torn, flat, fibrous flakes of very different sizes matted together, crumbs around."""
+    # half extents, seed, flakes, crumbs, cell (px x, px y, px size)
+    specs = [(.135, .105, 241, 150, 46, (0, 0, 512)), (.118, .112, 251, 135, 40, (512, 0, 512)), (.145, .082, 257, 140, 50, (0, 512, 512)), (.080, .064, 263, 62, 26, (512, 512, 256)), (.064, .052, 269, 44, 24, (768, 512, 256))]
     A = dict(c=np.zeros((1024, 1024, 3)), n=np.zeros((1024, 1024, 3)) + [0, 0, 1.], r=np.full((1024, 1024), .4)); meshes = []
-    for ex, ey, seed, nc, nf, stray, (cx, cy, px) in specs:
+    for ex, ey, seed, nf, ncr, (cx, cy, px) in specs:
         rng = np.random.default_rng(seed); size = 2.62 * max(ex, ey); t = (np.arange(px) + .5) / px * size - size / 2; X, Y = np.meshgrid(t, t); q = size / px
-        H = np.zeros((px, px)); COL = np.zeros((px, px, 3)); OWN = np.full((px, px), -9.); wob = fbm(X, Y, seed, 22, 3, seed); g = fbm(X, Y, 3, 90, 3, seed + 1)
+        H = np.zeros((px, px)); COL = np.zeros((px, px, 3)); g = fbm(X, Y, 3, 100, 3, seed + 1); wob = fbm(X, Y, seed, 20, 3, seed); lobe = polar_noise(seed, .55, 1.3, 3)
         flakes = []
-        for c in range(nc):
-            a = rng.uniform(0, TAU); rr = math.sqrt(rng.random()) * .74; p = np.array([math.cos(a) * ex, math.sin(a) * ey]) * rr; o = rng.uniform(0, math.pi); tone = rng.random()
-            for k in range(nf):                                       # neighbours in a flake stay roughly parallel, side by side
-                sd = rng.normal(0, .017); off = np.array([-math.sin(o), math.cos(o)]) * sd + np.array([math.cos(o), math.sin(o)]) * rng.normal(0, .012)
-                flakes.append((p + off, o + rng.normal(0, .22 if rng.random() < .75 else .9), rng.uniform(.020, .058), rng.uniform(.0035, .0095), tone + rng.normal(0, .2), rng.uniform(.004, .0085), rr))
-        order = rng.permutation(len(flakes)); flakes = [flakes[i] for i in order]
-        for k in range(stray):
-            a = rng.uniform(0, TAU); rr = rng.uniform(.86, 1.14); flakes.insert(0, (np.array([math.cos(a) * ex, math.sin(a) * ey]) * rr, rng.uniform(0, math.pi), rng.uniform(.012, .034), rng.uniform(.0022, .0050), rng.random(), rng.uniform(.003, .0055), 1.3))
+        for k in range(nf):                                          # sizes follow a power law: a few big flakes, many small ones
+            hl = .0085 + .040 * rng.random() ** 3.2 * min(1, ex / .11); a = rng.uniform(0, TAU); rr = math.sqrt(rng.random()) * (1 + lobe(np.array([a]))[0]) * .86
+            flakes.append((np.array([math.cos(a) * ex, math.sin(a) * ey]) * rr, rng.uniform(0, TAU), hl, hl * rng.uniform(.32, .85), rng.random(), rng.uniform(.0035, .0100) * (.6 + hl / .035), min(rr, 1.)))
+        flakes.sort(key=lambda f: -f[2] * rng.uniform(.35, 1.0))
+        for k in range(ncr):
+            a = rng.uniform(0, TAU); rr = rng.uniform(.85, 1.18) * (1 + .6 * lobe(np.array([a]))[0]); hl = rng.uniform(.0035, .0095); flakes.insert(rng.integers(0, 12), (np.array([math.cos(a) * ex, math.sin(a) * ey]) * rr, rng.uniform(0, TAU), hl, hl * rng.uniform(.5, .95), rng.random(), rng.uniform(.0030, .0060), 1.2))
         for k, (p, o, hl, w, tone, th, rr) in enumerate(flakes):
-            R_ = hl + .012; m = (np.abs(X - p[0]) < R_) & (np.abs(Y - p[1]) < R_)
+            R_ = hl * 1.5 + .006; m = (np.abs(X - p[0]) < R_) & (np.abs(Y - p[1]) < R_)
             if not m.any(): continue
-            dx, dy = X[m] - p[0], Y[m] - p[1]; u = dx * math.cos(o) + dy * math.sin(o); v = -dx * math.sin(o) + dy * math.cos(o); v = v + rng.normal(0, 5) * (u * u - hl * hl * .3) + .0035 * wob[m]
-            fine = fbm(u * 22, v * 420, k * .77, 1, 2, seed + 5); fine2 = perlin(u * 40, v * 900, k * .31, seed + 6); rag = hl * (1 + .45 * perlin(v * 520, k * 1.7, 0, seed + 7))      # ragged, fibrous ends
-            e = np.clip((rag - np.abs(u)) / .009, 0, 1); s_ = np.clip(1 - (v / (w * (.45 + .55 * e ** .5))) ** 2, 0, 1); ins = (s_ > 0) & (e > 0)
-            under = np.quantile(H[m][ins], .55) if ins.any() else 0; lift = min(under, .042) + .0006
-            top = lift * np.clip(.35 + .65 * e, 0, 1) + th * np.sqrt(s_) * (.45 + .55 * e) * (1 + .16 * fine) + .0009 * fine2 * s_
-            hit = ins & (top > H[m]); c = mix(rgb('#b97e5c'), rgb('#e3b995'), np.clip(tone + .55 * fine + .25 * fine2 + .5 * wob[m], 0, 1)); c = mix(c, rgb('#d99b80'), .35 * sstep(.2, .6, wob[m] + .3 * tone))
-            c = mix(c, rgb('#7d4a30'), .55 * (1 - sstep(.0, .45, s_))); c = mix(c, rgb('#f0d2b0'), .35 * sstep(.25, .6, fine)); tip = (1 - sstep(.0, .55, e)) * sstep(-.1, .4, fine + tone - .4); c = mix(c, rgb('#8f5226'), .6 * tip)
+            dx, dy = X[m] - p[0], Y[m] - p[1]; u = dx * math.cos(o) + dy * math.sin(o); v = -dx * math.sin(o) + dy * math.cos(o); v = v + rng.normal(0, 4) * u * u
+            wx, wy = perlin(dx / w * 1.3, dy / w * 1.3, k * 1.31, seed + 3), perlin(dx / w * 3.1, dy / w * 3.1, k * 1.7, seed + 4)
+            fray = .34 * perlin(v * 380, k * 2.3, 0, seed + 7) + .16 * perlin(v * 900, k * 1.9, 0, seed + 8)                # fibres pulled out at the ends
+            rho = (np.abs(u / (hl * (1 + fray))) ** 2.6 + np.abs(v / w) ** 2.2) ** (1 / 2.4) + .34 * wx + .16 * wy; ins = rho < 1
+            if ins.sum() < 6: continue
+            fib = fbm(u * 26, v * 330, k * .77, 1, 3, seed + 5); lam = perlin(u * 14, v * 120, k * .37, seed + 9)          # fine fibres, a few split lamellae
+            under = np.quantile(H[m][ins], .5); lift = min(under * .92, .036) + .0004; tilt = rng.normal(0, .13, 2); body = np.clip((1 - rho) / .30, 0, 1) ** .55
+            top = lift * np.clip((1 - rho) / .12, 0, 1) + (th * (1 + .30 * lam) + tilt[0] * u + tilt[1] * v) * body + .0011 * fib * body
+            hit = ins & (top > H[m]); c = mix(rgb('#ab7d58'), rgb('#dcb78e'), np.clip(.15 + .75 * tone + .28 * fib + .30 * lam, 0, 1)); c = mix(c, rgb('#c9977a'), .30 * sstep(.1, .5, wob[m]))
+            c = mix(c, rgb('#8a5e40'), .42 * sstep(.05, .55, -lam - .3 * fib)); c = mix(c, rgb('#efd3b0'), .45 * sstep(.75, .97, rho) * sstep(-.1, .4, fib)); c = mix(c, rgb('#9a6a48'), (.30 if tone < .22 else 0))
             hh, cc = H[m], COL[m]; hh[hit] = top[hit]; cc[hit] = c[hit]; H[m] = hh; COL[m] = cc
-        cover = H > .0008; COL = fill_empty(COL, ~cover)
-        S = Patch(lambda x, y: np.where(H > .0008, -1., 1.), size, px, None); S.cell = (cx / 1024, cy / 1024, px / 1024)
-        H = np.minimum(H, .058); me, det = melt_mesh(S, ndi.gaussian_filter(H, .6), .0088 if px == 512 else .0072, seed, -.006); meshes.append(me)
-        occ = np.clip((ndi.gaussian_filter(H, .0055 / q) - H) / .0065, 0, 1); COL = COL * (1 - .55 * occ[..., None] * np.array([.75, .95, 1.])); hi = sstep(.35, .95, H / max(np.quantile(H[cover], .97), 1e-3) + .5 * wob)
-        COL = mix(COL, rgb('#9c5a2a'), .40 * hi * sstep(.0, .4, wob + .5 * g)); oil = sstep(-.1, .35, fbm(X, Y, 5, 14, 2, seed + 9)); COL = COL * (1 + .06 * oil[..., None])
-        sl = (slice(cy, cy + px), slice(cx, cx + px)); A['c'][sl] = np.clip(COL, 0, 1); A['n'][sl] = normal_from_height(det, q, .8); A['r'][sl] = np.clip(.46 - .16 * oil + .08 * g + .10 * hi, .24, .7)
-    A['c'][768:, 512:] = rgb('#c08a66')
-    L = bake_light(meshes, 1024, (.62, .36, .22), sss=.010, radius=(1, .55, .35), ground=(.62, .30, .12))
-    finish('tuna', meshes, dict(base=srgb(lin(A['c']) * np.clip(L * 1.22, .22, 1.12)), normal=A['n'], rough=A['r']), specular=.5)
+        cover = H > .0006; COL = fill_empty(COL, ~cover)
+        S = Patch(lambda x, y: np.where(H > .0006, -1., 1.), size, px, (cx / 1024, cy / 1024, px / 1024))
+        H = .046 * np.tanh(H / .046); me, det = melt_mesh(S, ndi.gaussian_filter(H, .7), .0082 if px == 512 else .0066, seed, -.006); meshes.append(me)
+        occ = np.clip((ndi.gaussian_filter(H, .0050 / q) - H) / .0075, 0, 1); COL = mix(COL, rgb('#8c6040'), .62 * occ); hi = sstep(.45, 1.0, H / max(np.quantile(H[cover], .97), 1e-3) + .6 * wob)
+        COL = mix(COL, rgb('#a9713f'), .45 * hi * sstep(-.05, .35, wob + .6 * g)); oil = sstep(-.1, .35, fbm(X, Y, 5, 14, 2, seed + 9))
+        sl = (slice(cy, cy + px), slice(cx, cx + px)); A['c'][sl] = np.clip(COL, 0, 1); A['n'][sl] = normal_from_height(det, q, .75); A['r'][sl] = np.clip(.50 - .15 * oil + .08 * g, .28, .7)
+    A['c'][768:, 512:] = rgb('#be9169')
+    L = bake_light(meshes, 1024, (.55, .33, .18), sss=.010, radius=(1, .6, .4), ground=(.62, .34, .14))
+    finish('tuna', meshes, dict(base=srgb(lin(A['c']) * np.clip(L * 1.15, .55, 1.08)), normal=A['n'], rough=A['r']), specular=.5)
 
 ALL = dict(mozzarella=mozzarella, salami=salami, ham=ham, prosciutto=prosciutto, tuna=tuna, gorgonzola=gorgonzola, goat_cheese=goat_cheese, parmesan=parmesan)
 if __name__ == '__main__':

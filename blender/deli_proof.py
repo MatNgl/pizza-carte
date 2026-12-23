@@ -70,6 +70,12 @@ if __name__ == '__main__':
     obs, z0 = on_pizza(name); n = len(obs); rad = .27 if name == 'salami' else {3: .36, 4: .37}.get(n, .44)
     for i, o in enumerate(obs):
         o.rotation_mode = 'XYZ'; a = 2 * math.pi * (i + .5) / n + .15; o.location = (rad * math.cos(a), rad * math.sin(a), z0); o.rotation_euler = (0, 0, i * 1.3)
+    if mode == 'low':                                            # 10 degrees above a flat ground: nothing may hover
+        for o in [o for o in bpy.data.objects if o.type == 'MESH' and o not in obs]: bpy.data.objects.remove(o)
+        bpy.ops.mesh.primitive_plane_add(size=20); m = bpy.data.materials.new('g'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (.70, .45, .2, 1); bpy.context.object.data.materials.append(m)
+        x = 0
+        for o in obs: w = o.dimensions[0]; o.rotation_euler = (0, 0, 0); o.location = (x + w / 2, 0, 0); x += w + .04
+        world(hd, .85, 1.0); sun(2.6); camera((x / 2, 0, .02), x * 85 / 36 * 1.02, 10, 0, 85); render(f'{OUT}/{name}_low.png', 1200, 220, 16); sys.exit()
     world(hd, .85, 1.0); sun(2.6)
     if mode == 'wide': camera((0, -.03, .05), 4.35, 46, 14, 85)
     else:

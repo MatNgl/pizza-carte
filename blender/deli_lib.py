@@ -278,7 +278,8 @@ def bake_light(meshes, full, albedo, sss=0., radius=(1, .6, .4), ground=(.45, .1
         acc = acc + a.reshape(res, res, 4)[..., :3] / len(sides)
         for o in list(bpy.context.scene.objects): bpy.data.objects.remove(o)
     L = acc / np.maximum(np.asarray(albedo), 1e-3)
-    L = fill_empty(L, L.sum(-1) < 1e-3); L = ndi.median_filter(L, size=(3, 3, 1))
+    void = L.sum(-1) < 1e-3; L = L / np.percentile(L[~void], 88, axis=0)      # neutral white point per channel: no grey or blue cast
+    L = fill_empty(L, void); L = ndi.median_filter(L, size=(3, 3, 1))
     L = ndi.gaussian_filter(L, (blur, blur, 0))
     if up > 1: L = np.stack([ndi.zoom(L[..., c], up, order=1, grid_mode=True, mode='nearest') for c in range(3)], -1)
     return np.clip(L, 0, 1.25)
@@ -353,13 +354,6 @@ def bend(P, slope, n=140):
 # ------------------------------------------------------------------ melted patches (free outline: tongues, strands, holes)
 def smin(a, b, k):
     h = np.clip(.5 + .5 * (b - a) / k, 0, 1); return b + (a - b) * h - k * h * (1 - h)
-
-def capsule(X, Y, a, b, r0, r1, sag=0.):
-    """Distance to a tapered, slightly curved strand from a to b."""
-    a, b = np.array(a, float), np.array(b, float); d = b - a; L = np.hypot(*d); d = d / L; px, py = X - a[0], Y - a[1]
-    t = np.clip((px * d[0] + py * d[1]) / L, 0, 1); o = -px * d[1] + py * d[0] - sag * L * 4 * t * (1 - t)
-    al = px * d[0] + py * d[1]; e = np.maximum(np.maximum(-al, al - L), 0)
-    return np.hypot(o, e) - (r0 + (r1 - r0) * t)
 
 class Patch(Sheet):
     def __init__(self, sd_fn, size, res, cell):
