@@ -8,13 +8,13 @@ import { createPrice } from './price.js';
 
 const REST_W = 560, OPEN_W = 800;
 
-export function createMenu({ onPick, onPeek, onPin, reduced }) {
+export function createMenu({ onPick, reduced }) {
   const rows = PIZZAS.map((pizza) => {
     const name = h('span', { class: 'row__name' }, pizza.name);
     const price = createPrice('row__price');
     const line = h('span', { class: 'row__line' }, h('span', {}, ingredientLine(pizza)));
     const btn = h('button', { type: 'button', class: 'row__btn' }, h('span', { class: 'row__head' }, name, price.el), line);
-    const more = h('div', { class: 'row__more' }, h('div', {}, createIngredients(pizza, { onPeek, onPin })));
+    const more = h('div', { class: 'row__more' }, h('div', {}, createIngredients(pizza)));
     const el = h('li', { class: 'row' }, btn, more);
     btn.addEventListener('click', (e) => onPick(pizza.id, e));
     return { pizza, el, btn, name, price, more, k: 0, wdth: 100 };

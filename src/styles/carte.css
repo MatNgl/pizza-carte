@@ -102,11 +102,8 @@ ol, ul { list-style: none; }
 .price__now.is-out { position: absolute; left: 0; top: 0; }
 
 /* ---------- ingrédients ---------- */
-.ings { display: flex; flex-wrap: wrap; }
-.ing { display: inline-flex; align-items: center; font-weight: 500; white-space: nowrap; }
-.ing span { padding: .16em .3em; margin: 0 -.3em; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); text-underline-offset: .32em; }
-.ing.is-lit span, .ing[aria-pressed="true"] span { background: var(--ink); color: var(--panel); text-decoration-color: transparent; }
-.ing:focus-visible { outline-offset: 0; }
+.ings { list-style: none; font-weight: 500; line-height: 1.4; text-wrap: pretty; }
+.ings li { display: inline; }
 
 /* ---------- la carte ---------- */
 .menu:focus { outline: none; }
@@ -126,7 +123,7 @@ ol, ul { list-style: none; }
 .row__more { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows .42s cubic-bezier(.2,.8,.2,1), opacity .2s, visibility 0s .42s; }
 .row__more > div { overflow: hidden; min-height: 0; margin: 0 -6px; padding: 0 6px; }
 .is-open .row__more { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows .55s cubic-bezier(.2,.8,.2,1), opacity .3s .12s, visibility 0s; }
-.menu .ings { gap: 0 18px; font-size: clamp(17px, 1.08vw, 22px); padding-top: 6px; }
+.menu .ings { font-size: clamp(17px, 1.08vw, 22px); padding-top: 6px; }
 @media (hover: hover) {
   .row:not(.is-open) .row__btn:hover .row__name { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .12em; }
 }
@@ -149,7 +146,6 @@ ol, ul { list-style: none; }
 .is-wide .menu__foot { padding: clamp(6px, 1.2dvh, 14px) 0 clamp(10px, 1.8dvh, 20px); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; }
 .is-wide .row__btn { padding: clamp(3px, .6dvh, 10px) 0; }
 .is-wide .row__btn:focus-visible { outline-offset: 2px; }
-.is-wide .menu .ing { min-height: 30px; }
 .is-wide .row__more .ings { padding: 0 0 4px; }
 .is-wide .card { display: none; }
 
@@ -219,10 +215,8 @@ html:not(.is-wide) .pane--edge { left: 0; right: 0; top: 0; --dir: to top; --sof
 .stack > .is-on { visibility: visible; }
 .info__head .stack { justify-items: end; align-items: baseline; }
 .info__price { font-weight: 700; font-stretch: 84%; font-size: clamp(20px, 5.6vw, 32px); line-height: 1.12; }
-.info__ings { padding-top: 8px; }
-.info .ings { font-size: clamp(14px, 4.1vw, 20px); line-height: 1.2; align-content: flex-start; min-height: 64px; }
-.info .ing { min-height: 32px; }
-.info .ing.is-lit span, .info .ing[aria-pressed="true"] span { background: var(--fg); color: var(--bg); }
+/* toujours la place de deux lignes : le panneau garde la même hauteur pour les huit pizzas */
+.info__ings { padding-top: 8px; font-size: clamp(14px, 4.1vw, 20px); min-height: calc(2.8em + 8px); }
 
 .card {
   position: fixed; left: 0; right: 0; bottom: 0; color: var(--ink); transition: color .25s; will-change: transform;
@@ -241,7 +235,6 @@ html:not(.is-wide) .row__btn { padding: 5px 0; min-height: 44px; }
 /* dans le tiroir, la pizza choisie garde sa ligne d’ingrédients : les huit tiennent presque d’un regard */
 html:not(.is-wide) .row__more { display: none; }
 html:not(.is-wide) .is-open .row__line { grid-template-rows: 1fr; opacity: 1; }
-html:not(.is-wide) .menu .ing { min-height: 44px; }
 html:not(.is-wide) .row__line { font-size: clamp(13px, 3.5vw, 18px); line-height: 1.25; }
 html:not(.is-wide) .row__line > span { padding-top: 2px; }
 html:not(.is-wide) .menu__foot { padding: 14px 0 calc(18px + var(--safe-b)); }

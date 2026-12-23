@@ -21,7 +21,7 @@ const N = PIZZAS.length;
 export const loop = (i) => ((i % N) + N) % N;
 const around = (d) => { const v = loop(d); return v > N / 2 ? v - N : v; };
 
-export function createCard({ onStep, onPeek, onPin, reduced }) {
+export function createCard({ onStep, reduced }) {
   const prev = h('button', { type: 'button', class: 'step', 'aria-label': 'Pizza précédente', onclick: () => onStep(-1) }, arrow(-1));
   const next = h('button', { type: 'button', class: 'step', 'aria-label': 'Pizza suivante', onclick: () => onStep(1) }, arrow(1));
   const slot = h('div', { class: 'card__mode' });
@@ -31,7 +31,7 @@ export function createCard({ onStep, onPeek, onPin, reduced }) {
   const prices = PIZZAS.map((p) => ({ p, view: createPrice('info__price') }));
   const title = h('h2', { class: 'vh' });
   const names = h('div', { class: 'names', 'aria-hidden': 'true' }, ...PIZZAS.map((p) => h('span', {}, p.name)));
-  const ings = h('div', { class: 'stack info__ings' }, ...PIZZAS.map((p) => createIngredients(p, { onPeek, onPin })));
+  const ings = h('div', { class: 'stack info__ings' }, ...PIZZAS.map((p) => createIngredients(p)));
   const info = h('section', { class: 'info', 'aria-label': 'Pizza choisie' }, title,
     h('div', { class: 'info__head' }, names, h('div', { class: 'stack' }, ...prices.map(({ view }) => h('div', {}, view.el)))), ings);
 
@@ -57,14 +57,14 @@ export function createCard({ onStep, onPeek, onPin, reduced }) {
     }));
   }
   const px = (n) => parseFloat(getComputedStyle(n).fontSize);
-  /** deux lignes au plus, sans rien couper : on resserre le corps, puis l’espacement, puis la chasse */
+  /** deux lignes au plus, sans rien couper : on resserre le corps, puis la chasse */
   function fitIngredients(g) {
-    const lines = () => new Set([...g.children].map((c) => c.offsetTop)).size;
-    const at = (size, gap, wdth) => { g.style.fontSize = size + 'px'; g.style.columnGap = gap + 'px'; g.style.fontStretch = wdth + '%'; return lines() <= 2; };
+    const lines = () => Math.round(g.offsetHeight / parseFloat(getComputedStyle(g).lineHeight));
+    const at = (size, wdth) => { g.style.fontSize = size + 'px'; g.style.fontStretch = wdth + '%'; return lines() <= 2; };
     g.style.fontSize = '';
     const max = px(g);
-    for (let f = max; f >= 13; f -= 0.5) if (at(f, 14, 100)) return;
-    for (const [gap, wdth] of [[10, 100], [9, 94], [9, 88], [8, 82], [8, 75]]) if (at(13, gap, wdth)) return;
+    for (let f = max; f >= 13; f -= 0.5) if (at(f, 100)) return;
+    for (let wdth = 96; wdth >= 75; wdth -= 3) if (at(13, wdth)) return;
   }
 
   return {

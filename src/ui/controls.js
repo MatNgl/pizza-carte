@@ -1,5 +1,5 @@
 // Commandes partagées entre bureau et mobile : elles n’existent qu’une fois et changent de parent.
-import { h } from './format.js';
+import { h, ingredientLabels } from './format.js';
 import { RESTAURANT } from '../data/pizzas.js';
 
 export function createBrand() {
@@ -37,15 +37,9 @@ export function createTools({ onLayers }) {
   };
 }
 
-/** Ingrédients interactifs : survol et focus éclairent, un appui garde l’ingrédient allumé. */
-export function createIngredients(pizza, { onPeek, onPin }) {
-  const buttons = pizza.ing.map((ing) => h('button', {
-    type: 'button', class: 'ing', 'data-ing': ing.id, 'aria-pressed': 'false',
-    onpointerenter: (e) => e.pointerType === 'mouse' && onPeek(ing.id),
-    onpointerleave: (e) => e.pointerType === 'mouse' && onPeek(null),
-    onfocus: (e) => e.target.matches(':focus-visible') && onPeek(ing.id),
-    onblur: () => onPeek(null),
-    onclick: () => onPin(ing.id),
-  }, h('span', {}, ing.label)));
-  return h('ul', { class: 'ings', 'aria-label': `Ingrédients de la ${pizza.name}` }, ...buttons.map((b) => h('li', {}, b)));
+/** même écriture que dans la liste : une phrase séparée par des virgules */
+export function createIngredients(pizza) {
+  const last = pizza.ing.length - 1;
+  return h('ul', { class: 'ings', role: 'list', 'aria-label': `Ingrédients de la ${pizza.name}` },
+    ...ingredientLabels(pizza).flatMap((t, i) => [h('li', {}, i < last ? `${t},` : t), ' ']));
 }

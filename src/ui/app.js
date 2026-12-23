@@ -24,7 +24,7 @@ function readHash() {
   return { id: pizzaById(id) ? id : null, mode: mode === 'emporter' ? 'box' : 'table' };
 }
 const first = readHash();
-const state = { id: first.id ?? PIZZAS[0].id, mode: first.mode, exploded: false, pin: null };
+const state = { id: first.id ?? PIZZAS[0].id, mode: first.mode, exploded: false };
 const writeHash = () => history.replaceState(null, '', `#${state.id}${state.mode === 'box' ? '/emporter' : ''}`);
 
 /* ---------- structure ---------- */
@@ -44,8 +44,8 @@ const front = h('div', { class: 'front' }, h('i', { class: 'pane pane--main tint
 const glass = ['main', 'edge'].map((n) => h('i', { class: `pane pane--${n} glass`, 'aria-hidden': 'true' }));
 const frontRoot = h('div', { class: 'fronts' }, front);
 
-const menu = createMenu({ onPick: pick, onPeek: peek, onPin: pin, reduced });
-const card = createCard({ onStep: step, onPeek: peek, onPin: pin, reduced });
+const menu = createMenu({ onPick: pick, reduced });
+const card = createCard({ onStep: step, reduced });
 const panel = createPanel({ root, card, menu, strip, brand, isWide, reduced,
   onPlace: (t) => followPanel(t),
   onAt: (at) => {
@@ -168,9 +168,8 @@ function showOnStage() {
 
 function select(id, { origin, handle } = {}) {
   if (id === state.id) return;
-  state.id = id; state.pin = null;
+  state.id = id;
   if (state.exploded) { state.exploded = false; setLayers(); stage?.setExploded(false); }
-  markIngredient(null); stage?.highlight(null);
   const p = pizzaById(id);
   if (handle) handle.commit();
   else wash.run(p, origin ?? (isWide() ? mid(menu.row(id).btn) : centre()), paintFront, { enter: !booting });
@@ -218,17 +217,6 @@ function replay() {
   if (!gsap.isTweening(wash.current)) wash.enter();
   still3d(true);
 }
-
-/* ---------- ingrédients ---------- */
-function markIngredient(id) {
-  for (const b of document.querySelectorAll('main .ing, .menu .ing')) {
-    const own = b.closest('.is-on, .is-open');
-    b.classList.toggle('is-lit', !!own && b.dataset.ing === id);
-    b.setAttribute('aria-pressed', !!own && b.dataset.ing === state.pin);
-  }
-}
-function peek(id) { const v = id ?? state.pin; markIngredient(v); stage?.highlight(v); }
-function pin(id) { state.pin = state.pin === id ? null : id; markIngredient(state.pin); stage?.highlight(state.pin); }
 
 /* ---------- mobile : glisser le panneau ---------- */
 function bindSwipe(el) {
@@ -396,7 +384,6 @@ async function startStage() {
       if (e.code === 'load' || e.code === 'context-lost') { opened(); standIn = true; still3d(); }
     });
     stage.on('restored', () => { standIn = false; still.hidden = true; });
-    stage.on('hover', (e) => { const id = typeof e === 'string' ? e : e?.ingredient ?? e?.ing ?? e?.id ?? null; markIngredient(id ?? state.pin); });
     stage.on('phase', (e) => { if ((e?.phase ?? e?.name ?? e) === 'base') { started = true; opened(); setTimeout(() => wash.thud(), 640); } });
     stage.on('settled', () => { started = true; opened(); });
     stage.setInsets(geometry().insets); limitZoom();

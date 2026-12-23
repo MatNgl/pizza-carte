@@ -1,5 +1,12 @@
 [
  {
+  "agent": "UI",
+  "pct": 97,
+  "msg": "Les ingrédients ne sont plus cliquables : c’est maintenant du simple texte, séparé par des virgules, sur téléphone comme sur ordinateur, et plus rien ne se met en avant au survol. « Voir les couches » reste identique. Sur téléphone, le panneau est un peu moins haut et la pizza gagne cette place.",
+  "at": "2026-12-23T18:03:50Z",
+  "img": "ui-180350.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 99,
   "msg": "Diavola : spianata plus claire avec ses points de gras, piments fins, basilic refait. Ortolana : légumes grillés posés bien à plat. Margherita, Quattro et Parma réajustées à leurs derniers ingrédients.",
