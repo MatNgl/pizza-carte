@@ -1,5 +1,12 @@
 [
  {
+  "agent": "VEGETAL",
+  "pct": 68,
+  "msg": "Poivrons rôtis rouges et jaunes, et copeaux de truffe noire : les douze végétaux existent maintenant en première version. À améliorer : marbrures de la truffe trop rares, extrémités des poivrons trop arrondies. En calcul : olives et câpres corrigées, puis les nouvelles coupes de champignon.",
+  "at": "2026-12-23T15:58:08Z",
+  "img": "vegetal-155808.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 47,
   "msg": "Diavola : remise à jour avec les derniers ingrédients améliorés.",

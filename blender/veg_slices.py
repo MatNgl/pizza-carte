@@ -162,11 +162,11 @@ def eggplant_slice(r, seed, mid, ang, th=.026, sx=1., sy=1.):
         n = fbm(X, Y, 11, seed, 4); n1 = fbm(X, Y, 42, seed + 4, 4); fine = fbm(X, Y, 170, seed + 5, 3)
         d, _, _ = worley(X + .002 * n1, Y, 1 / .0062 ** 2, seed + 3); pore = 1 - sstep(.0, .0028, d[..., 1] - d[..., 0])
         sd, su = seeds_field(X, Y, S); s1 = sstep(-.02, .25, sd); halo = sstep(-1.1, 0, sd)
-        flesh = mix(rgb('b98f55'), rgb('dcc08a'), np.clip(.5 + .8 * n, 0, 1)); wet = sstep(.0, .5, fbm(X, Y, 8, seed + 9, 3)); flesh = mix(flesh, rgb('8c5f2c'), .62 * wet)
+        flesh = mix(rgb('c9a468'), rgb('ead3a0'), np.clip(.5 + .8 * n, 0, 1)); wet = sstep(.0, .5, fbm(X, Y, 8, seed + 9, 3)); flesh = mix(flesh, rgb('a07238'), .50 * wet)
         flesh = mix(flesh, rgb('7d5326'), .42 * halo); flesh = mix(flesh, rgb('5b3412'), .75 * s1); flesh = mix(flesh, rgb('9b7340'), .25 * pore)
         g, gh = grill(X, Y, ang if c.side == 'top' else ang + 1.4, r * .54, r * .08, r * .078, seed + 30)
         toast = np.clip(.55 * sstep(-.1, .7, fbm(X, Y, 9, seed + 12, 4)) + .5 * gh + .5 * sstep(.03, .0, D + .008 * n), 0, 1)
-        col = mix(flesh, rgb('8a4f1c'), .72 * toast); col = mix(col, rgb('4a230c'), .85 * sstep(.15, .7, g)); col = mix(col, rgb('1a0d08'), .82 * sstep(.55, 1, g + .2 * n1))
+        col = mix(flesh, rgb('94591f'), .56 * toast); col = mix(col, rgb('4a230c'), .85 * sstep(.15, .7, g)); col = mix(col, rgb('1a0d08'), .82 * sstep(.55, 1, g + .2 * n1))
         skin = sstep(.0022, -.0012, D + .0014 * n1); sk = mix(rgb('1d0c1c'), rgb('3f1a38'), np.clip(.35 + .8 * n1, 0, 1)); col = mix(col, rgb('6b3a34'), .55 * sstep(.007, .001, D + .002 * n1)); col = mix(col, sk, skin)
         col = col * (1 + .06 * fine[..., None])
         h = .0042 * n + .0014 * n1 + .0003 * fine - .0010 * pore - .0012 * halo + .0014 * s1 - .0034 * g + .0026 * np.exp(-((D - .002) / .004) ** 2)
@@ -182,15 +182,15 @@ def eggplant():
 
 # ================================================================= truffle
 def truffle_shaving(r, seed, mid, sx=1., sy=1., th=.0062):
-    cont = blob(r, 220, .13, seed, sx, sy, 1.5); q = fbm(cont[:, 0], cont[:, 1], 60, seed + 1, 3) * .0035; cont = cont * (1 + (q / r)[:, None])
+    cont = blob(r, 220, .08, seed, sx, sy, 1.5); q = fbm(cont[:, 0], cont[:, 1], 60, seed + 1, 3) * .0035; cont = cont * (1 + (q / r)[:, None])
     def paint(c):
         X, Y, D = c.X, c.Y, c.D
         wx = X + .020 * fbm(X, Y, 11, seed + 2, 3); wy = Y + .020 * fbm(X, Y, 11, seed + 7, 3)
         n = fbm(X, Y, 14, seed, 4); n1 = fbm(X, Y, 60, seed + 4, 4); fine = fbm(X, Y, 220, seed + 5, 3)
-        a = np.abs(fbm(wx, wy, 13, seed + 10, 3)); b = np.abs(fbm(wx + .3, wy, 24, seed + 13, 3)); wid = .035 * (1 + .9 * n)
-        v1 = sstep(wid * 1.6, wid * .25, a); v2 = .75 * sstep(.05, .008, b) * sstep(.25, -.2, n2(X, Y, 16, seed + 3)); v = np.maximum(v1, v2)
+        a = np.abs(fbm(wx, wy, 21, seed + 10, 3)); b = np.abs(fbm(wx + .3, wy, 40, seed + 13, 3)); wid = .062 * (1 + .9 * n)
+        v1 = sstep(wid * 1.6, wid * .25, a); v2 = .70 * sstep(.085, .015, b) * sstep(.45, -.15, n2(X, Y, 14, seed + 3)); v = np.maximum(v1, v2)
         fade = sstep(.004, .016, D + .004 * n1); v = v * (.35 + .65 * fade)
-        flesh = mix(rgb('1f1510'), rgb('453023'), np.clip(.5 + .6 * n + .35 * n1, 0, 1)); sp = sstep(.35, .7, fbm(X, Y, 120, seed + 21, 2)); flesh = mix(flesh, rgb('5d4433'), .45 * sp)
+        flesh = mix(rgb('2a1c15'), rgb('553c2c'), np.clip(.5 + .6 * n + .35 * n1, 0, 1)); sp = sstep(.35, .7, fbm(X, Y, 120, seed + 21, 2)); flesh = mix(flesh, rgb('5d4433'), .45 * sp)
         col = mix(flesh, rgb('8d7257'), .6 * sstep(.0, .6, v)); col = mix(col, rgb('d9c6a6'), .85 * sstep(.45, 1, v + .15 * n1))
         rind = sstep(.0055, .001, D + .0025 * n1); col = mix(col, mix(rgb('0e0a08'), rgb('251a13'), np.clip(.5 + n1, 0, 1)), rind * .95); col = col * (1 + .10 * fine[..., None])
         h = .0004 * n1 + .00022 * fine + .0004 * v + rind * (.0012 * n1 + .0008 * fbm(X, Y, 110, seed + 8, 3))
@@ -198,9 +198,9 @@ def truffle_shaving(r, seed, mid, sx=1., sy=1., th=.0062):
     return Slab(cont, paint, th=th, mid=mid, ds=.0098, rim=.4, rows=1, follow=True, kbot=.62, margin=.012)
 
 def truffle():
-    a = truffle_shaving(.118, 3, wavy(21, .020, 5, bowx=2.2, bowy=-.8, dirn=.3), sx=1.12, sy=.92)
+    a = truffle_shaving(.118, 3, wavy(21, .020, 5, bowx=1.5, bowy=-.6, dirn=.3), sx=1.12, sy=.92)
     b = truffle_shaving(.102, 7, wavy(17, .018, 6, bowx=3.0, bowy=.4, dirn=1.2), sx=.95, sy=1.08)
-    c = truffle_shaving(.128, 12, wavy(11, .026, 5, bowx=-1.6, bowy=2.4, dirn=.8), sx=1.02, sy=.90)
+    c = truffle_shaving(.128, 12, wavy(11, .019, 5, bowx=-1.2, bowy=1.6, dirn=.8), sx=1.02, sy=.90)
     d = truffle_shaving(.090, 18, wavy(19, .016, 7, bowx=4.0, bowy=.5, dirn=-.4), sx=1.15, sy=.9)
     bake('truffle', {'a': [a], 'b': [b], 'c': [c], 'd': [d]}, ao_dist=.06, ior_level=.4)
 
