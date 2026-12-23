@@ -1,5 +1,12 @@
 [
  {
+  "agent": "VEGETAL",
+  "pct": 20,
+  "msg": "Premiers végétaux : basilic frais (trois feuilles et un petit bouquet) et champignons de Paris rôtis. À corriger : bord des feuilles un peu épais, taches brunes des champignons trop nettes. Les dix autres légumes suivent.",
+  "at": "2026-12-23T15:03:49Z",
+  "img": "vegetal-150349.webp"
+ },
+ {
   "agent": "ENGINE",
   "pct": 55,
   "msg": "La Margherita s’affiche avec les vrais modèles : pâte, mozzarella, basilic. Couleurs et reflets recalés sur une photo de référence, farine réduite à un anneau bas au bord de la pâte, vapeur en fines volutes au-dessus de la pizza. Les pizzas dont des ingrédients manquent, et la boîte, gardent des formes provisoires.",
