@@ -1,5 +1,12 @@
 [
  {
+  "agent": "UI",
+  "pct": 93,
+  "msg": "Vos retours sont intégrés : « Rejouer », « Réduire », « Toute la carte » et les petites phrases sont retirés. Nom entier et prix à gauche, ingrédients à droite, panneau plus court. Le trait tire une seule feuille : vers le haut toute la carte, vers le bas la pizza en plein écran. La pizza ne passe plus sur le texte, « Voir les couches » est sur fond flou, le grand « Margherita » du fond est corrigé. À vérifier sur votre iPhone : la couleur derrière l’heure et la batterie.",
+  "at": "2026-12-23T17:10:17Z",
+  "img": "ui-171017.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 86,
   "msg": "Margherita recalculée avec sa nouvelle mozzarella fondue : les taches grises disparaissent.",

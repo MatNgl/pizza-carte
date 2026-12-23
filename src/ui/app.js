@@ -1,11 +1,11 @@
 import { gsap } from 'gsap';
-import { PIZZAS, TAKEAWAY_DISCOUNT, pizzaById } from '../data/pizzas.js';
+import { PIZZAS, pizzaById } from '../data/pizzas.js';
 import { clamp, euros, h, lerp, priceOf } from './format.js';
 import { setTokens, TOKENS } from './palette.js';
 import { createWash } from './wash.js';
 import { createMenu } from './menu.js';
 import { createCard } from './card.js';
-import { createDrawer } from './drawer.js';
+import { createPanel } from './panel.js';
 import { createLoader } from './loader.js';
 import { createPrice } from './price.js';
 import { createBrand, createMode, createTools } from './controls.js';
@@ -31,27 +31,32 @@ const writeHash = () => history.replaceState(null, '', `#${state.id}${state.mode
 const canvas = document.getElementById('scene');
 const sheets = h('div', { class: 'sheets', 'aria-hidden': 'true' });
 const still = h('img', { class: 'still', alt: '', hidden: true, decoding: 'async' });
+const under = h('div', { class: 'under' }, still); // attente et image fixe, sous le canvas
 const live = h('p', { class: 'vh', 'aria-live': 'polite' });
 
 const brand = createBrand();
 const mode = createMode((m) => setMode(m));
-const tools = createTools({ onLayers: () => setExploded(!state.exploded), onReplay: replay });
+const tools = createTools({ onLayers: () => layersAction() });
 const price = createPrice('strip__price');
-const note = h('p', { class: 'strip__note' });
-const meta = h('p', { class: 'strip__meta' });
-const facts = h('div', { class: 'strip__facts' }, price.el, h('div', {}, note, meta));
 const strip = h('div', { class: 'strip' });
-const front = h('div', { class: 'front' }, strip);
+const front = h('div', { class: 'front' }, h('i', { class: 'lip' }), strip);
 const frontRoot = h('div', { class: 'fronts' }, front);
 
 const menu = createMenu({ onPick: pick, onPeek: peek, onPin: pin, reduced });
-const card = createCard({ onStep: step, onPeek: peek, onPin: pin, onOpen: (from) => drawer.show(from), onLayers: () => setExploded(!state.exploded), onToggle: () => snapPanel(!panel.mini), reduced });
-const main = h('main', {}, frontRoot, card.el);
-const drawer = createDrawer({ menu, others: [main], isWide, reduced, onOpened: () => { menu.measure(); menu.reveal(state.id); } });
+const card = createCard({ onStep: step, onPeek: peek, onPin: pin, reduced });
+const panel = createPanel({ root, scene: [canvas, under], card, menu, strip, brand, isWide, reduced,
+  onPlace: (t) => followPanel(t),
+  onAt: (at) => {
+    paintTheme(); limitZoom();
+    if (at === 'menu') stage?.pause(); else stage?.resume(); // cachée, la 3D se repose
+    if (at !== 'full' && zoomed) stage?.resetView?.();
+    if (at === 'menu') menu.reveal(state.id, true);
+  } });
+const main = h('main', {}, frontRoot, card.el, panel.grip);
 
 canvas.before(sheets);
-canvas.after(still);
-document.getElementById('app').replaceWith(main, drawer.scrim, menu.el, live);
+canvas.before(under);
+document.getElementById('app').replaceWith(main, menu.el, live);
 
 /* ---------- géométrie réelle ---------- */
 // un peu d’air autour de la pizza : les lettres géantes doivent rester lisibles derrière elle
@@ -59,20 +64,19 @@ const air = (i, W, H, k) => {
   const a = Math.round(Math.min(W - i.left - i.right, H - i.top - i.bottom) * k);
   return { top: i.top + a, right: i.right + a, bottom: i.bottom + a, left: i.left + a };
 };
-const panel = { mini: false, o: 0, t: 0 }; // position du panneau mobile, gardée d’une pizza à l’autre
-let geos = null; // { full, mini } sur mobile, { full } sur grand écran
-const geometry = () => { geos ??= measureGeometry(); return (panel.mini && geos.mini) || geos.full; };
+let geos = null; // { card, full } sur mobile, { card } sur grand écran
+const geometry = () => { geos ??= measureGeometry(); return (panel.at === 'full' && geos.full) || geos.card; };
 function measureGeometry() {
   const W = window.innerWidth, H = window.innerHeight;
   if (isWide()) {
     const left = menu.el.offsetWidth, sh = strip.offsetHeight;
-    return { full: { wide: true, stage: { left, top: 0, width: W - left, height: H }, big: { top: 0, bottom: H - sh - 6 },
+    return { card: { wide: true, stage: { left, top: 0, width: W - left, height: H }, big: { top: 0, bottom: H - sh - 6 },
       insets: air({ top: 0, right: 0, bottom: sh, left }, W, H, 0.055) } };
   }
-  const bh = brand.offsetHeight, th = tools.el.offsetHeight, qh = card.quiet.offsetHeight;
-  const at = (big, bottom) => ({ wide: false, stage: { left: 0, top: 0, width: W, height: H }, big: { top: bh + 4, bottom: H - big },
-    insets: air({ top: bh, right: 0, bottom, left: 0 }, W, H, 0.02) });
-  return { full: at(card.full + th + 2, card.full + Math.round(th * 0.8)), mini: at(qh + 2, qh) };
+  const bh = brand.offsetHeight, ch = card.el.offsetHeight, qh = card.quiet.offsetHeight;
+  const at = (b, gap) => ({ wide: false, stage: { left: 0, top: 0, width: W, height: H }, big: { top: bh + 4, bottom: H - b - 8 },
+    insets: air({ top: bh, right: 0, bottom: b + gap, left: 0 }, W, H, 0.02) });
+  return { card: at(ch, 10), full: at(qh, 4) };
 }
 /** place l’attente et l’image fixe au centre de la zone libre */
 function centre(i = geometry().insets) {
@@ -85,58 +89,46 @@ function centre(i = geometry().insets) {
 const wash = createWash({ sheets, frontRoot, front, geometry, reduced });
 
 let wasWide = null, sizeKey = '';
-const keyOf = () => [menu.el.offsetWidth, strip.offsetHeight, card.el.offsetHeight, card.quiet.offsetHeight, window.innerWidth, window.innerHeight].join();
+const keyOf = () => [menu.el.offsetWidth, strip.offsetHeight, card.el.offsetHeight, card.quiet.offsetHeight, brand.offsetHeight, window.innerWidth, window.innerHeight].join();
 function layout() {
   const wide = isWide();
   if (wide !== wasWide) {
     wasWide = wide;
     root.classList.toggle('is-wide', wide);
-    if (wide) { menu.el.prepend(brand); menu.el.append(menu.foot); strip.append(facts, tools.el, mode.el); card.quiet.remove(); strip.inert = false; strip.style.opacity = ''; }
-    else { front.prepend(brand); front.append(card.quiet); menu.scroll.append(menu.foot); strip.inert = panel.mini; strip.append(tools.el); card.slot.append(mode.el); facts.remove(); }
+    if (wide) {
+      panel.leave(); card.quiet.remove();
+      menu.el.prepend(brand); menu.el.append(menu.foot); strip.append(price.el, tools.el, mode.el);
+    } else {
+      front.prepend(brand); front.append(card.quiet); menu.scroll.append(menu.foot);
+      strip.append(tools.el); card.slot.append(mode.el); price.el.remove();
+    }
   }
-  drawer.layout();
+  if (!wide) panel.measure();
   menu.measure(); card.measure();
+  if (!wide) panel.measure();
   geos = null; geometry(); centre();
-  gsap.killTweensOf(panel);
-  if (wide) { root.style.setProperty('--card-h', '0px'); stage?.setInsets(geometry().insets); }
-  else { setPanel(panel.mini ? card.travel : 0); card.hold(panel.mini ? 'quiet' : 'card'); }
+  if (wide) { root.style.setProperty('--menu-w', menu.el.offsetWidth + 'px'); stage?.setInsets(geometry().insets); }
+  else panel.settle();
   wash.refit();
+  paintTheme(); limitZoom();
   sizeKey = keyOf();
 }
 
-/* ---------- panneau mobile : normal, plein écran, et tout le trajet entre les deux ---------- */
-function setPanel(o) {
-  const t = clamp(o / card.travel, 0, 1), { full, mini } = geos;
-  panel.o = o; panel.t = t;
-  root.style.setProperty('--card-h', card.place(o, t).toFixed(1) + 'px');
-  root.style.setProperty('--open', t.toFixed(3));
-  brand.classList.toggle('is-bare', t > 0.55);
-  strip.style.opacity = clamp(1 - t * 2, 0, 1);
-  wash.blend(full, mini, t);
-  const i = Object.fromEntries(Object.keys(full.insets).map((k) => [k, lerp(full.insets[k], mini.insets[k], t)]));
-  centre(i); stage?.setInsets(i); // la pizza grandit sous le doigt
+/** t : 0 panneau normal, 1 plein écran. La pizza et les lettres géantes suivent le doigt */
+function followPanel(t) {
+  const { card: a, full: b } = geos;
+  wash.blend(a, b, t);
+  const i = Object.fromEntries(Object.keys(a.insets).map((k) => [k, lerp(a.insets[k], b.insets[k], t)]));
+  centre(i); stage?.setInsets(i);
 }
-function snapPanel(mini, v = 0) {
-  if (isWide()) return;
-  panel.mini = mini; paintTheme();
-  card.hold(mini ? 'quiet' : 'card'); strip.inert = mini;
-  const o = mini ? card.travel : 0;
-  gsap.killTweensOf(panel);
-  if (reduced() || Math.abs(panel.o - o) < 0.5) return setPanel(o);
-  gsap.to(panel, { o, duration: clamp(0.6 - Math.abs(v) * 0.12, 0.34, 0.6), ease: 'power3.out', onUpdate: () => setPanel(panel.o) });
-}
+/** dans le panneau normal, la pizza ne grossit qu’un peu ; en plein écran, librement */
+const limitZoom = () => stage?.setZoomLimit?.(isWide() || panel.at === 'full' ? 2.6 : 1.2);
 
 /* ---------- peinture ---------- */
 function paintFront() {
   const p = pizzaById(state.id);
   setTokens(front, p.id);
   price.set(priceOf(p, state.mode));
-  paintNote();
-}
-function paintNote() {
-  const p = pizzaById(state.id), off = euros(TAKEAWAY_DISCOUNT);
-  note.textContent = p.note;
-  meta.textContent = [...p.tags, state.mode === 'box' ? `${off} de moins que sur place` : `${off} de moins à emporter`].join('. ');
 }
 function paintPage() {
   const p = pizzaById(state.id);
@@ -144,9 +136,13 @@ function paintPage() {
   paintTheme();
   document.title = `${p.name}, ${euros(priceOf(p, state.mode))} | Brace Viva`;
 }
+/** la couleur qui touche le haut de l’écran déborde sous la barre d’état du téléphone.
+    Safari iOS ignore un theme-color modifié sur place : on remplace le nœud, et le fond de page suit */
 function paintTheme() {
-  const t = TOKENS[state.id];
-  document.querySelector('meta[name="theme-color"]').content = isWide() || panel.mini ? t.stage : t.panel;
+  const t = TOKENS[state.id], c = isWide() || panel.at === 'full' ? t.stage : t.panel;
+  root.style.background = document.body.style.background = c;
+  const old = document.querySelector('meta[name="theme-color"]');
+  if (old?.content !== c) { old?.remove(); document.head.append(h('meta', { name: 'theme-color', content: c })); }
 }
 function announce() {
   const p = pizzaById(state.id);
@@ -155,7 +151,7 @@ function announce() {
 
 /* ---------- actions ---------- */
 const mid = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-const visible = () => (panel.mini ? card.quiet.offsetHeight : card.full);
+const visible = () => panel.height;
 let lastShow = 0, showTimer = 0;
 function showOnStage() {
   if (standIn) { standIn = false; still.hidden = true; }
@@ -170,7 +166,7 @@ function showOnStage() {
 function select(id, { origin, handle } = {}) {
   if (id === state.id) return;
   state.id = id; state.pin = null;
-  if (state.exploded) { state.exploded = false; setLayers(false); stage?.setExploded(false); }
+  if (state.exploded) { state.exploded = false; setLayers(); stage?.setExploded(false); }
   markIngredient(null); stage?.highlight(null);
   const p = pizzaById(id);
   if (handle) handle.commit();
@@ -182,13 +178,13 @@ function select(id, { origin, handle } = {}) {
 }
 
 function pick(id, e) {
-  const wasOpen = drawer.isOpen;
+  const wasOpen = !isWide();
   const btn = menu.row(id).btn;
   const m = mid(btn);
   const origin = e?.clientX || e?.clientY ? { x: e.clientX, y: e.clientY } : m; // clic clavier : centre de la ligne
   if (id === state.id) { if (!wasOpen) replay(); }
   else select(id, { origin });
-  if (wasOpen) drawer.close();
+  if (wasOpen) panel.snap('card');
 }
 
 function step(dir, { focus = false } = {}) {
@@ -202,18 +198,26 @@ function step(dir, { focus = false } = {}) {
 function setMode(m, { roll = true } = {}) {
   if (m === state.mode) return;
   state.mode = m;
-  if (state.exploded) { state.exploded = false; setLayers(false); stage?.setExploded(false); }
+  if (state.exploded) { state.exploded = false; setLayers(); stage?.setExploded(false); }
   mode.set(m); writeHash(); announce();
   roll = roll && !reduced();
   menu.prices(m, roll); card.prices(m, roll);
-  price.set(priceOf(pizzaById(state.id), m), { roll }); paintNote();
+  price.set(priceOf(pizzaById(state.id), m), { roll });
   if (roll) price.el.animate([{ fontStretch: '78%' }, { fontStretch: m === 'box' ? '56%' : '110%', offset: 0.3 }, { fontStretch: '78%' }], { duration: 700, easing: 'ease-out' });
   document.title = document.title.replace(/, [^|]+ \|/, `, ${euros(priceOf(pizzaById(state.id), m))} |`);
   if (stageOn) stage.setMode(m);
 }
 
-const setLayers = (on) => card.layersLabel(tools.set(on));
-function setExploded(on) { state.exploded = on; setLayers(on); stage?.setExploded(on); }
+/* pizza agrandie : le texte se retire, et le même bouton ramène la vue entière */
+let zoomed = false;
+const setLayers = () => tools.set(state.exploded, zoomed);
+function setZoomed(on) {
+  if (zoomed === on) return;
+  zoomed = on; root.classList.toggle('is-zoomed', on); setLayers();
+  card.calm(on);
+}
+const layersAction = () => (zoomed ? stage?.resetView?.() : setExploded(!state.exploded));
+function setExploded(on) { state.exploded = on; setLayers(); stage?.setExploded(on); }
 function replay() {
   if (state.exploded) setExploded(false);
   if (stageOn) stage.replay();
@@ -246,7 +250,7 @@ function bindSwipe(el) {
   };
   el.addEventListener('pointerdown', (e) => {
     if (isWide() || !e.isPrimary || e.button) return;
-    g = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: vibe(), vx: 0, vy: 0, axis: null, id: e.pointerId, scroller: card.scrolls(e.target) };
+    g = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: vibe(), vx: 0, vy: 0, axis: null, id: e.pointerId, dy: 0 };
     block = false;
   });
   el.addEventListener('pointermove', (e) => {
@@ -255,23 +259,17 @@ function bindSwipe(el) {
     if (!g.axis) {
       if (Math.hypot(dx, dy) < 9) return;
       g.axis = Math.abs(dx) > Math.abs(dy) * 1.1 ? 'x' : 'y';
-      if (g.axis === 'x' && g.scroller) { g = null; return; } // la ligne d’ingrédients défile
+      if (g.axis === 'x' && panel.at === 'menu') { g = null; return; }
       // on ne retire que le seuil : un geste vif peut avoir déjà parcouru bien plus
       if (g.axis === 'x') { g.x += Math.sign(dx) * 9; dx = e.clientX - g.x; } else { g.y += Math.sign(dy) * 9; dy = e.clientY - g.y; }
-      if (g.axis === 'y') { gsap.killTweensOf(panel); g.from = panel.o; g.mini = panel.mini; }
+      if (g.axis === 'y') panel.grab();
       if (g.axis === 'x') { wash.settle(); card.set(index(state.id)); }
       el.setPointerCapture(e.pointerId); block = true;
     }
     const now = vibe(), dt = Math.max(1, now - g.t);
     g.vx = 0.6 * g.vx + 0.4 * ((e.clientX - g.lx) / dt); g.vy = 0.6 * g.vy + 0.4 * ((e.clientY - g.ly) / dt);
     g.lx = e.clientX; g.ly = e.clientY; g.t = now;
-    if (g.axis === 'y') {
-      const max = card.travel, o = g.from + dy;
-      setPanel(o > max ? max + (o - max) * 0.2 : Math.max(0, o)); // élastique en bas, tiroir en haut
-      if (o < 0 || g.up) { g.up = true; drawer.pull(Math.max(0, -o)); }
-      g.o = o;
-      return;
-    }
+    if (g.axis === 'y') return panel.drag(dy);
     const f = clamp(-dx / (window.innerWidth * 0.72), -1, 1), dir = Math.sign(f) || 1;
     if (!g.s || g.s.dir !== dir) { g.s?.handle?.drop(g.s.back); g.s = begin(dir); }
     const a = Math.abs(f);
@@ -282,36 +280,54 @@ function bindSwipe(el) {
   const end = (e) => {
     if (!g || e.pointerId !== g.id) return;
     if (vibe() - g.t > 70) g.vx = g.vy = 0; // doigt arrêté avant de lâcher : pas d’élan
-    const { axis, s, f = 0, vx, vy, o = 0, up, mini } = g;
+    const { axis, s, f = 0, vx, vy } = g;
     g = null;
-    if (axis === 'y') {
-      const v = e.type === 'pointerup' ? vy : 0;
-      if (up) { snapPanel(false); drawer.release(Math.max(0, -o), mini ? 0 : -v, el.querySelector('.card__open')); return; }
-      const t = o / card.travel;
-      return snapPanel(v > 0.35 ? true : v < -0.35 ? false : mini ? t > 0.72 : t > 0.28, v);
-    }
+    if (axis === 'y') return panel.drop(e.type === 'pointerup' ? vy : 0);
     if (axis !== 'x' || !s) return;
     const flick = Math.abs(vx) > 0.35 && Math.sign(-vx) === s.dir;
     if (e.type === 'pointerup' && s.handle && (f > 0.4 || flick)) {
-      select(PIZZAS[s.n].id, { handle: s.handle }); price.set(priceOf(PIZZAS[s.n], state.mode)); paintNote();
+      select(PIZZAS[s.n].id, { handle: s.handle }); price.set(priceOf(PIZZAS[s.n], state.mode));
     } else { s.handle?.cancel(s.back); card.go(s.i); }
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
   el.addEventListener('click', (e) => { if (block) { e.preventDefault(); e.stopPropagation(); block = false; } }, true);
 }
 
-// iOS : ni rebond de page ni « tirer pour actualiser » ; seuls la liste et la ligne d’ingrédients défilent
+// la liste, une fois en haut, se rabat en tirant vers le bas : même feuille, même trajet
+{
+  let g = null;
+  menu.scroll.addEventListener('touchstart', (e) => {
+    const t = e.touches[0]; g = isWide() || e.touches.length > 1 ? null : { x: t.clientX, y: t.clientY, last: t.clientY, at: e.timeStamp, v: 0, on: false };
+  }, { passive: true });
+  menu.scroll.addEventListener('touchmove', (e) => {
+    if (!g) return;
+    const { clientX: x, clientY: y } = e.touches[0];
+    if (!g.on) {
+      if (Math.hypot(x - g.x, y - g.y) < 6) return;
+      if (y < g.y || Math.abs(x - g.x) > y - g.y || menu.scroll.scrollTop > 0) { g = null; return; }
+      g.on = true; g.y = y; panel.grab();
+    }
+    e.preventDefault();
+    const dt = Math.max(1, e.timeStamp - g.at);
+    g.v = 0.6 * g.v + 0.4 * ((y - g.last) / dt); g.last = y; g.at = e.timeStamp;
+    panel.drag(y - g.y);
+  }, { passive: false });
+  const end = (e) => { if (g?.on) panel.drop(e.type === 'touchend' && e.timeStamp - g.at < 70 ? g.v : 0); g = null; };
+  menu.scroll.addEventListener('touchend', end); menu.scroll.addEventListener('touchcancel', end);
+}
+
+// iOS : ni rebond de page ni « tirer pour actualiser » ; seule la liste défile
 document.addEventListener('touchmove', (e) => {
-  if (e.cancelable && (e.touches.length === 1 || e.target === canvas) && !e.target.closest?.('.menu, .quiet .ings')) e.preventDefault();
+  if (e.cancelable && (e.touches.length === 1 || e.target === canvas) && !e.target.closest?.('.menu')) e.preventDefault();
 }, { passive: false });
 
 /* ---------- clavier ---------- */
 document.addEventListener('keydown', (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-  if (e.key === 'Escape') { if (drawer.isOpen) drawer.close(); else if (state.exploded) setExploded(false); return; }
+  if (e.key === 'Escape') { if (!isWide() && panel.at === 'menu') panel.snap('card'); else if (zoomed) stage?.resetView?.(); else if (state.exploded) setExploded(false); return; }
   const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
   const inMenu = menu.el.contains(document.activeElement);
-  if (drawer.isOpen) { // dans le tiroir, les flèches déplacent le focus sans choisir
+  if (!isWide() && panel.at === 'menu') { // dans la liste, les flèches déplacent le focus sans choisir
     if (!d) return;
     e.preventDefault();
     const at = menu.rows.findIndex((r) => r.el.contains(document.activeElement));
@@ -345,7 +361,7 @@ function goFlat() {
   if (flat) return;
   flat = true; stageOn = false; root.classList.add('is-flat'); canvas.hidden = true;
   try { stage?.dispose(); } catch { /* déjà arrêtée */ }
-  stage = null;
+  stage = null; setZoomed(false);
   opened().then(() => still3d());
 }
 const ratio = (e) => {
@@ -362,7 +378,7 @@ async function opened() {
 function waiting(p) {
   if (loader) return loader.progress(p);
   if (p >= 1) return;
-  if (!waitTimer) waitTimer = setTimeout(() => { loader = createLoader({ reduced, onStretch() {} }); loader.progress(0.05); canvas.before(loader.el); }, 450);
+  if (!waitTimer) waitTimer = setTimeout(() => { loader = createLoader({ reduced, onStretch() {} }); loader.progress(0.05); under.append(loader.el); }, 450);
 }
 const hasGL = () => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } };
 
@@ -386,11 +402,12 @@ async function startStage() {
       if (!e?.code || e.code === 'webgl' || e.code === 'init') return goFlat();
       if (e.code === 'load' || e.code === 'context-lost') { opened(); standIn = true; still3d(); }
     });
+    stage.on('zoom', (e) => setZoomed(!!e?.zoomed));
     stage.on('restored', () => { standIn = false; still.hidden = true; });
     stage.on('hover', (e) => { const id = typeof e === 'string' ? e : e?.ingredient ?? e?.ing ?? e?.id ?? null; markIngredient(id ?? state.pin); });
     stage.on('phase', (e) => { if ((e?.phase ?? e?.name ?? e) === 'base') { started = true; opened(); setTimeout(() => wash.thud(), 640); } });
     stage.on('settled', () => { started = true; opened(); });
-    stage.setInsets(geometry().insets);
+    stage.setInsets(geometry().insets); limitZoom();
     await stage.ready;
     if (flat) return;
     loader?.progress(0.12);
@@ -400,20 +417,18 @@ async function startStage() {
 
 /* ---------- départ ---------- */
 export async function start() {
-  await Promise.race([
-    Promise.all([document.fonts.load("800 60px 'Anybody Variable'"), document.fonts.load("400 16px 'Instrument Sans Variable'")]),
-    new Promise((ok) => setTimeout(ok, 2500)),
-  ]).catch(() => {});
-  mode.set(state.mode); setLayers(false);
+  const fonts = Promise.all([document.fonts.load("800 60px 'Anybody Variable'"), document.fonts.load("400 16px 'Instrument Sans Variable'")]);
+  await Promise.race([fonts, new Promise((ok) => setTimeout(ok, 2500))]).catch(() => {});
+  mode.set(state.mode); setLayers();
   menu.prices(state.mode); card.prices(state.mode);
   paintFront(); paintPage();
   menu.select(state.id, false); card.go(index(state.id), false);
   layout();
   wash.set(pizzaById(state.id));
   if (location.hash) writeHash();
-  bindSwipe(card.el); bindSwipe(card.quiet);
+  bindSwipe(card.el); bindSwipe(card.quiet); bindSwipe(panel.grip);
   loader = createLoader({ reduced, onStretch: (p) => wash.pull(p) });
-  canvas.before(loader.el);
+  under.append(loader.el);
   root.classList.add('is-on');
   if (!reduced()) {
     gsap.from(menu.rows.map((r) => r.el), { y: 26, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.035, clearProps: 'transform,opacity' });
@@ -421,9 +436,9 @@ export async function start() {
   let queued = 0;
   const again = () => { cancelAnimationFrame(queued); queued = requestAnimationFrame(layout); };
   const ro = new ResizeObserver(() => { if (keyOf() !== sizeKey) again(); });
-  [menu.el, strip, card.el].forEach((el) => ro.observe(el));
+  [menu.el, strip, card.el, card.quiet].forEach((el) => ro.observe(el));
   window.addEventListener('resize', again); WIDE.addEventListener('change', again);
   window.visualViewport?.addEventListener('resize', () => { if (keyOf() !== sizeKey) again(); });
-  document.fonts.ready.then(again);
+  fonts.then(again, again); // police arrivée tard : tout est remesuré avec elle
   startStage();
 }

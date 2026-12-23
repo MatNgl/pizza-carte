@@ -6,10 +6,16 @@ export const WMIN = 50, WMAX = 150;
 
 let probe;
 const widths = new Map();
+let loaded = false;
+const ready = () => (loaded ||= document.fonts.check(`800 60px ${FAMILY}`));
 /** largeur (en em) d’un texte à un couple wdth/wght donné */
 export function emWidth(text, wdth, wght) {
+  if (!ready()) return measure(text, wdth, wght); // police pas encore là : mesure provisoire, jamais gardée
   const key = `${text}|${wdth.toFixed(1)}|${wght}`;
-  if (widths.has(key)) return widths.get(key);
+  if (!widths.has(key)) widths.set(key, measure(text, wdth, wght));
+  return widths.get(key);
+}
+function measure(text, wdth, wght) {
   if (!probe) {
     probe = document.createElement('span');
     probe.setAttribute('aria-hidden', 'true');
@@ -22,9 +28,7 @@ export function emWidth(text, wdth, wght) {
   probe.textContent = text;
   probe.style.fontStretch = wdth + '%';
   probe.style.fontWeight = wght;
-  const w = probe.getBoundingClientRect().width / 100;
-  widths.set(key, w);
-  return w;
+  return probe.getBoundingClientRect().width / 100;
 }
 
 /** wdth qui donne à `text` la largeur `target` (px) au corps `size`. Borné par l’axe. */
@@ -48,8 +52,9 @@ export function fontMetrics() {
   c.font = `800 1000px ${FAMILY}`;
   const m = c.measureText('H');
   const asc = m.fontBoundingBoxAscent / 1000, desc = m.fontBoundingBoxDescent / 1000;
-  metrics = { cap: m.actualBoundingBoxAscent / 1000, base: (1 - (asc + desc)) / 2 + asc };
-  return metrics;
+  const v = { cap: m.actualBoundingBoxAscent / 1000, base: (1 - (asc + desc)) / 2 + asc };
+  if (ready()) metrics = v;
+  return v;
 }
 
 /** contour fermé et irrégulier, comme un disque de pâte ouvert à la main. Renvoie un attribut `d`. */

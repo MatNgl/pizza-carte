@@ -29,12 +29,11 @@ export function createMode(onPick) {
   };
 }
 
-export function createTools({ onLayers, onReplay }) {
+export function createTools({ onLayers }) {
   const layers = h('button', { type: 'button', class: 'tool', onclick: onLayers });
-  const replay = h('button', { type: 'button', class: 'tool', onclick: onReplay }, 'Rejouer');
   return {
-    el: h('div', { class: 'tools' }, layers, replay),
-    set(exploded) { return (layers.textContent = exploded ? 'Rassembler' : 'Voir les couches'); },
+    el: h('div', { class: 'tools' }, layers),
+    set(exploded, zoomed) { layers.textContent = zoomed ? 'Vue entière' : exploded ? 'Rassembler' : 'Voir les couches'; },
   };
 }
 

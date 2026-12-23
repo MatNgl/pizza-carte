@@ -19,12 +19,11 @@ export function createMenu({ onPick, onPeek, onPin, reduced }) {
     btn.addEventListener('click', (e) => onPick(pizza.id, e));
     return { pizza, el, btn, name, price, more, k: 0, wdth: 100 };
   });
-  const grip = h('button', { type: 'button', class: 'menu__grip', 'aria-label': 'Refermer la carte' }, h('span', {}));
   const list = h('ol', { class: 'menu__list', role: 'list' }, ...rows.map((r) => r.el));
   const foot = h('footer', { class: 'menu__foot' },
     h('p', {}, RESTAURANT.address), h('p', {}, 'Restaurant fictif, projet de démonstration. ', worksLink()));
   const scroll = h('div', { class: 'menu__scroll' }, list);
-  const el = h('nav', { class: 'menu', 'aria-label': 'La carte', tabindex: '-1' }, grip, scroll, foot);
+  const el = h('nav', { class: 'menu', 'aria-label': 'La carte', tabindex: '-1' }, scroll, foot);
 
   let sizes = { rest: 34, open: 60 };
   function paint(r) {
@@ -59,14 +58,14 @@ export function createMenu({ onPick, onPeek, onPin, reduced }) {
   }
   const row = (id) => rows.find((r) => r.pizza.id === id);
   return {
-    el, grip, list, scroll, foot, rows, row, measure, select,
+    el, list, scroll, foot, rows, row, measure, select,
     prices(mode, roll) { rows.forEach((r, i) => r.price.set(priceOf(r.pizza, mode), { roll, delay: roll ? i * 28 : 0 })); },
-    reveal(id) {
-      const r = row(id).el, a = r.offsetTop - 12, b = a + r.offsetHeight + 24;
+    reveal(id, now) {
+      const r = (id ? row(id) : rows.find((x) => x.el.classList.contains('is-open'))).el, a = r.offsetTop - 12, b = a + r.offsetHeight + 24;
       const v = scroll.scrollTop, H = scroll.clientHeight;
       if (scroll.scrollHeight <= H + 1) return;
       const to = a < v ? a : b > v + H ? Math.min(a, b - H) : null;
-      if (to != null) scroll.scrollTo({ top: to, behavior: reduced() ? 'auto' : 'smooth' });
+      if (to != null) scroll.scrollTo({ top: to, behavior: now || reduced() ? 'auto' : 'smooth' });
     },
   };
 }

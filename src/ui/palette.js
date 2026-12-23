@@ -17,6 +17,16 @@ const push = (color, toward, ok) => {
   return c;
 };
 
+/** voile translucide posé sur la pizza floutée : le plus transparent qui garde l’AA, même sur la
+    mozzarella (texte clair) ou sur une croûte brûlée (texte foncé). Le CSS assombrit ou éclaircit le flou. */
+function veil(stage, on, onLight) {
+  const tint = mix(stage, onLight ? '#000000' : '#ffffff', 0.22);
+  const worst = onLight ? mix('#000000', '#fbf0d8', 0.7) : mix('#1c0f08', '#ffffff', 0.3);
+  let a = 0.4;
+  while (a < 0.95 && contrast(on, mix(worst, tint, a)) < 4.6) a += 0.02;
+  return tint + Math.round(a * 255).toString(16).padStart(2, '0');
+}
+
 const AIM = 4.75;
 const panels = PIZZAS.map((p) => p.colors.panel);
 
@@ -33,7 +43,7 @@ export const TOKENS = Object.fromEntries(PIZZAS.map(({ id, colors: { stage, pane
   // les scènes presque noires font exception, elles ont de la marge
   const away = onLight ? '#000000' : '#ffffff';
   const big = lum(stage) < 0.03 ? mix(stage, panel, 0.17) : mix(stage, away, onLight ? 0.17 : 0.24);
-  return [id, { stage, panel, ink: pInk, accent: pAccent, on, big }];
+  return [id, { stage, panel, ink: pInk, accent: pAccent, on, big, veil: veil(stage, on, onLight), dim: onLight ? 0.7 : 1.1 }];
 }));
 
 export const setTokens = (el, id) => {
