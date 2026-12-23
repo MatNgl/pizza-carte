@@ -77,7 +77,7 @@ def build(p):
             lim = {'arugula': .5, 'basil': .12, 'parmesan': .05, 'truffle': .06, 'mozzarella': .4, 'ham': .15, 'prosciutto': .3}.get(m, .03)
             if (p['id'], m) == ('quattro', 'parmesan'): lim = .4  # râpé fondu : les voiles se rejoignent
             keepbest = None
-            leaf = m in ('basil', 'arugula', 'prosciutto') or (p['id'], m) == ('parma', 'parmesan')  # pièces fines et courbes : rien ne doit les transpercer
+            leaf = m in ('basil', 'arugula', 'prosciutto') or (p['id'], m) in (('parma', 'parmesan'), ('regina', 'mushroom'))  # pièces fines et courbes : rien ne doit les transpercer
             for attempt in range(9 if leaf else 5):
                 found = None
                 for shrink in (1, .88, .76):
@@ -126,7 +126,8 @@ def build(p):
             M = Matrix.Translation((x, y, z)) @ q.to_matrix().to_4x4() @ Matrix.Scale(s, 4); o.matrix_world = C @ M @ C.inverted(); objs.append(o)
         for v in vs: bpy.data.objects.remove(v)
     print('OK pose', p['id'], 'écartés', skipped, 'jour sous le contour max %.3f moyen %.3f' % (max(hovers), sum(hovers) / len(hovers)), 'visible min %.2f %s' % min(vis))
-    if any(v < .985 for v, m in vis if m in ('basil', 'arugula', 'prosciutto')): raise SystemExit('feuille transpercée : %s' % ([v for v in vis if v[1] in ('basil', 'arugula', 'prosciutto')],))
+    fine = ('basil', 'arugula', 'prosciutto') + (('mushroom',) if p['id'] == 'regina' else ())
+    if any(v < .985 for v, m in vis if m in fine): raise SystemExit('pièce fine transpercée : %s' % ([v for v in vis if v[1] in fine],))
     if min(vis)[0] < (.7 if min(vis)[1] == 'mozzarella' else .8): raise SystemExit('ingrédient enfoui : %s' % (min(vis),))
     return base, objs, items
 

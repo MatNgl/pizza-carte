@@ -140,12 +140,21 @@ function paintPage() {
   document.title = `${p.name}, ${euros(priceOf(p, state.mode))} | Brace Viva`;
 }
 /** la couleur qui touche le haut de l’écran déborde sous la barre d’état du téléphone.
-    Safari iOS ignore un theme-color modifié sur place : on remplace le nœud, et le fond de page suit */
+    Safari iOS ignore un theme-color modifié sur place : on remplace le nœud, et le fond de page suit.
+    Brave iOS affiche la couleur d’AVANT le dernier changement : on la confirme donc plusieurs fois,
+    chaque fois avec une nuance d’un cran de bleu (invisible), pour que la précédente soit déjà la bonne. */
+let themeTimers = [];
+function tintPage(c) {
+  root.style.backgroundColor = document.body.style.backgroundColor = c;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.remove());
+  document.head.append(h('meta', { name: 'theme-color', content: c }));
+}
+const nudge = (c) => '#' + (parseInt(c.slice(1), 16) ^ 1).toString(16).padStart(6, '0').toUpperCase();
 function paintTheme() {
   const t = TOKENS[state.id], c = isWide() || panel.at === 'full' ? t.stage : t.panel;
-  root.style.backgroundColor = document.body.style.backgroundColor = c;
-  const old = document.querySelector('meta[name="theme-color"]');
-  if (old?.content !== c) { old?.remove(); document.head.append(h('meta', { name: 'theme-color', content: c })); }
+  themeTimers.forEach(clearTimeout);
+  tintPage(c);
+  themeTimers = [120, 420, 1300].map((ms, i) => setTimeout(tintPage, ms, i % 2 ? c : nudge(c)));
 }
 function announce() {
   const p = pizzaById(state.id);

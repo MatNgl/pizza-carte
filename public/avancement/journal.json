@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ASSEMBLAGE",
+  "pct": 100,
+  "msg": "Regina : les champignons sont posés sur le jambon, sans s'entremêler. iPhone : la bande de l'heure suit la couleur de la vue affichée, sans retard.",
+  "at": "2026-12-23T18:13:12Z",
+  "img": "assemblage-181312.webp"
+ },
+ {
   "agent": "UI",
   "pct": 97,
   "msg": "Les ingrédients ne sont plus cliquables : c’est maintenant du simple texte, séparé par des virgules, sur téléphone comme sur ordinateur, et plus rien ne se met en avant au survol. « Voir les couches » reste identique. Sur téléphone, le panneau est un peu moins haut et la pizza gagne cette place.",
