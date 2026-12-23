@@ -119,6 +119,8 @@ class Surface:
             tab[:, j, 0] = np.interp(sj, s[:, j], C[:, j, 0])
             tab[:, j, 1] = np.interp(sj, s[:, j], C[:, j, 1])
             tab[:, j, 2] = sj - S_in[j]
+        y0 = y[0].mean()                  # flat pole: the spline ripples a little on the floor, never let it reach the centre
+        tab[..., 1] = y0 + (tab[..., 1] - y0) * smooth(.04, .35, tab[..., 0])
         self.dom = self.L / DISC          # size of the full UV square in units
         self.px = self.dom / N            # units per pixel
         g = (np.arange(N) + .5) / N - .5

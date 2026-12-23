@@ -275,7 +275,7 @@ def cheese_layer(S, nz, rng, sd, thick, ew, brown, n_bub, tone='mozza', stain_c=
     else:
         col = ramp(.5 + .20 * nz(.12, .04, .6) + .10 * n, [(0, '#efdbb0'), (.35, '#f4e6c6'), (.7, '#f8eed8'), (1, '#fbf5e6')])
     white = smooth(.5, 1.4, nz(.17, .06, .5)) * tt; col = tint(col, '#fcf3dc', white * .65)
-    col = tint(col, stain_c, np.clip(thin * .56 + .20 * smooth(.3, 1.5, nz(.1, .03)), 0, .8))
+    col = tint(col, stain_c, np.clip(thin * (.44 if tone == 'milk' else .56) + .20 * smooth(.3, 1.5, nz(.1, .03)), 0, .8))
     # gratin: blisters + broad golden zones
     zone = smooth(.1, 1.7, cl + .5 * nz(.06, .02, .4) + 40 * prom) * brown
     gold = np.clip(zone * .75 * (1 - .8 * white) + 1.3 * g(B.char, .010) + 1.0 * g(B.char, .028), 0, 1) * smooth(.05, .5, tt)
@@ -424,7 +424,7 @@ def build(name, N, ao_spp, fast):
     oh, om = oil_drops(S, nz, rng, {'margherita': 260, 'rosso': 330, 'bianco': 240}[name], where * smooth(-.02, -.05, e))
     d = d + oh
     oc = '#e0a040' if name != 'bianco' else '#e6bc62'
-    col = mix(col, col * lin(oc) * 1.45, (om * (.55 - .25 * m))[..., None]); rough = mix(rough, .07, om)
+    col = mix(col, col * lin(oc) * 1.45, (om * (.55 - .36 * m))[..., None]); rough = mix(rough, .07, om)
 
     if name != 'margherita':
         gh, gm, gc = oregano(S, rng, 190); gm = gm * smooth(-.004, -.025, e); d = d + gh * gm; col = mix(col, gc, gm[..., None]); rough = mix(rough, .75, gm)

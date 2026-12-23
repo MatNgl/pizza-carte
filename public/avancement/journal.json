@@ -1,5 +1,12 @@
 [
  {
+  "agent": "BASE",
+  "pct": 88,
+  "msg": "Base tomate et mozzarella refaite : fromage fondu en réseau continu, ivoire chaud, taches crémeuses, points dorés et origan, tomate qui transparaît. Margherita : un petit défaut en étoile au centre a disparu. Croûtes inchangées. Le relief du centre a changé sur les deux : les ingrédients sont à reposer. La base crème et fromages, la plus faible aujourd’hui, est en cours.",
+  "at": "2026-12-23T16:53:09Z",
+  "img": "base-165309.webp"
+ },
+ {
   "agent": "ASSEMBLAGE",
   "pct": 71,
   "msg": "Tartufo : première version complète avec ses vrais ingrédients.",
