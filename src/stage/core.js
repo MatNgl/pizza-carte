@@ -1,0 +1,665 @@
+// The stage itself: renderer, clock, one current pizza, and the choreography.
+//
+// Rules that keep it interruptible:
+//  - each show() / setMode() call gets a run number; anything that resumes after
+//    an await checks it is still the current run and cleans up after itself if not;
+//  - every value on screen belongs to a named Director channel, so starting a new
+//    move on a channel always takes over from the current value;
+//  - a pizza that leaves becomes its own actor with its own 'exit' channel, and
+//    frees everything it holds when that channel ends.
+import * as THREE from 'three';
+import { PIZZAS, pizzaById } from '../data/pizzas.js';
+import { Assets } from './assets.js';
+import { PizzaActor } from './actor.js';
+import { Director } from './director.js';
+import { Lighting } from './light.js';
+import { Ground, Steam, Flour, Fade, noiseTexture } from './fx.js';
+import { Rig, solveFrame, offscreen } from './camera.js';
+import { Controls } from './controls.js';
+import { RAIN_START, RAIN_END } from './motion.js';
+import { TAU, clamp, damp, idle, nextFrame } from './util.js';
+
+const DEG = Math.PI / 180;
+const LID_OPEN = 112 * DEG;
+const DPR_STEPS = [1, 0.85, 0.72, 0.6];
+
+export async function createCore(canvas, opts, emit) {
+  const core = new Core(canvas, opts, emit);
+  try { await core.init(); } catch (e) { core.dispose(); throw e; }
+  return core;
+}
+
+class Core {
+  constructor(canvas, opts, emit) {
+    this.canvas = canvas; this.emit = emit;
+    this.manual = !!opts.manual;
+    this.reduced = !!opts.reducedMotion;
+    const coarse = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
+    const weak = (navigator.deviceMemory ?? 8) <= 3 || (navigator.hardwareConcurrency ?? 8) <= 3;
+    const q = opts.quality ?? 'auto';
+    this.low = q === 'low' || (q === 'auto' && coarse && weak);
+    this.mobile = coarse;
+    this.dprCap = q === 'low' ? 1.25 : coarse ? 1.75 : 2;
+    this.dprStep = 0;
+
+    this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
+    const r = this.renderer;
+    r.setClearColor(0x000000, 0);
+    r.toneMapping = THREE.AgXToneMapping;
+    r.toneMappingExposure = 1.15;
+    r.shadowMap.enabled = true;
+    r.shadowMap.type = THREE.PCFShadowMap;
+
+    this.scene = new THREE.Scene();
+    this.rig = new Rig();
+    this.director = new Director();
+    this.assets = new Assets({
+      budgetMB: coarse ? 150 : 420, maxTexture: this.low ? 1024 : 4096,
+      anisotropy: Math.min(coarse ? 4 : 8, r.capabilities.getMaxAnisotropy()),
+    });
+    this.light = new Lighting(r, this.scene, { shadowSize: this.low ? 1024 : coarse ? 1536 : 2048 });
+    this.noise = noiseTexture();
+    this.ground = new Ground(); this.steam = new Steam(this.noise, this.low ? 4 : 7);
+    this.flour = new Flour(this.noise); this.fade = new Fade();
+    this.scene.add(this.ground.mesh, this.steam.mesh, this.flour.mesh, this.fade.mesh);
+
+    // Stage-wide animated values
+    this.fx = { steam: 0, flour: -1, side: 0, fade: 1 };
+    this.tint = new THREE.Color('#b8321f');
+    this.actor = null; this.leaving = new Set();
+    this.mode = 'table'; this.exploded = false; this.focused = null;
+    this.insets = { top: 0, right: 0, bottom: 0, left: 0 };
+    this.run = 0; this.time = 0;
+    this.yaw = 0; this.yawVel = 0; this.idleAmount = 0; this.calm = 0;
+    this.wanted = null; this.playing = null;
+    this.paused = false; this.lost = false; this.dirty = true;
+  }
+
+  async init() {
+    this.resize();
+    await this.light.load(import.meta.env.BASE_URL + 'hdri/apartment.webp');
+    const { canvas } = this;
+    this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(canvas);
+    this.controls = new Controls(canvas, {
+      grab: () => { this.calm = 0; this.yawVel = 0; },
+      drag: (dx, dy) => { this.calm = 0; this.yaw += dx; this.rig.user.pitch = clamp(this.rig.user.pitch + dy, 20 * DEG - this.rig.frame.pitch, 82 * DEG - this.rig.frame.pitch); },
+      release: (v) => { this.yawVel = this.reduced ? 0 : v; },
+      zoom: (k) => { this.calm = 0; this.rig.user.zoom = clamp(this.rig.user.zoom * k, 0.85, 1.5); },
+      hover: (e) => { this.hoverAt = e ? { x: e.clientX, y: e.clientY } : null; this.hoverDirty = true; },
+      parallax: (x, y) => { if (this.reduced) return; this.rig.drift.tx = x; this.rig.drift.ty = y; this.wake(); },
+    });
+    this.onLost = (e) => { e.preventDefault(); this.lost = true; this.emit('error', { code: 'context-lost', message: 'Contexte WebGL perdu' }); };
+    this.onBack = () => {
+      this.lost = false; this.light.build();
+      for (const a of [this.actor, ...this.leaving]) if (a) { a.dirty = true; a.splat.dirty = true; }
+      this.dirty = true; this.emit('restored', {});
+    };
+    this.onVis = () => { this.last = 0; };
+    canvas.addEventListener('webglcontextlost', this.onLost);
+    canvas.addEventListener('webglcontextrestored', this.onBack);
+    document.addEventListener('visibilitychange', this.onVis);
+    if (!this.manual) this.renderer.setAnimationLoop((t) => this.loop(t));
+  }
+
+  // ---------------------------------------------------------------- clock
+
+  loop(now) {
+    if (this.paused || this.lost || document.hidden) { this.last = 0; return; }
+    const raw = this.last ? now - this.last : 16.7;
+    this.last = now;
+    this.watchSpeed(raw);
+    if (!this.awake()) return;
+    // A slow frame slows the scene down instead of jumping.
+    this.step(Math.min(raw, 50) / 1000);
+    this.render();
+  }
+
+  awake() {
+    if (this.dirty || this.director.busy() || this.controls.dragging || this.hoverDirty) return true;
+    const d = this.rig.drift;
+    if (Math.abs(this.yawVel) > 0.001 || Math.abs(d.tx - d.x) + Math.abs(d.ty - d.y) > 0.002) return true;
+    return this.idleAmount > 0.01 || this.idleTarget() > 0;
+  }
+  wake() { this.dirty = true; }
+
+  /** Phones rest after a while: rotation and steam fade out, then rendering stops. */
+  idleTarget() {
+    if (!this.actor || this.reduced) return 0;
+    return this.mobile && this.calm > 25 ? 0 : 1;
+  }
+
+  watchSpeed(raw) {
+    if (raw > 400 || this.warming) { this.slow = 0; return; }
+    this.avg = (this.avg ?? 16.7) * 0.94 + raw * 0.06;
+    if (this.avg > 23) this.slow = (this.slow ?? 0) + 1; else this.slow = Math.max(0, (this.slow ?? 0) - 1);
+    if (this.slow > 30 && this.dprStep < DPR_STEPS.length - 1) { this.dprStep++; this.slow = 0; this.avg = 16.7; this.resize(); }
+  }
+
+  /** Advance everything by dt seconds. No other place moves the scene. */
+  step(dt) {
+    this.time += dt; this.calm += dt;
+    this.director.tick(dt);
+    const { rig, fx } = this;
+    this.idleAmount += (this.idleTarget() - this.idleAmount) * damp(1.2, dt);
+    if (!this.controls?.dragging) {
+      if (!this.director.busy('yaw')) {
+        if (this.mode === 'box' && !this.reduced) {
+          // the lid is at the back: come back to the front and sway
+          const front = Math.round(this.yaw / TAU) * TAU + Math.sin(this.time * 0.32) * 0.2 * this.idleAmount;
+          const pull = this.calm > 2.5 ? 1 : 0;
+          this.yawVel += (pull * (front - this.yaw) * 1.1 - this.yawVel) * damp(2.2, dt);
+        } else {
+          this.yawVel += ((this.reduced ? 0 : 0.1 * this.idleAmount) - this.yawVel) * damp(2.4, dt);
+        }
+        this.yaw += this.yawVel * dt;
+      }
+      const back = this.calm > 5 ? damp(0.8, dt) : 0;
+      rig.user.pitch -= rig.user.pitch * back; rig.user.zoom += (1 - rig.user.zoom) * back;
+    }
+    const d = rig.drift; const k = damp(3.5, dt);
+    d.x += (d.tx - d.x) * k; d.y += (d.ty - d.y) * k;
+    if (this.actor) this.actor.yaw = this.yaw;
+    if (fx.flour >= 0) { fx.flour += dt; if (fx.flour > 2) fx.flour = -1; }
+    if (this.hoverDirty && !this.controls.dragging) this.hover();
+  }
+
+  render() {
+    if (this.lost) return;
+    const { renderer: r, scene, rig, fx, light } = this;
+    this.dirty = false;
+    const actors = [this.actor, ...this.leaving].filter(Boolean);
+    for (const a of actors) a.update(this.time);
+    light.setSide(fx.side, 1.5);
+    light.bounce.groundColor.copy(this.tint);
+    this.ground.setLight(light.key);
+    this.ground.u.uTint.value.copy(this.tint).multiplyScalar(0.1).convertLinearToSRGB();
+    this.ground.update(actors);
+    const s = this.actor?.s;
+    const at = this.steamAt ??= new THREE.Vector3();
+    if (s) at.set(s.x, s.y + s.inBox * (this.actor.box?.floor ?? 0), s.z);
+    this.steam.update(this.time, this.reduced ? 0 : fx.steam * (0.25 + 0.75 * this.idleAmount), at);
+    this.flour.update(fx.flour);
+    this.fade.set(fx.fade);
+    rig.apply();
+    for (const a of actors) a.splat.render(r);
+    r.render(scene, rig.camera);
+  }
+
+  /** Deterministic clock (manual mode): advance by fixed steps, then draw once. */
+  advance(seconds, fps = 60) {
+    const n = Math.max(1, Math.round(seconds * fps));
+    for (let i = 0; i < n; i++) this.step(seconds / n);
+    this.render();
+  }
+
+  resize() {
+    const w = this.canvas.clientWidth || innerWidth; const h = this.canvas.clientHeight || innerHeight;
+    const dpr = Math.min(devicePixelRatio || 1, this.dprCap) * DPR_STEPS[this.dprStep];
+    const v = this.rig.view; const moved = v.w !== w || v.h !== h;
+    this.renderer.setPixelRatio(dpr);
+    this.renderer.setSize(w, h, false);
+    v.w = w; v.h = h;
+    if (moved) this.reframe(this.actor ? 0.35 : 0);
+    this.dirty = true;
+    if (!this.manual && this.actor && !this.lost && !this.paused) this.render(); // setSize clears the canvas
+  }
+
+  // ---------------------------------------------------------------- framing
+
+  frameFor(mode = this.mode, exploded = this.exploded) {
+    return solveFrame(this.rig.view, this.insets, { mode, exploded, layers: this.actor?.layers ?? 3, box: this.actor?.box });
+  }
+  reframe(duration = 0.9, ease = 'power3.inOut') {
+    const to = this.frameFor();
+    if (!duration || this.reduced) { this.director.stop('frame'); Object.assign(this.rig.frame, to); this.dirty = true; return; }
+    this.director.play('frame', (tl) => tl.to(this.rig.frame, { ...to, duration, ease }));
+  }
+  setInsets(i = {}) {
+    const n = { top: 0, right: 0, bottom: 0, left: 0, ...i };
+    if (Object.keys(n).every((k) => Math.abs(n[k] - this.insets[k]) < 0.5)) return;
+    this.insets = n;
+    this.reframe(this.actor ? 0.9 : 0);
+  }
+
+  // ---------------------------------------------------------------- show
+
+  show(id, { mode = this.mode } = {}) {
+    const pizza = pizzaById(id);
+    if (!pizza) throw new Error('unknown pizza: ' + id);
+    if (this.wanted?.id === id) {
+      if (this.wanted.mode === mode) return this.playing;
+      if (this.actor?.pizza === pizza) return this.setMode(mode);
+    }
+    return this.#start(pizza, mode);
+  }
+  replay() {
+    if (!this.wanted) return 'idle';
+    return this.#start(pizzaById(this.wanted.id), this.wanted.mode);
+  }
+
+  #start(pizza, mode) {
+    this.wanted = { id: pizza.id, mode };
+    this.playing = this.#show(pizza, mode, ++this.run).catch((e) => {
+      this.emit('error', { code: 'load', message: String(e?.message ?? e), id: pizza.id });
+      if (this.wanted?.id === pizza.id) this.wanted = null; // the same click can retry
+      return 'error';
+    });
+    return this.playing;
+  }
+
+  async #show(pizza, mode, run) {
+    const stale = () => run !== this.run || this.disposed;
+    const box = mode === 'box';
+    this.director.stop('main');
+    this.mode = mode; this.calm = 0;
+    this.#clearFocus();
+
+    const ready = this.assets.keysFor(pizza, box).every((k) => this.assets.has(k));
+    let gone = 0; // stage time at which the previous pizza started to leave
+    const leave = () => { if (this.actor) { gone = this.time; this.#retire(); } };
+    if (ready && !this.reduced) leave();
+    const loading = this.assets.bundle(pizza, box, (value) => { if (!stale()) this.emit('progress', { id: pizza.id, value }); });
+    if (!ready && !this.reduced && this.actor) {
+      // Short loads keep the previous pizza on stage, long ones let it go.
+      const slow = Symbol('slow');
+      const first = await Promise.race([loading.catch(() => null), new Promise((r) => setTimeout(r, 380, slow))]);
+      if (first === slow && !stale()) leave();
+    }
+    const bundle = await loading;
+    if (stale()) { bundle.release(); return 'interrupted'; }
+
+    const actor = new PizzaActor(bundle, { maxInstances: this.low ? 24 : Infinity });
+    actor.s.visible = 0;
+    actor.addTo(this.scene);
+    try { await this.#warm(actor); } catch (e) { actor.dispose(); throw e; }
+    if (stale()) { actor.dispose(); return 'interrupted'; }
+
+    if (this.reduced) return this.#crossfade(actor, mode);
+    leave();
+    this.actor = actor;
+    this.yaw = 0; this.yawVel = 0;
+    this.rig.user.zoom = 1;
+    const wait = gone ? clamp(0.26 - (this.time - gone), 0, 0.26) : 0;
+    this.#recolour(pizza, 0.6);
+    this.reframe(gone ? 0.8 : 0);
+    const end = box ? this.#enterBox(actor, wait) : this.#enterTable(actor, wait, !!gone);
+    return this.#finish(end, actor, run);
+  }
+
+  async #finish(end, actor, run) {
+    const how = await end;
+    if (how !== 'settled' || run !== this.run) return 'interrupted';
+    this.#steamDown();
+    if (this.exploded) this.setExploded(true);
+    this.emit('settled', { id: actor.pizza.id, mode: this.mode });
+    this.#preload(actor.pizza);
+    return 'settled';
+  }
+
+  /** Compile shaders and upload textures before the pizza moves, a little per frame. */
+  async #warm(actor) {
+    this.warming = true;
+    try {
+      actor.s.visible = 1; actor.s.boxVisible = actor.box ? 1 : 0;
+      actor.update(this.time);
+      const { renderer: r, scene, rig } = this;
+      if (this.manual) r.compile(actor.root, rig.camera, scene);
+      else await Promise.race([r.compileAsync(actor.root, rig.camera, scene), new Promise((ok) => setTimeout(ok, 2500))]);
+      for (const t of actor.bundle.textures) { if (this.disposed) return; r.initTexture(t); if (!this.manual) await nextFrame(); }
+    } finally {
+      actor.s.visible = 0; actor.s.boxVisible = 0;
+      actor.update(this.time); // hide it again before the next frame
+      this.warming = false;
+    }
+  }
+
+  #recolour(pizza, duration) {
+    const to = new THREE.Color(pizza.colors.stage);
+    this.director.play('tint', (tl) => tl.to(this.tint, { r: to.r, g: to.g, b: to.b, duration, ease: 'power2.inOut' }));
+  }
+  #phase(name, actor) { this.emit('phase', { phase: name, id: actor.pizza.id, mode: this.mode }); }
+
+  /** The toppings run on their own channel so that other moves never cut the rain. */
+  #rain(actor, delay = 0) {
+    const s = actor.s;
+    if (s.rain >= RAIN_END) return;
+    this.director.play('rain', (tl) => tl.to(s, { rain: RAIN_END, duration: RAIN_END - s.rain, ease: 'none', onStart: () => this.#phase('toppings', actor) }, delay));
+  }
+
+  // ---------------------------------------------------------------- table
+
+  #enterTable(actor, wait, follows) {
+    const { s } = actor; const { cine } = this.rig; const { fx, director } = this;
+    const hit = 0.66; // contact with the table
+    Object.assign(s, { y: 2.5, z: -1.7, x: 0, yaw: -8.2, tiltX: 0.62, tiltZ: -0.2, scale: 0.97, squash: 0, visible: 0, ground: 1, inBox: 0, rain: RAIN_START, explode: 0 });
+    this.#rain(actor, wait + 0.16);
+    return director.play('main', (tl) => {
+      tl.addLabel('in', wait)
+        .set(s, { visible: 1 }, 'in')
+        .call(() => this.#phase('base', actor), null, 'in')
+        // flight: falls faster and faster, glides forward, keeps spinning after contact
+        .to(s, { y: 0, duration: hit, ease: 'power2.in' }, 'in')
+        .to(s, { z: 0, duration: hit + 0.12, ease: 'power2.out' }, 'in')
+        .to(s, { yaw: 0, duration: 2.75, ease: 'expo.out' }, 'in')
+        .to(s, { scale: 1, duration: hit }, 'in')
+        .to(s, { tiltX: 0.05, tiltZ: -0.03, duration: hit, ease: 'power2.inOut' }, 'in')
+        .to(s, { tiltX: 0, tiltZ: 0, duration: 0.75, ease: 'elastic.out(1,0.42)' }, `in+=${hit}`)
+        .to(s, { squash: 0.13, duration: 0.07, ease: 'power2.out' }, `in+=${hit}`)
+        .to(s, { squash: 0, duration: 0.62, ease: 'elastic.out(1,0.38)' }, `in+=${hit + 0.07}`)
+        .call(() => { fx.flour = 0; }, null, `in+=${hit}`)
+        .fromTo(cine, { pitch: follows ? cine.pitch : 30 * DEG, zoom: follows ? cine.zoom : 1.16, yaw: cine.yaw, roll: cine.roll, lift: cine.lift },
+          { pitch: 32 * DEG, zoom: 1.1, yaw: 0, roll: 0, lift: 0, duration: 0.34, ease: 'power2.out' }, follows ? 0 : 'in')
+        .to(cine, { pitch: 0, duration: 2.1, ease: 'power3.inOut' }, `in+=${follows ? 0.34 : 0.3}`)
+        .to(cine, { zoom: 1, duration: 2.4, ease: 'power2.inOut' }, `in+=${follows ? 0.34 : 0.3}`)
+        .to(fx, { side: 0, duration: 0.6 }, 0)
+        .to(fx, { steam: 0, duration: 0.3 }, 0)
+        .call(() => this.#phase('steam', actor), null, 'in+=1.6')
+        .to(fx, { steam: 1.25, duration: 1.3, ease: 'power2.inOut' }, 'in+=1.6');
+    });
+  }
+
+  #steamDown() {
+    this.director.play('steam', (tl) => tl.to(this.fx, { steam: 0.6, duration: 3.5, ease: 'sine.inOut' }));
+  }
+
+  // ---------------------------------------------------------------- box
+
+  #offX() { return offscreen(this.rig.view, this.rig.frame) + 1.7; }
+
+  #enterBox(actor, wait) {
+    const { s } = actor; const { cine } = this.rig; const { fx, director } = this;
+    const drop = 1.62; const hit = drop + 0.5;
+    Object.assign(s, {
+      boxVisible: 1, boxX: this.#offX(), boxY: 0, boxZ: 0.2, boxYaw: 2.5, lid: 0, lidFlex: 0,
+      visible: 0, x: 0, y: 2.7, z: 0, yaw: -4.6, tiltX: 0.3, tiltZ: 0.1, scale: 0.97, squash: 0, ground: 1, inBox: 1, rain: RAIN_START, explode: 0,
+    });
+    this.#rain(actor, wait + hit - 0.5);
+    return director.play('main', (tl) => {
+      tl.addLabel('in', wait)
+        .fromTo(cine, { pitch: cine.pitch, zoom: cine.zoom, yaw: cine.yaw, roll: cine.roll, lift: cine.lift }, { pitch: 20 * DEG, zoom: 1.02, yaw: 0, roll: 0, lift: 0, duration: 0.5, ease: 'power2.out' }, 0)
+        .to(fx, { side: 1, duration: 0.5 }, 0)
+        .to(fx, { steam: 0, duration: 0.25 }, 0)
+        // the closed box slides in and turns to show its lid
+        .to(s, { boxX: 0, boxZ: 0, duration: 1.0, ease: 'power3.out' }, 'in')
+        .to(s, { boxYaw: 0, duration: 1.35, ease: 'power3.out' }, 'in');
+      this.#openLid(tl, s, 'in+=1.0');
+      tl.call(() => this.#phase('lid', actor), null, 'in+=1.0')
+        .to(fx, { steam: 0.9, duration: 0.45, ease: 'power2.out' }, 'in+=1.15')
+        .to(cine, { pitch: 0, zoom: 1, duration: 1.7, ease: 'power3.inOut' }, 'in+=0.95')
+        .set(s, { visible: 1 }, `in+=${drop}`)
+        .call(() => this.#phase('base', actor), null, `in+=${drop}`);
+      this.#dropIn(tl, s, `in+=${drop}`, 0.5);
+      tl.to(s, { yaw: 0, duration: 2.3, ease: 'expo.out' }, `in+=${drop}`)
+        .to(s, { scale: 1, duration: 0.5 }, `in+=${drop}`)
+        .call(() => this.#phase('steam', actor), null, `in+=${hit + 0.9}`)
+        .to(fx, { steam: 1.15, duration: 1.2, ease: 'power2.inOut' }, `in+=${hit + 0.9}`)
+        .set({}, {}, `in+=${hit + 2.15}`);
+    });
+  }
+
+  #openLid(tl, s, at) {
+    // cardboard: it resists, gives way, overshoots, then trembles
+    tl.to(s, { lid: 0.12, duration: 0.14, ease: 'power2.out' }, at)
+      .to(s, { lid: LID_OPEN, duration: 0.62, ease: 'back.out(1.35)' }, '>')
+      .to(s, { lidFlex: 0.07, duration: 0.12, ease: 'sine.out' }, '<0.3')
+      .to(s, { lidFlex: 0, duration: 0.9, ease: 'elastic.out(1.1,0.22)' }, '>');
+  }
+
+  #dropIn(tl, s, at, d) {
+    tl.addLabel('drop', at);
+    const after = `drop+=${d}`;
+    tl.to(s, { x: 0, z: 0, duration: d * 0.8, ease: 'power2.out' }, at)
+      .to(s, { y: 0, duration: d, ease: 'power2.in' }, at)
+      .to(s, { tiltX: 0, tiltZ: 0, duration: d, ease: 'power2.inOut' }, at)
+      .to(s, { squash: 0.11, duration: 0.06, ease: 'power2.out' }, after)
+      .to(s, { squash: 0, duration: 0.55, ease: 'elastic.out(1,0.4)' }, '>');
+  }
+
+  // ---------------------------------------------------------------- leaving
+
+  /** The current pizza becomes a leaving actor; it frees itself at the end. */
+  #retire() {
+    const a = this.actor;
+    if (!a) return;
+    this.actor = null;
+    this.director.stop('main'); this.director.stop('rain'); this.director.stop('focus'); this.director.stop('explode');
+    const { s } = a; const boxed = s.boxVisible > 0; const off = this.#offX();
+    if (!boxed && s.visible < 0.001) { a.dispose(); return; }
+    this.leaving.add(a);
+    // Never more pizzas in flight than the ground shader can shade.
+    for (const old of this.leaving) { if (this.leaving.size < Ground.MAX) break; this.#gone(old); }
+    this.#phase('exit', a);
+    this.director.play('steam', (tl) => tl.to(this.fx, { steam: 0, duration: 0.22 }));
+    this.director.play('exit' + a.uid, (tl) => {
+      if (s.rain < RAIN_END) tl.to(s, { rain: Math.min(RAIN_END, s.rain + 0.7), duration: 0.45, ease: 'none' }, 0);
+      if (s.explode) tl.to(s, { explode: 0, duration: 0.2, ease: 'power2.in' }, 0);
+      if (!boxed) {
+        tl.to(s, { x: off, duration: 0.46, ease: 'power2.in' }, 0)
+          .to(s, { yaw: s.yaw + 4.2, duration: 0.46, ease: 'power1.in' }, 0)
+          .to(s, { tiltZ: -0.24, duration: 0.46, ease: 'power2.in' }, 0)
+          .to(s, { y: 0.3, duration: 0.46, ease: 'power2.in' }, 0)
+          .to(s, { squash: 0, duration: 0.2 }, 0);
+      } else {
+        const inside = s.visible > 0 && s.inBox && s.y < 1.4;
+        if (!inside) tl.set(s, { visible: 0 }, 0);
+        tl.to(s, { y: 0, tiltX: 0, tiltZ: 0, squash: 0, duration: 0.18, ease: 'power2.in' }, 0)
+          .to(s, { lid: 0, duration: 0.34, ease: 'power2.in' }, 0)
+          .to(s, { lidFlex: 0, duration: 0.2 }, 0)
+          .to(s, { boxX: -off, x: -off, duration: 0.5, ease: 'power2.in' }, 0.26)
+          .to(s, { boxYaw: s.boxYaw + 0.5, yaw: s.yaw + 0.5, duration: 0.5, ease: 'power1.in' }, 0.26);
+      }
+    }).then(() => this.#gone(a));
+  }
+  #gone(a) {
+    if (!this.leaving.delete(a)) return;
+    this.director.stop('exit' + a.uid);
+    a.dispose();
+    this.dirty = true;
+  }
+
+  // ---------------------------------------------------------------- table <-> box
+
+  setMode(mode) {
+    if (mode !== 'box' && mode !== 'table') throw new Error('unknown mode: ' + mode);
+    if (!this.wanted) { this.mode = mode; return 'idle'; }
+    if (this.wanted.mode === mode) return this.playing;
+    const pizza = pizzaById(this.wanted.id);
+    if (this.actor?.pizza !== pizza || this.reduced) return this.#start(pizza, mode); // still loading, or no motion wanted
+    this.wanted = { id: pizza.id, mode };
+    this.playing = this.#transfer(this.actor, mode, ++this.run).catch((e) => {
+      this.emit('error', { code: 'load', message: String(e?.message ?? e), id: pizza.id });
+      return 'error';
+    });
+    return this.playing;
+  }
+
+  async #transfer(actor, mode, run) {
+    if (mode === 'box' && !actor.box) {
+      const prop = await this.assets.take('prop:box');
+      const release = actor.bundle.release;
+      actor.bundle.release = () => { release(); this.assets.drop('prop:box'); };
+      if (actor.disposed) { this.assets.drop('prop:box'); return 'interrupted'; }
+      actor.attachBox(prop);
+      if (actor.box.group.parent !== this.scene) this.scene.add(actor.box.group);
+      if (run !== this.run) return 'interrupted';
+    }
+    this.mode = mode; this.calm = 0;
+    this.director.stop('main');
+    const front = Math.round(this.yaw / TAU) * TAU;
+    this.director.play('yaw', (tl) => tl.to(this, { yaw: front, duration: 0.9, ease: 'power2.inOut' }));
+    this.yawVel = 0;
+    this.reframe(1.1);
+    return this.#finish(mode === 'box' ? this.#tableToBox(actor) : this.#boxToTable(actor), actor, run);
+  }
+
+  #lift(tl, s) {
+    const d = s.visible < 0.5 ? 0 : 0.5;
+    if (!d) { s.visible = 1; s.y = Math.max(s.y, 2); }
+    tl.to(s, { y: 1.5, duration: d || 0.1, ease: 'power2.inOut' }, 0)
+      .to(s, { x: 0, z: 0, squash: 0, scale: 1, duration: 0.4, ease: 'power2.out' }, 0)
+      .to(s, { tiltX: 0.16, tiltZ: -0.05, duration: 0.5, ease: 'power2.inOut' }, 0)
+      .to(s, { yaw: Math.round(s.yaw / TAU) * TAU, duration: 1.5, ease: 'power2.inOut' }, 0);
+    return d;
+  }
+  /** Toppings still to come wait for the pizza to be down again. */
+  #resumeRain(actor, after) {
+    const s = actor.s;
+    if (s.rain >= RAIN_END) return 0;
+    const delay = s.rain < -0.3 ? Math.max(0, after - 0.6) : 0;
+    this.#rain(actor, delay);
+    return delay + (RAIN_END - s.rain);
+  }
+
+  #tableToBox(actor) {
+    const { s } = actor; const { fx } = this; const { cine } = this.rig;
+    if (s.boxVisible < 0.5) Object.assign(s, { boxVisible: 1, boxX: this.#offX(), boxZ: 0, boxYaw: 1.7, lid: 0, lidFlex: 0 });
+    const rain = this.#resumeRain(actor, 1.55);
+    return this.director.play('main', (tl) => {
+      this.#lift(tl, s);
+      tl.to(cine, { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0, duration: 0.7, ease: 'power2.inOut' }, 0)
+        .to(fx, { side: 1, duration: 0.9 }, 0).to(fx, { steam: 0.25, duration: 0.4 }, 0)
+        .to(s, { boxX: 0, boxZ: 0, duration: 0.95, ease: 'power3.out' }, 0.18)
+        .to(s, { boxYaw: 0, duration: 1.1, ease: 'power3.out' }, 0.18)
+        .call(() => this.#phase('lid', actor), null, 0.62);
+      this.#openLid(tl, s, 0.62);
+      tl.set(s, { inBox: 1 }, 0.9).call(() => this.#phase('base', actor), null, 1.12);
+      this.#dropIn(tl, s, 1.12, 0.42);
+      tl.to(fx, { steam: 1.1, duration: 0.7, ease: 'power2.out' }, 1.4).set({}, {}, Math.max(2.3, rain));
+    });
+  }
+
+  #boxToTable(actor) {
+    const { s } = actor; const { fx } = this; const { cine } = this.rig; const off = -this.#offX();
+    const rain = this.#resumeRain(actor, 1.5);
+    return this.director.play('main', (tl) => {
+      this.#lift(tl, s);
+      tl.to(cine, { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0, duration: 0.7, ease: 'power2.inOut' }, 0)
+        .to(fx, { side: 0, duration: 1.0 }, 0.2).to(fx, { steam: 0.25, duration: 0.4 }, 0)
+        .set(s, { inBox: 0 }, 0.5)
+        .call(() => this.#phase('lid', actor), null, 0.4)
+        .to(s, { lid: 0, duration: 0.42, ease: 'power2.in' }, 0.4)
+        .to(s, { lidFlex: 0.03, duration: 0.05 }, 0.82).to(s, { lidFlex: 0, duration: 0.3, ease: 'elastic.out(1,0.3)' }, 0.87)
+        .to(s, { boxX: off, duration: 0.6, ease: 'power2.in' }, 0.66)
+        .to(s, { boxYaw: -0.9, duration: 0.6, ease: 'power1.in' }, 0.66)
+        .set(s, { boxVisible: 0 }, 1.27)
+        .call(() => this.#phase('base', actor), null, 1.08);
+      this.#dropIn(tl, s, 1.08, 0.4);
+      tl.call(() => { fx.flour = 0; }, null, 1.48)
+        .to(fx, { steam: 1.1, duration: 0.7, ease: 'power2.out' }, 1.5).set({}, {}, Math.max(2.2, rain));
+    });
+  }
+
+  // ---------------------------------------------------------------- reduced motion
+
+  async #crossfade(actor, mode) {
+    const run = this.run; const box = mode === 'box';
+    if (this.actor) {
+      const how = await this.director.play('fade', (tl) => tl.to(this.fx, { fade: 0, duration: 0.2, ease: 'none' }));
+      if (how !== 'settled' || run !== this.run) { actor.dispose(); return 'interrupted'; }
+      this.actor.dispose();
+    }
+    this.fx.fade = 0; this.actor = actor;
+    Object.assign(actor.s, { visible: 1, y: 0, rain: RAIN_END, inBox: box ? 1 : 0, boxVisible: box ? 1 : 0, lid: LID_OPEN, explode: this.exploded ? 1 : 0 });
+    this.yaw = 0; this.fx.side = box ? 1 : 0;
+    this.tint.set(actor.pizza.colors.stage);
+    this.reframe(0);
+    const how = await this.director.play('fade', (tl) => tl.to(this.fx, { fade: 1, duration: 0.35, ease: 'none' }));
+    if (run !== this.run) return 'interrupted';
+    this.emit('settled', { id: actor.pizza.id, mode });
+    this.#preload(actor.pizza);
+    return how;
+  }
+
+  // ---------------------------------------------------------------- focus, exploded view, hover
+
+  highlight(ing) {
+    this.focused = ing ?? null; this.calm = 0;
+    const a = this.actor;
+    if (!a) return;
+    const known = ing && a.pizza.ing.find((i) => i.id === ing);
+    if (ing && !known) throw new Error('unknown ingredient: ' + ing);
+    const target = known && !known.model ? 'base' : ing; // sauce, melted cheese... are part of the base
+    const quick = this.reduced ? 0.01 : 1;
+    this.director.play('focus', (tl) => {
+      for (const [key, f] of a.focus) {
+        const on = target === key;
+        tl.to(f, { lift: on && key !== 'base' && !this.reduced ? 1 : 0, duration: (on ? 0.7 : 0.45) * quick, ease: on ? 'back.out(1.7)' : 'power2.inOut' }, 0)
+          .to(f, { dim: !target || on ? 0 : 1, glow: on ? 0.1 : 0, duration: 0.4 * quick, ease: 'power2.out' }, 0);
+      }
+    });
+  }
+  #clearFocus() { if (this.focused) this.highlight(null); this.focused = null; }
+
+  setExploded(on) {
+    this.exploded = !!on; this.calm = 0;
+    if (!this.actor) return;
+    this.reframe(1.1);
+    if (this.director.busy('main') && on) return; // applied when the entrance settles
+    const { s } = this.actor;
+    if (this.reduced) { s.explode = on ? 1 : 0; this.dirty = true; return 'settled'; }
+    return this.director.play('explode', (tl) => tl.to(s, { explode: on ? 1 : 0, duration: on ? 1.25 : 0.95, ease: on ? 'power3.out' : 'power2.inOut' }));
+  }
+
+  hover() {
+    this.hoverDirty = false;
+    let ing = null;
+    if (this.hoverAt && this.actor && !this.director.busy('main')) {
+      const r = this.canvas.getBoundingClientRect(); const { rig } = this;
+      const ray = this.ray ??= new THREE.Raycaster();
+      ray.setFromCamera(new THREE.Vector2(((this.hoverAt.x - r.left) / r.width) * 2 - 1, 1 - ((this.hoverAt.y - r.top) / r.height) * 2), rig.camera);
+      const hit = ray.intersectObjects(this.actor.meshes, false)[0];
+      ing = hit?.object.userData.ing ?? null;
+    }
+    if (ing?.id === this.hovered) return;
+    this.hovered = ing?.id;
+    this.emit('hover', ing ? { ingredient: ing.id, label: ing.label, x: this.hoverAt.x, y: this.hoverAt.y } : null);
+  }
+
+  // ---------------------------------------------------------------- housekeeping
+
+  /** Neighbours in the menu, one file at a time, when the browser has nothing better to do. */
+  #preload(pizza) {
+    if (this.manual || navigator.connection?.saveData) return;
+    const run = this.run; const i = PIZZAS.indexOf(pizza); const n = PIZZAS.length;
+    const box = this.mode === 'box';
+    const keys = [PIZZAS[(i + 1) % n], PIZZAS[(i + n - 1) % n]].flatMap((p) => this.assets.keysFor(p, box)).filter((k) => !this.assets.has(k));
+    const next = () => idle(async () => {
+      const k = keys.shift();
+      if (!k || run !== this.run || this.disposed) return;
+      try { await this.assets.take(k); this.assets.drop(k); } catch { return; }
+      next();
+    });
+    next();
+  }
+
+  pause() { this.paused = true; }
+  resume() { this.paused = false; this.last = 0; this.dirty = true; }
+
+  /** Dev: what is on stage and what it costs. */
+  stats() {
+    const i = this.renderer.info;
+    return {
+      actors: (this.actor ? 1 : 0) + this.leaving.size, channels: [...this.director.channels.keys()], children: this.scene.children.length,
+      geometries: i.memory.geometries, textures: i.memory.textures, programs: i.programs.length, calls: i.render.calls, triangles: i.render.triangles,
+      refs: Object.fromEntries([...this.assets.entries].map(([k, e]) => [k, e.refs])), mb: Math.round([...this.assets.entries.values()].reduce((a, e) => a + e.bytes, 0) / 1048576),
+      dprStep: this.dprStep, placeholders: [...this.assets.entries].filter(([, e]) => e.value?.placeholder || e.value?.missing).map(([k]) => k),
+    };
+  }
+
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true; this.run++;
+    this.renderer.setAnimationLoop(null);
+    this.director.clear();
+    this.ro?.disconnect(); this.controls?.dispose();
+    this.canvas.removeEventListener('webglcontextlost', this.onLost);
+    this.canvas.removeEventListener('webglcontextrestored', this.onBack);
+    document.removeEventListener('visibilitychange', this.onVis);
+    for (const a of [this.actor, ...this.leaving]) a?.dispose();
+    this.actor = null; this.leaving.clear();
+    this.assets.dispose();
+    for (const f of [this.ground, this.steam, this.flour, this.fade, this.light]) f.dispose();
+    this.noise.dispose();
+    this.renderer.dispose();
+  }
+}

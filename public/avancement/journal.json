@@ -1,5 +1,12 @@
 [
  {
+  "agent": "ENGINE",
+  "pct": 35,
+  "msg": "La scène 3D tourne : la pâte tombe en tournant dans un nuage de farine, les ingrédients pleuvent, la vapeur monte, et la boîte s’ouvre en mode à emporter. La pâte et la boîte sont encore provisoires (texture floue), les couleurs trop pâles et la vapeur trop forte : c’est la suite.",
+  "at": "2026-12-23T14:55:30Z",
+  "img": "engine-145530.webp"
+ },
+ {
   "agent": "UI",
   "pct": 65,
   "msg": "Version téléphone affinée : le ruban de noms suit le doigt, la carte complète se tire vers le haut, l’attente est une boule de pâte qui s’ouvre. Contrastes vérifiés sur les huit couleurs. La pizza 3D manque toujours au centre.",

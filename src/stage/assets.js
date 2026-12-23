@@ -1,0 +1,232 @@
+// Loading, reference-counted cache, LRU eviction and missing-file fallback.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { placeholderBase, placeholderBox, placeholderTopping } from './placeholders.js';
+import { proceduralLayout } from './layout.js';
+
+const ROOT = import.meta.env.BASE_URL;
+const TEX_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap', 'transmissionMap',
+  'thicknessMap', 'clearcoatMap', 'clearcoatNormalMap', 'clearcoatRoughnessMap', 'sheenColorMap', 'sheenRoughnessMap',
+  'specularColorMap', 'specularIntensityMap'];
+
+export function texturesOf(material) {
+  return [...new Set(TEX_SLOTS.map((k) => material[k]).filter(Boolean))];
+}
+
+class Missing extends Error {}
+
+/** Fetch that tells "not there" (404, or an HTML fallback page) from a network failure. */
+async function fetchFile(path, kind) {
+  const res = await fetch(ROOT + path);
+  if (res.status === 404) throw new Missing(path);
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  if ((res.headers.get('content-type') ?? '').includes('text/html')) throw new Missing(path);
+  return kind === 'json' ? res.json() : kind === 'blob' ? res.blob() : res.arrayBuffer();
+}
+async function withRetry(fn) {
+  try { return await fn(); } catch (e) {
+    if (e instanceof Missing) throw e;
+    await new Promise((r) => setTimeout(r, 700));
+    return fn();
+  }
+}
+
+export class Assets {
+  entries = new Map();
+  constructor({ budgetMB, maxTexture, anisotropy }) {
+    this.budget = budgetMB * 1048576;
+    this.maxTexture = maxTexture;
+    this.anisotropy = anisotropy;
+    this.loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  }
+
+  /** Get an entry and take a reference on it. */
+  async take(key) {
+    let e = this.entries.get(key);
+    if (!e) {
+      e = { key, refs: 0, used: 0, bytes: 0, value: null };
+      e.promise = this.#load(key).then((v) => { e.value = v; e.bytes = v.bytes ?? 0; return v; });
+      this.entries.set(key, e);
+      e.promise.catch(() => { if (this.entries.get(key) === e) this.entries.delete(key); });
+    }
+    e.refs++;
+    e.used = performance.now();
+    try { return await e.promise; } catch (err) { e.refs--; throw err; }
+  }
+  drop(key) {
+    const e = this.entries.get(key);
+    if (!e) return;
+    e.refs = Math.max(0, e.refs - 1);
+    e.used = performance.now();
+    this.trim();
+  }
+  has(key) { return !!this.entries.get(key)?.value; }
+
+  trim() {
+    let total = 0;
+    for (const e of this.entries.values()) total += e.bytes;
+    if (total <= this.budget) return;
+    const free = [...this.entries.values()].filter((e) => e.refs === 0 && e.value).sort((a, b) => a.used - b.used);
+    for (const e of free) {
+      if (total <= this.budget) break;
+      total -= e.bytes;
+      this.entries.delete(e.key);
+      e.value.dispose?.();
+    }
+  }
+  dispose() {
+    for (const e of this.entries.values()) e.promise.then((v) => v.dispose?.(), () => {});
+    this.entries.clear();
+  }
+
+  #load(key) {
+    const [kind, name] = key.split(':');
+    if (kind === 'topping') return this.#topping(name);
+    if (kind === 'base') return this.#base(name);
+    if (kind === 'prop') return this.#prop(name);
+    if (kind === 'layout') return withRetry(() => fetchFile(`models/layouts/${name}.json`, 'json')).catch((e) => { if (e instanceof Missing) return { missing: true }; throw e; });
+    if (kind === 'tex') return this.#texture(name);
+    return Promise.reject(new Error('unknown asset ' + key));
+  }
+
+  async #gltf(path) {
+    const buf = await withRetry(() => fetchFile(path));
+    const gltf = await this.loader.parseAsync(buf, '');
+    gltf.scene.updateMatrixWorld(true);
+    return gltf.scene;
+  }
+
+  #finish(value, geometries, materials) {
+    const textures = new Set();
+    let bytes = 0;
+    for (const m of materials) for (const t of texturesOf(m)) textures.add(t);
+    for (const t of textures) {
+      this.#shrink(t);
+      t.anisotropy = this.anisotropy;
+      const im = t.image;
+      if (im?.width) bytes += im.width * im.height * 5.34;
+    }
+    for (const g of geometries) for (const a of Object.values(g.attributes)) bytes += a.array.byteLength;
+    return Object.assign(value, {
+      bytes,
+      textures: [...textures],
+      dispose() {
+        geometries.forEach((g) => g.dispose());
+        materials.forEach((m) => m.dispose());
+        textures.forEach((t) => { t.dispose(); t.image?.close?.(); });
+      },
+    });
+  }
+  #shrink(t) {
+    const im = t.image;
+    if (!im?.width || im.width <= this.maxTexture) return;
+    const c = document.createElement('canvas');
+    c.width = this.maxTexture; c.height = Math.round((im.height * this.maxTexture) / im.width);
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    if (t.flipY === false && im instanceof ImageBitmap) { g.drawImage(im, 0, 0, c.width, c.height); im.close(); } else g.drawImage(im, 0, 0, c.width, c.height);
+    t.image = c; t.needsUpdate = true;
+  }
+
+  async #base(name) {
+    try {
+      const scene = await this.#gltf(`models/base/${name}.glb`);
+      let mesh = null;
+      scene.traverse((o) => { if (o.isMesh && !mesh) mesh = o; });
+      return this.#finish({ geometry: mesh.geometry, material: mesh.material, matrix: mesh.matrixWorld.clone() }, [mesh.geometry], [mesh.material]);
+    } catch (e) {
+      if (!(e instanceof Missing)) throw e;
+      const p = placeholderBase(name);
+      return this.#finish(p, [p.geometry], [p.material]);
+    }
+  }
+
+  async #topping(name) {
+    let value;
+    try {
+      const scene = await this.#gltf(`models/toppings/${name}.glb`);
+      const variants = []; let material = null;
+      scene.traverse((o) => {
+        if (!o.isMesh) return;
+        material ??= o.material;
+        // Quantised files carry their scale on the node: keep it as a matrix.
+        variants.push({ name: o.name, geometry: o.geometry, matrix: o.matrixWorld.clone() });
+      });
+      if (!variants.length) throw new Error(`${name}.glb is empty`);
+      value = { variants, material };
+    } catch (e) {
+      if (!(e instanceof Missing)) throw e;
+      value = placeholderTopping(name);
+    }
+    for (const v of value.variants) {
+      v.geometry.computeBoundingBox();
+      const b = v.geometry.boundingBox.clone().applyMatrix4(v.matrix);
+      const s = b.getSize(new THREE.Vector3());
+      v.height = s.y;
+      v.half = [s.x / 2, s.z / 2];
+      v.centre = [(b.min.x + b.max.x) / 2, (b.min.z + b.max.z) / 2];
+      v.radius = Math.max(0.012, (s.x + s.z) / 4);
+    }
+    return this.#finish(value, value.variants.map((v) => v.geometry), [value.material]);
+  }
+
+  async #prop(name) {
+    let scene; let placeholder = false;
+    try { scene = await this.#gltf(`models/props/${name}.glb`); } catch (e) {
+      if (!(e instanceof Missing)) throw e;
+      if (name !== 'box') return { missing: true };
+      scene = placeholderBox().scene; placeholder = true;
+      scene.updateMatrixWorld(true);
+    }
+    const g = new Set(); const m = new Set();
+    scene.traverse((o) => { if (o.isMesh) { g.add(o.geometry); m.add(o.material); } });
+    return this.#finish({ scene, placeholder }, [...g], [...m]);
+  }
+
+  async #texture(path) {
+    try {
+      const blob = await withRetry(() => fetchFile(path, 'blob'));
+      const image = await createImageBitmap(blob, { colorSpaceConversion: 'none' });
+      const t = new THREE.Texture(image);
+      t.flipY = false; t.anisotropy = 4; t.needsUpdate = true;
+      return { texture: t, bytes: image.width * image.height * 5.34, dispose() { t.dispose(); image.close(); } };
+    } catch (e) {
+      if (e instanceof Missing) return { missing: true };
+      throw e;
+    }
+  }
+
+  keysFor(pizza, withBox) {
+    const keys = ['base:' + pizza.base, 'layout:' + pizza.id, ...new Set(pizza.ing.filter((i) => i.model).map((i) => 'topping:' + i.model))];
+    if (withBox) keys.push('prop:box');
+    return keys;
+  }
+
+  /** Everything needed to build one pizza. release() must be called once. */
+  async bundle(pizza, withBox, onProgress) {
+    const keys = this.keysFor(pizza, withBox);
+    const held = [];
+    let n = 0;
+    const get = async (k) => {
+      const v = await this.take(k);
+      held.push(k);
+      onProgress?.(++n / (keys.length + 1));
+      return v;
+    };
+    const release = () => { while (held.length) this.drop(held.pop()); };
+    const results = await Promise.allSettled(keys.map(get));
+    const bad = results.find((r) => r.status === 'rejected');
+    if (bad) { release(); throw bad.reason; }
+    const by = new Map(keys.map((k, i) => [k, results[i].value]));
+    const base = by.get('base:' + pizza.base);
+    const toppings = new Map(pizza.ing.filter((i) => i.model).map((i) => [i.model, by.get('topping:' + i.model)]));
+    const layoutEntry = by.get('layout:' + pizza.id);
+    let layout = layoutEntry;
+    if (layoutEntry.missing) layout = (layoutEntry.fallback ??= proceduralLayout(pizza, base, toppings));
+    let contact = null;
+    if (layout.contact) contact = (await get('tex:' + layout.contact).catch(() => null))?.texture ?? null;
+    onProgress?.(1);
+    const textures = [...base.textures, ...[...toppings.values()].flatMap((t) => t.textures)];
+    return { pizza, base, toppings, layout, contact, box: by.get('prop:box') ?? null, textures, release };
+  }
+}

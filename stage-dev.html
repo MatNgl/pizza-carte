@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<!-- Development page of the 3D stage. Not part of the build.
+     ?id=diavola&mode=box&manual=1&insets=top,right,bottom,left&reduced=1&quality=low&board=0
+     With manual=1 nothing moves by itself: await __stage.seek(seconds) replays from the start of the last show(). -->
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stage dev</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;font:13px system-ui;transition:background .5s}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  nav{position:fixed;left:8px;top:8px;display:flex;flex-wrap:wrap;gap:4px;max-width:300px}
+  .bare nav{display:none}
+  #hud{position:fixed;left:8px;bottom:8px;color:#fff;mix-blend-mode:difference;white-space:pre;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><nav id="nav"></nav><div id="hud"></div>
+<script type="module">
+import { createPizzaStage } from './src/stage/index.js';
+import { PIZZAS, pizzaById } from './src/data/pizzas.js';
+const q = new URLSearchParams(location.search);
+const manual = q.has('manual');
+if (q.has('bare')) document.body.classList.add('bare');
+const stage = createPizzaStage(document.getElementById('c'), { quality: q.get('quality') ?? 'auto', reducedMotion: q.has('reduced'), manual });
+const log = [];
+for (const e of ['progress', 'phase', 'settled', 'hover', 'error', 'restored']) stage.on(e, (p) => { log.push([e, p]); if (e !== 'progress') document.getElementById('hud').textContent = e + ' ' + JSON.stringify(p); });
+const ins = q.get('insets')?.split(',').map(Number);
+if (ins) stage.setInsets({ top: ins[0], right: ins[1], bottom: ins[2], left: ins[3] });
+const bg = (id) => { document.body.style.background = q.get('bg') ?? pizzaById(id).colors.stage; };
+let last = null; let at = 0;
+
+/** Manual clock helpers, see docs in the page header. */
+window.__stage = {
+  stage, log, PIZZAS,
+  get core() { return stage.debug; },
+  /** Start a move and wait until it is ready to be stepped (assets loaded, timeline built). */
+  async begin(fn) {
+    fn(stage);
+    for (let i = 0; i < 1500; i++) {
+      await new Promise((r) => setTimeout(r, 20));
+      if (stage.debug?.director.busy('main') || stage.debug?.director.busy('fade')) break;
+    }
+    at = 0;
+  },
+  async show(id, mode = 'table') { bg(id); last = [id, mode]; await stage.ready; await this.begin((s) => s.show(id, { mode })); },
+  /** Advance the clock by dt seconds in 1/60 s steps and draw. */
+  advance(dt) { at += dt; stage.debug.advance(dt); return at; },
+  /** Draw the state at t seconds after the start of the current move. Going back replays it. */
+  async seek(t) {
+    if (t < at - 1e-6) await this.begin((s) => s.replay());
+    if (t > at) this.advance(t - at); else stage.debug.render();
+    return at;
+  },
+};
+const btn = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.onclick = f; document.getElementById('nav').append(b); };
+for (const p of PIZZAS) btn(p.name, () => { bg(p.id); stage.show(p.id); });
+btn('table', () => stage.setMode('table')); btn('boîte', () => stage.setMode('box')); btn('rejouer', () => stage.replay());
+let ex = false; btn('éclaté', () => stage.setExploded(ex = !ex));
+let hi = -1; btn('ingrédient', () => { const l = pizzaById(stage.debug.wanted.id).ing; hi = (hi + 2) % (l.length + 1) - 1; stage.highlight(l[hi]?.id ?? null); });
+if (manual) window.__ready = stage.ready; else { const id = q.get('id') ?? 'diavola'; bg(id); stage.show(id, { mode: q.get('mode') ?? 'table' }); }
+</script>
+</body>
+</html>
