@@ -1,5 +1,12 @@
 [
  {
+  "agent": "BASE",
+  "pct": 55,
+  "msg": "Base tomate et mozzarella nettement plus réaliste : fromage fondu en nappes avec bords translucides et points gratinés, sauce plus épaisse, croûte plus dorée. Photo rapprochée de la croûte. Reste à faire : même contrôle de près sur la margherita et la bianca, un peu plus de gratiné, et la planche en bois.",
+  "at": "2026-12-23T15:19:18Z",
+  "img": "base-151918.webp"
+ },
+ {
   "agent": "ENGINE",
   "pct": 70,
   "msg": "Le mode à emporter utilise la vraie boîte imprimée : elle glisse, s’ouvre et la pizza tombe dedans ; passage table vers boîte et retour sans rechargement. Changements rapides de pizza testés sans blocage. Restent provisoires : les ingrédients pas encore modélisés et la disposition des garnitures de sept pizzas sur huit.",

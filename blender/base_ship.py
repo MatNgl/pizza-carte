@@ -2,7 +2,7 @@
 import sys, os, subprocess, tempfile
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 gt = [os.path.join(root, 'node_modules/.bin/gltf-transform')]
-src, dst = sys.argv[1:3]; qb, qn, qo = (sys.argv[3:6] + ['76', '58', '62'][len(sys.argv[3:6]):])
+src, dst = sys.argv[1:3]; qb, qn, qo = (sys.argv[3:6] + ['82', '68', '68'][len(sys.argv[3:6]):])
 d = tempfile.mkdtemp(prefix='ship')
 run = lambda *a: subprocess.run(gt + list(a), check=True, stdout=subprocess.DEVNULL)
 run('webp', src, f'{d}/a.glb', '--slots', 'baseColorTexture', '--quality', qb)

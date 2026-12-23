@@ -23,9 +23,9 @@ CONF = {
 def make_surface(N, seed):
     rng = np.random.default_rng([seed, 1])
     def knots(th):
-        Ro = 1.0 + .014 * ring_noise(rng, th, 2, 5, .8) + .006 * ring_noise(rng, th, 6, 16, .6)
+        Ro = .984 + .014 * ring_noise(rng, th, 2, 5, .8) + .006 * ring_noise(rng, th, 6, 16, .6)
         w = .205 + .016 * ring_noise(rng, th, 1, 6, .7) + .006 * ring_noise(rng, th, 7, 14, .5)
-        H = .148 + .013 * ring_noise(rng, th, 1, 5, .5) + .008 * ring_noise(rng, th, 6, 15, .5)
+        H = .143 + .013 * ring_noise(rng, th, 1, 5, .5) + .008 * ring_noise(rng, th, 6, 15, .5)
         Ro = np.clip(Ro, .965, 1.03); H = np.clip(H, .118, .172)
         Ri = Ro - w
         o = np.ones_like(th); h = H - Y0
@@ -87,7 +87,7 @@ def crust(S, nz, rng, cf):
             ch = rng.random() ** cpow if rng.random() < p else 0
             B.add(float(x), float(z), R, R * rng.uniform(*hr), rng, ch, crater=crater if rng.random() < .15 else 0, k=k, size=rng.uniform(.4, .85))
             m += 1
-    scatter(52, .04, Ec - .10, .038, .090, (.24, .42), .45, .6, .25)
+    scatter(52, .04, Ec - .10, .038, .090, (.28, .48), .5, .6, .25)
     scatter(210, .02, Ec - .06, .013, .036, (.28, .52), .55, .5, .5, .5)
     scatter(650, .01, Ec - .05, .0045, .012, (.25, .5), .42, .6, .9, .4)
     # crinkled skin: ridged, finer in the recesses
@@ -95,7 +95,7 @@ def crust(S, nz, rng, cf):
     ridge2 = 1 - np.abs(nz(.020, .007, .3))
     grain = nz(.009, .003, .2)
     recess = 1 - np.clip(B.cap * 1.6, 0, 1)
-    d = n_big * .0075 + n_mid * .0016 + B.h + (ridge * .0026 + ridge2 * .0012) * (.35 + .65 * recess) + grain * .00032
+    d = n_big * .0095 + n_mid * .0016 + B.h + (ridge * .0020 + ridge2 * .0007) * (.25 + .75 * recess) * (1 + .5 * n_mid).clip(.2, 2) + grain * .00032
     # shallow tears where the skin split while springing
     tear_n = nz(.22, .06, .8); tear = smooth(.07, .0, np.abs(tear_n)) * smooth(.9, 1.7, nz(.3, .15)) * smooth(.05, .12, e) * smooth(Ec - .08, Ec - .16, e)
     d -= tear * .006
@@ -103,10 +103,10 @@ def crust(S, nz, rng, cf):
     prom = prom / (prom[S.inside & (e > .03)].std() + 1e-9); prom2 = prom2 / (prom2[S.inside & (e > .03)].std() + 1e-9)
     up = S.N0[..., 1]
     ang = S.th
-    T = .335 + cf['toast'] + .115 * np.clip(prom, -1.5, 2) + .035 * np.clip(prom2, -2, 2) + .13 * (hot(ang) - .5) * 2 + .10 * np.clip(up, -.3, 1) \
+    T = .375 + cf['toast'] + .115 * np.clip(prom, -1.5, 2) + .035 * np.clip(prom2, -2, 2) + .13 * (hot(ang) - .5) * 2 + .10 * np.clip(up, -.3, 1) \
         + .055 * nz(.24, .08, .8) + .035 * nz(.05, .012, .6)
     T -= .22 * smooth(.07, -.01, e) + .12 * smooth(Ec - .16, Ec - .04, e) + .2 * tear
-    col = ramp(T, [(0, '#efe0bf'), (.2, '#ead1a0'), (.36, '#dcb06d'), (.5, '#c98d45'), (.64, '#a9672b'), (.8, '#7b4319'), (1, '#4a240d')])
+    col = ramp(T, [(0, '#ecd8ad'), (.2, '#e5c68c'), (.36, '#d8a65e'), (.5, '#c98d45'), (.64, '#a9672b'), (.8, '#7b4319'), (1, '#4a240d')])
     # leopard char: soft brown halo, hard black heart, plus free specks
     sp = nz(.035, .012, .3); spk = smooth(2.0, 2.5, sp + .55 * cl + .4 * (hot(ang) - .5) + .3 * (np.exp(-((e - .17) / .10) ** 2) * 2 - 1)) * smooth(.03, .08, e)
     char = np.maximum(B.char, spk * .8)
@@ -121,8 +121,8 @@ def crust(S, nz, rng, cf):
     fl = nz(.16, .05, .7) + .55 * nz(.018, .004, .2) - .45 * np.clip(prom, -1.5, 1.5) + .9 * smooth(Ec - .22, Ec - .05, e) - .9 * smooth(.10, .02, e) - .35
     flour = smooth(.2, 1.5, fl) * smooth(-.01, .03, e)
     fleck = smooth(2.1, 2.7, nz(.011, .004, .1)) * smooth(.02, .05, e)
-    flour = np.clip(flour * .55 + fleck * .5, 0, .8) * (1 - .5 * smooth(.3, .7, char))
-    col = tint(col, '#f4e9d0', flour)
+    flour = np.clip(flour * .42 + fleck * .5, 0, .8) * (1 - .5 * smooth(.3, .7, char))
+    col = tint(col, '#f1e3c4', flour)
     rough = .66 + .22 * flour + .05 * nz(.03, .01) * .5 - .05 * smooth(.4, .8, T) + .08 * smooth(.4, .8, char)
     satin = smooth(.4, 1.3, nz(.2, .09)) * smooth(.22, .06, e)
     rough = rough - .24 * satin * (1 - flour)
@@ -167,7 +167,7 @@ def sauce_layer(S, nz, rng, cover=1.0):
     k = .0016
     h = smax(pulp_h, juice, k)
     wet = smooth(.0012, -.0004, pulp_h - juice)          # 1 in juice, 0 on pulp
-    h = h + (1 - wet) * (.00035 * c + .0002 * nz(.008, .0035, .1))
+    h = h + (1 - wet) * (.00030 * c + .0002 * nz(.008, .0035, .1)) + wet * (.00028 * nz(.030, .012, .4) + .00010 * nz(.010, .004, .2))
     # meniscus-thin film near the crust
     H = (h + .0035) * fill
     shade = nz(.18, .05, .7)
@@ -180,7 +180,7 @@ def sauce_layer(S, nz, rng, cover=1.0):
     # orange oil sitting on the juice, along the pulp
     oil = smooth(.35, 1.2, nz(.15, .05, .5) + .35 * wet) * wet
     col = tint(col, '#cf5a14', oil * .42)
-    rough = mix(.30 + .06 * c, .10 + .03 * shade, wet) - .04 * oil
+    rough = mix(.34 + .06 * c, .20 + .05 * shade, wet) - .04 * oil
     # caramelised, concentrated border
     rim = smooth(.050, .004, -edge) * smooth(-.6, .8, nz(.14, .05) + .35)
     col = tint(col, '#5e1606', rim * .62); rough = rough + .10 * rim
@@ -313,7 +313,7 @@ def build(name, N, ao_spp, fast):
         items += [(x, z, rng.uniform(.010, .026), 1, 0) for x, z in poisson(rng, 30, .77, .06)]
         sd = blobs(S, nz, items, k=.021, wa=.022, wb=.0045)
         sd = np.maximum(sd, e + .018 + .012 * nz(.16, .07))
-        ch = cheese_layer(S, nz, rng, sd, .0165, .030, 1.0, 900)
+        ch = cheese_layer(S, nz, rng, sd, .0165, .030, 1.3, 1000)
         where = .2 + .3 * ch['mask']
     if name == 'bianco':
         # cream: thin, slightly split, coats the whole floor
@@ -351,7 +351,7 @@ def build(name, N, ao_spp, fast):
     cav = np.clip((d - g(d, .010)) / .004, -1, 1); cav2 = np.clip((d - g(d, .03)) / .012, -1, 1)
     col = np.clip(col * (1 + .10 * cav + .10 * cav2)[..., None], 0, 1)
 
-    ao = np.ones((N, N), F) if ao_spp == 0 else bake_ao(P, S.t <= 1.02, size=min(1024, N), samples=ao_spp, stride=max(1, N // 1024), ground=-.003)
+    ao = np.ones((N, N), F) if ao_spp == 0 else bake_ao(P, S.t <= 1.02, size=768, samples=ao_spp, stride=max(1, N // 700), ground=-.003)
     log('ao')
     # mesh
     e_t = float(((S.S_in - .05) / S.S_end).mean())
@@ -391,13 +391,13 @@ def build(name, N, ao_spp, fast):
 
 
 def ship(name):
-    r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'base_ship.py'), f'{SRC}/{name}.glb', f'{OUT}/{name}.glb', '76', '58', '62'])
+    r = subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'base_ship.py'), f'{SRC}/{name}.glb', f'{OUT}/{name}.glb'])
     r.check_returncode()
 
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('names', nargs='*'); ap.add_argument('--n', type=int, default=2048); ap.add_argument('--spp', type=int, default=64)
+    ap.add_argument('names', nargs='*'); ap.add_argument('--n', type=int, default=2048); ap.add_argument('--spp', type=int, default=24)
     ap.add_argument('--no-ship', action='store_true')
     a = ap.parse_args()
     for n in a.names or list(CONF):

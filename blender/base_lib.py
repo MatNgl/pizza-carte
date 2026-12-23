@@ -373,5 +373,5 @@ def bake_ao(P, inside, size=1024, samples=48, dist=.35, stride=2, ground=None):
     bpy.ops.object.bake(type='AO')
     a = np.empty(size * size * 4, F); im.pixels.foreach_get(a)
     a = a.reshape(size, size, 4)[::-1, :, 0]
-    a = ndi.gaussian_filter(a, .8)
+    a = ndi.gaussian_filter(a, 1.2)
     return np.clip(ndi.zoom(a, N / size, order=1, grid_mode=True, mode='nearest'), 0, 1).astype(F)
