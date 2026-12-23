@@ -1,5 +1,12 @@
 [
  {
+  "agent": "BASE",
+  "pct": 35,
+  "msg": "Première version des trois pizzas nues (tomate, tomate et mozzarella, crème) modélisées en 3D : bords gonflés, taches de cuisson, farine, sauce brillante. À améliorer : la mozzarella est encore trop découpée et trop peu couvrante, la sauce trop orangée par endroits. Photo : la base tomate et mozzarella.",
+  "at": "2026-12-23T15:04:47Z",
+  "img": "base-150447.webp"
+ },
+ {
   "agent": "VEGETAL",
   "pct": 20,
   "msg": "Premiers végétaux : basilic frais (trois feuilles et un petit bouquet) et champignons de Paris rôtis. À corriger : bord des feuilles un peu épais, taches brunes des champignons trop nettes. Les dix autres légumes suivent.",
