@@ -1,6 +1,13 @@
 [
  {
   "agent": "ASSEMBLAGE",
+  "pct": 84,
+  "msg": "Toutes les pizzas disponibles reposées avec les derniers modèles : plus rien en suspens, plus rien d'enfoui, taches grises de la Margherita retirées.",
+  "at": "2026-12-23T17:09:04Z",
+  "img": null
+ },
+ {
+  "agent": "ASSEMBLAGE",
   "pct": 80,
   "msg": "Diavola réparée : le salami ne s'enfonce plus dans le fromage. Piments fins entiers, olives entières et basilic rôti.",
   "at": "2026-12-23T17:04:51Z",
