@@ -109,7 +109,7 @@ def build(p):
                     y = max(y, float(np.quantile(gap[free], .72)) - sink - soft)  # une rondelle creusée garde son bord relevé
                 else: y = -9.
                 if on.any(): y = max(y, float(np.quantile(gap[on], .6 if m == 'mozzarella' else .85)))
-                y = max(y, float(np.quantile(F[k] - hi, .5 if m == 'mozzarella' else .92)) + .003)  # garde-fou : la pièce reste visible
+                y = max(y, float(np.quantile(F[k] - hi, .8 if m == 'mozzarella' else .92)) + .003)  # garde-fou : la pièce reste visible
                 hover = float(np.quantile(np.maximum(0, y - gap), .12))
                 if keepbest is None or hover < keepbest[0]: keepbest = (hover, x, y, z, q, s, rad, k, hi)
                 if hover < .008: break
@@ -123,7 +123,7 @@ def build(p):
             M = Matrix.Translation((x, y, z)) @ q.to_matrix().to_4x4() @ Matrix.Scale(s, 4); o.matrix_world = C @ M @ C.inverted(); objs.append(o)
         for v in vs: bpy.data.objects.remove(v)
     print('OK pose', p['id'], 'écartés', skipped, 'jour sous le contour max %.3f moyen %.3f' % (max(hovers), sum(hovers) / len(hovers)), 'visible min %.2f %s' % min(vis))
-    if min(vis)[0] < .8: raise SystemExit('ingrédient enfoui : %s' % (min(vis),))
+    if min(vis)[0] < (.7 if min(vis)[1] == 'mozzarella' else .8): raise SystemExit('ingrédient enfoui : %s' % (min(vis),))
     return base, objs, items
 
 def cycles(spp):

@@ -1,6 +1,13 @@
 [
  {
   "agent": "ASSEMBLAGE",
+  "pct": 86,
+  "msg": "Margherita recalculée avec sa nouvelle mozzarella fondue : les taches grises disparaissent.",
+  "at": "2026-12-23T17:09:56Z",
+  "img": null
+ },
+ {
+  "agent": "ASSEMBLAGE",
   "pct": 84,
   "msg": "Toutes les pizzas disponibles reposées avec les derniers modèles : plus rien en suspens, plus rien d'enfoui, taches grises de la Margherita retirées.",
   "at": "2026-12-23T17:09:04Z",
