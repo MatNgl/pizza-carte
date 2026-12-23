@@ -129,7 +129,7 @@ for p in PIZZAS:
     json.dump({'base': p['base'], 'contact': con if os.path.exists(f'{ROOT}/public/{con}') else None, 'items': items}, open(f"{ROOT}/public/models/layouts/{p['id']}.json", 'w'), separators=(',', ':'))
     if A.proof or A.still:
         sc = cycles(A.spp if A.still else 24); look(sc)
-        f = f"{WORK}/{p['id']}.png"; shoot(sc, f, (0, -3.35, 2.75), (0, -.03, .03), 80, A.res if A.still else 640)
+        f = f"{WORK}/{p['id']}.png"; shoot(sc, f, (0, -3.35, 2.75), (0, -.03, .03), 71, A.res if A.still else 640)
         if A.still:
             from PIL import Image; os.makedirs(f'{ROOT}/public/img', exist_ok=True); Image.open(f).save(f"{ROOT}/public/img/{p['id']}.webp", quality=86)
     print('OK', p['id'], len(items), 'éléments')
