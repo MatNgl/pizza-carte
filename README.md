@@ -29,3 +29,19 @@ scripts/atelier/installer.sh                                  # installe Blender
 - `blender/base.py` : pâtes ; `veg.py` : légumes et herbes ; `deli.py` : viandes et fromages ; `box.py` : carton.
 - `src/stage/` : moteur 3D (three.js) ; `src/ui/` : interface.
 - `docs/CONTRACT.md` : conventions de travail et budgets de poids.
+
+## Le catalogue de styles
+
+`index.html` présente quatre styles, une bande chacun. Tous partagent les mêmes pizzas, la même scène 3D et la même carte (`src/data/pizzas.js`).
+
+| Style | Page | Ce qui le distingue |
+|---|---|---|
+| Brace Viva | `brace-viva.html` | Une couleur par pizza, lettres géantes, ingrédients qui tombent |
+| Nerofumo | `nerofumo.html` | Noir sobre ; la pelle apporte la pizza, puis son nom apparaît |
+| Corso | `corso.html` | Table de terrazzo sur les pavés, plaque émaillée ; même service à la pelle |
+| Giro | `giro.html` | La carte est une roue que l'on tourne du pouce |
+
+- Chaque style a trois vues : la pizza seule, la vue classique, la carte entière. Un geste n'avance jamais que d'une vue.
+- Nouveau style « à la pelle » : une feuille CSS et quelques lignes dans `src/vetrina/` (modèle : `nerofumo.js`), une page HTML, une entrée dans `vite.config.js`, une bande dans `index.html`.
+- La scène accepte `change` (`drop`, `serve`, `swing`), `look` (lumière, ombre) et `props` (pelle, carton, table).
+- Accessoires Blender : `blender/peel.py noir`, `blender/table.py`, `blender/box.py nerofumo|corso|giro`. Vues du dessus : `scripts/dessus.cjs` puis `blender/dessus_webp.py`.

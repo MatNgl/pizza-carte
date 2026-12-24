@@ -59,7 +59,7 @@ export async function startStyle({ name, tagline, stage, fonts = [], ground = nu
       if (at === 'menu') { kit.stage?.pause(); menu.reveal(); } else kit.stage?.resume();
       if (at !== 'full') kit.stage?.resetView();
     } });
-  if (ground) kit.canvas.before(ground);
+  if (ground) document.body.prepend(ground); // sous l’image fixe comme sous la 3D
   document.getElementById('app').replaceWith(h('main', {}, sheet, brand, strip, info, card, panel.grip), menuEl);
 
   /* ---------- présentation ---------- */

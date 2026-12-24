@@ -2,6 +2,13 @@
  {
   "agent": "INTERFACE",
   "pct": 100,
+  "msg": "Quatrième style : Giro, une carte en forme de roue. La pizza choisie en sort et passe en grand",
+  "at": "2026-12-24T13:02:39Z",
+  "img": "interface-130239.webp"
+ },
+ {
+  "agent": "INTERFACE",
+  "pct": 100,
   "msg": "Nouveau style italien : Corso. Une table en terrazzo sur les pavés, un store vert, la pelle qui apporte la pizza puis sa plaque",
   "at": "2026-12-24T12:58:05Z",
   "img": "interface-125805.webp"

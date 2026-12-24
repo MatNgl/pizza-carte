@@ -1,0 +1,22 @@
+/* Giro : « il giro pizza », la tournée. Une roue lie-de-vin sur un ciel lilas ; le prix prend l’ambre du miel. */
+:root { --ground: #c9b6f0; --ink: #3a0b1e; --on: #eadffb; --amber: #ffc25e; --display: 'Bagel Fat One', system-ui, sans-serif; --text: 'Figtree Variable', system-ui, sans-serif; --k: 1; --safe-px: env(safe-area-inset-bottom, 0px); }
+.brand { color: var(--ink); } .brand__name { font: 400 32px/1 var(--display); } .back { font-size: 15px; font-weight: 600; }
+.wheel { position: fixed; inset: 0; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; } .wheel > * { pointer-events: auto; }
+.disc { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--ink); cursor: grab; will-change: transform; touch-action: none; }
+.slot { position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform; touch-action: none; color: var(--on); } .slot__hole { position: absolute; inset: 3%; border-radius: 50%; background: #25050f; box-shadow: inset 0 4px 9px rgb(0 0 0 / .55), 0 1px 0 rgb(255 255 255 / .1); }
+.slot img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none; } .slot:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.slot__label { position: absolute; pointer-events: none; font: 400 calc(14px * var(--k))/1.06 var(--display); text-align: center; } .slot__label[data-side="under"] { top: calc(100% + 3px); left: 50%; width: calc(88px * var(--k)); transform: translateX(-50%); } .slot__label[data-side="left"] { right: calc(100% + 16px); top: 50%; transform: translateY(-50%); white-space: nowrap; text-align: right; font-size: calc(24px * var(--k)); display: flex; gap: 14px; }
+.slot__name { display: block; } .slot__price { color: var(--amber); }
+@media (hover: hover) { .slot:hover .slot__name { text-decoration: underline; text-underline-offset: .2em; } }
+
+.info { position: fixed; z-index: 1; left: 0; top: 0; color: var(--on); transform-origin: 50% 340px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; will-change: transform; }
+html:not(.is-wide) .info { padding: 0; bottom: auto; right: auto; } html:not(.is-wide) .ings { min-height: 0; }
+.dish { text-align: center; transform: none; } .dish__head { display: flex; justify-content: center; align-items: baseline; gap: .42em; white-space: nowrap; font: 400 calc(31px * var(--k))/1.12 var(--display); } .dish__price { color: var(--amber); }
+.dish .ings { font-size: calc(15px * var(--k)); line-height: 1.32; padding-top: calc(3px * var(--k)); }
+.mode { position: fixed; z-index: 1; left: 0; top: 0; background: #25050f; border-radius: 99px; padding: 3px; color: var(--on); } .mode__btn { min-height: 40px; border-radius: 99px; font-size: 15px; font-weight: 600; transition: background-color .25s, color .25s; } .mode__btn[aria-checked="true"] { background: var(--on); color: var(--ink); }
+html:not(.is-wide) .tools { position: fixed; z-index: 1; left: 0; top: 0; } .tool { font-size: 15px; font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: .28em; text-decoration-thickness: 2px; }
+.grip { left: 0; right: auto; top: 0; width: 48px; height: 48px; padding: 0; place-items: center; z-index: 2; color: var(--amber); } .grip::before { inset: 0; } .grip svg { width: 28px; height: 28px; display: block; }
+
+.is-wide .info { transform-origin: 0 50%; } .is-wide .dish { text-align: right; } .is-wide .dish__head { justify-content: flex-end; font-size: calc(44px * var(--k)); } .is-wide .dish .ings { font-size: calc(18px * var(--k)); text-wrap: balance; }
+.is-wide .mode { left: auto; top: auto; right: clamp(20px, 2.6vw, 44px); bottom: 26px; width: 250px; background: var(--ink); } .is-wide .tools { position: fixed; z-index: 1; right: calc(clamp(20px, 2.6vw, 44px) + 262px); bottom: 27px; }
+.is-wide .brand { left: auto; right: 0; width: auto; } .is-wide .brand__name { position: fixed; left: clamp(20px, 2.6vw, 44px); top: 22px; font-size: 44px; color: var(--on); }
