@@ -27,7 +27,7 @@ node ../blender-aliments/outils/prendre.mjs . --verifie   # ce qui a changé dan
 node ../blender-aliments/outils/prendre.mjs .             # mettre à jour
 ```
 
-Un modèle ou une image remplacés changent d'adresse tout seuls. La construction s'arrête si un fichier attendu par une recette manque. Après une mise à jour, `scripts/decors.sh` refait les images propres au site (cartons, table de Corso).
+Un modèle ou une image remplacés changent d'adresse tout seuls. La construction s'arrête si un fichier attendu par une recette manque. Après une mise à jour, `scripts/decors.sh` refait les images propres au site : cartons, table de Corso, et aperçus des liens partagés (`scripts/partage.html`, une image par page).
 
 Chaque pizza a une référence et cinq alternatives. Le visiteur en voit une, tirée à son arrivée (`src/data/versions.js`) ; les images fixes et la commande montrent la référence.
 

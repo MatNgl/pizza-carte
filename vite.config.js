@@ -8,7 +8,7 @@ const pages = { carte: 'index.html', restaurant: 'restaurant.html', avancement: 
 
 // empreinte de chaque image fixe : son adresse change dès que le fichier change
 const pub = (f) => page(`public/${f}`);
-const images = Object.fromEntries(['img', 'img/dessus', 'img/cartons'].flatMap((d) => readdirSync(pub(d)).filter((f) => f.endsWith('.webp')).map((f) => `${d}/${f}`))
+const images = Object.fromEntries(['img', 'img/dessus', 'img/cartons', 'partage'].flatMap((d) => readdirSync(pub(d)).filter((f) => /\.(webp|jpg)$/.test(f)).map((f) => `${d}/${f}`))
   .map((f) => [f, createHash('sha1').update(readFileSync(pub(f))).digest('hex').slice(0, 8)]));
 
 // la recette vient de la banque : on refuse de construire un site auquel il manquerait un modèle, une pose ou une image
@@ -21,7 +21,8 @@ const banque = {
     const manque = [...new Set(attendus)].filter((f) => !existsSync(pub(f)));
     if (manque.length) this.error(`aliments.json attend des fichiers absents de public : ${manque.join(', ')}`);
   },
-  transformIndexHtml: (html) => html.replace(/\.\/(img\/[\w/-]+\.webp)(\?v=\w+)?/g, (tout, f) => (images[f] ? `./${f}?v=${images[f]}` : tout)),
+  // une image d’aperçu qui change prend une nouvelle adresse : les messageries gardent l’ancienne en mémoire
+  transformIndexHtml: (html) => html.replace(/(\.\/|\/pizza-carte\/)((?:img|partage)\/[\w/-]+\.(?:webp|jpg))/g, (tout, base, f) => (images[f] ? `${base}${f}?v=${images[f]}` : tout)),
 };
 
 // base relative : le site fonctionne sous https://<user>.github.io/<repo>/

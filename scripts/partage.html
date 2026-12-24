@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- Les images d’aperçu des liens (messageries, réseaux), 1200 x 630. Une par page, prises par scripts/partage.cjs. Le sujet tient dans le carré central : certaines messageries recadrent. -->
+<html lang="fr"><meta charset="utf-8">
+<script type="module">
+import '@fontsource-variable/anybody/wdth.css'; import '@fontsource/forum/latin-400.css'; import '@fontsource/limelight/latin-400.css'; import '@fontsource/bagel-fat-one/latin-400.css'; import '@fontsource-variable/hanken-grotesk/wght.css'; import '@fontsource-variable/josefin-sans/wght.css'; import '@fontsource-variable/figtree/wght.css';
+</script>
+<style>
+* { box-sizing: border-box; margin: 0; } body { background: #777; } section { position: relative; width: 1200px; height: 630px; overflow: hidden; } section * { position: absolute; } b { font-weight: 400; white-space: nowrap; line-height: 1; }
+
+/* l’accueil : une seule assiette, quatre maisons */
+#accueil i { top: 0; bottom: 0; overflow: hidden; } #accueil i img { width: 610px; height: 610px; top: 10px; filter: drop-shadow(0 12px 22px rgb(0 0 0 / .38)); }
+#accueil i:nth-child(1) { left: 0; width: 452px; background: #B8321F; } #accueil i:nth-child(1) img { left: 295px; }
+#accueil i:nth-child(2) { left: 452px; width: 148px; background: #0b0a09; } #accueil i:nth-child(2) img { left: -157px; }
+#accueil i:nth-child(3) { left: 600px; width: 148px; background: #c98f63 url(/src/vetrina/sampietrini.svg) 0 0 / 180px 90px; } #accueil i:nth-child(3) img { left: -305px; }
+#accueil i:nth-child(4) { left: 748px; width: 452px; background: #c9b6f0; } #accueil i:nth-child(4) img { left: -453px; }
+#accueil b:nth-of-type(1) { left: 42px; bottom: 44px; font: 800 86px/1 'Anybody Variable'; font-stretch: 100%; letter-spacing: -.02em; color: #F2E0C6; } #accueil b:nth-of-type(2) { right: 42px; top: 44px; font: 400 100px/1 'Bagel Fat One'; color: #3a0b1e; }
+
+#brace-viva { background: #B8321F; } #brace-viva img { width: 860px; right: -120px; top: -96px; filter: drop-shadow(-14px 26px 26px rgb(50 6 0 / .5)); } #brace-viva b { left: 60px; top: 172px; font: 800 106px/.9 'Anybody Variable'; font-stretch: 118%; letter-spacing: -.02em; color: #F2E0C6; }
+#brace-viva u { left: 64px; top: 402px; font: 600 31px/1.35 'Anybody Variable'; font-stretch: 92%; color: #F2E0C6; text-decoration: none; }
+
+#nerofumo { background: radial-gradient(ellipse 560px 420px at 50% 72%, #433b33, #1b1714 62%, #0b0a09); } #nerofumo img { width: 1010px; left: 95px; top: 46px; } #nerofumo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0b0a09 9%, rgb(11 10 9 / .55) 26%, transparent 42%); }
+#nerofumo b { z-index: 1; left: 0; right: -.15em; top: 46px; text-align: center; font: 400 104px/1 'Forum'; letter-spacing: .15em; text-transform: uppercase; color: #e9e3d8; }
+
+#corso { background: linear-gradient(rgb(255 226 178 / .35), transparent 70%), url(/src/vetrina/sampietrini.svg) 0 40px / 300px 150px #c98f63; } #corso .table { width: 960px; right: -170px; top: -96px; filter: drop-shadow(-12px 26px 26px rgb(60 24 8 / .5)); } #corso .plat { width: 716px; right: -48px; top: 26px; filter: drop-shadow(-6px 16px 14px rgb(60 24 8 / .45)); }
+#corso .store { left: 0; right: 0; top: 0; height: 64px; background: #17463a; filter: drop-shadow(0 10px 9px rgb(60 24 8 / .4)); } #corso .store::after { content: ''; position: absolute; left: 0; right: 0; top: 63px; height: 38px; background: radial-gradient(circle at 50% -6px, #17463a 38px, #f5efe1 38.600px 41px, transparent 41.800px) 0 0 / 75px 38px repeat-x; }
+#corso b { left: 54px; top: 236px; padding: 44px 50px 32px; font: 400 134px/1 'Limelight'; color: #17463a; background: #f5efe1; border-radius: 18px; box-shadow: inset 0 0 0 10px #f5efe1, inset 0 0 0 14px #17463a, 0 14px 26px rgb(60 24 8 / .45); }
+
+#giro { background: #c9b6f0; } #giro .roue { left: -20px; top: 60px; width: 1240px; height: 1240px; border-radius: 50%; background: #3a0b1e; } #giro .trou { width: 240px; height: 240px; margin: -120px; border-radius: 50%; background: #25050f; box-shadow: 0 0 0 9px #25050f; } #giro .trou img { inset: 0; width: 100%; }
+#giro b { left: 0; right: 0; top: 372px; text-align: center; font: 400 226px/1 'Bagel Fat One'; color: #ffc25e; }
+
+#commande { background: #f2e0c6; } #commande img { filter: drop-shadow(0 18px 22px rgb(58 17 10 / .36)); } #commande b { left: 56px; top: 206px; font: 800 96px/1 'Anybody Variable'; font-stretch: 78%; letter-spacing: -.02em; color: #a92a18; }
+
+/* l’icône quand on garde le site sur l’écran d’accueil, ou quand la messagerie n’affiche qu’une vignette */
+#icone { width: 180px; height: 180px; background: #B8321F; } #icone img { inset: 0; width: 100%; }
+</style>
+<section id="accueil"><i><img src="/img/dessus/margherita.webp"></i><i><img src="/img/dessus/spaghetti.webp"></i><i><img src="/img/dessus/panna_cotta.webp"></i><i><img src="/img/dessus/burrata.webp"></i><b>Pizza</b><b>Carte</b></section>
+<section id="brace-viva"><img src="/img/margherita.webp"><b>Brace<br>Viva</b><u>Antipasti, pasta,<br>pizze, dolci</u></section>
+<section id="nerofumo"><img src="/img/panna_cotta.webp"><b>Nerofumo</b></section>
+<section id="corso"><img class="table" src="/img/dessus/table.webp"><img class="plat" src="/img/dessus/tagliere.webp"><span class="store"></span><b>Corso</b></section>
+<section id="giro"><span class="roue"></span><b>Giro</b></section>
+<section id="commande"><img src="/img/cartons/nerofumo-ouvert.webp" style="right:-236px;top:-140px;width:500px"><img src="/img/cartons/brace-viva-ouvert.webp" style="right:84px;top:-172px;width:540px"><b>Commander<br>en ligne</b></section>
+<section id="icone"><img src="/favicon.svg"></section>
+<script>
+{ const g = document.getElementById('giro'), n = ['tiramisu', 'burrata', 'diavola', 'spaghetti', 'panna_cotta'];
+  n.forEach((id, i) => { const a = (i - 2) * 26.5 * Math.PI / 180, t = document.createElement('span'); t.className = 'trou'; t.style.left = 600 + Math.sin(a) * 478 + 'px'; t.style.top = 680 - Math.cos(a) * 478 + 'px'; t.innerHTML = `<img src="/img/dessus/${id}.webp">`; g.append(t); }); }
+</script>
