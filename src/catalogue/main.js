@@ -1,5 +1,6 @@
 import '@fontsource-variable/anybody/wdth.css';
 import '@fontsource/forum/latin-400.css';
+import '@fontsource/limelight/latin-400.css';
 import './catalogue.css';
 
 // Le style choisi prend tout l’écran, puis sa page s’ouvre : on y entre plutôt qu’on n’y saute.

@@ -1,0 +1,42 @@
+/* Corso : une table de café sur les pavés, sous un store vert. Terre de Rome, vert de persienne, émail blanc cassé, une pointe d’amaro. */
+:root { --ground: #17463a; --wall: #c98f63; --green: #17463a; --plaque: #f5efe1; --ink: #17463a; --soft: #4a5f52; --red: #a5311f; --display: 'Limelight', 'Yeseva One', serif; --text: 'Josefin Sans Variable', system-ui, sans-serif; }
+.ground { background: radial-gradient(ellipse 90% 62% at 32% 12%, rgb(255 226 178 / .55), transparent 70%), linear-gradient(rgb(90 40 18 / 0) 40%, rgb(90 40 18 / .28)), url(./sampietrini.svg) 50% 0 / 240px 120px var(--wall); }
+/* le store : un lambrequin festonné, son ombre tombe sur les pavés */
+.brand { background: var(--green); color: var(--plaque); filter: drop-shadow(0 7px 7px rgb(60 24 8 / .34)); }
+.brand::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 15px; pointer-events: none; background: radial-gradient(circle at 50% -3px, var(--green) 16px, var(--plaque) 16.6px 17.6px, transparent 18.200px) 50% 0 / 32.500px 15px repeat-x; }
+.brand__name { font: 400 28px/1 var(--display); letter-spacing: .01em; } .back { font-size: 16px; font-weight: 500; padding-top: 3px; } .back svg { margin-top: -4px; }
+.wait { background: rgb(23 70 58 / .25); }
+
+/* la plaque de rue */
+.sheet { background: var(--plaque); border-radius: 12px 12px 0 0; box-shadow: 0 -8px 22px rgb(60 24 8 / .3); }
+.sheet::before { content: ''; position: absolute; inset: 6px 6px 0; border: 2px solid var(--green); border-bottom: 0; border-radius: 7px 7px 0 0; }
+.grip i { height: 4px; border-radius: 2px; background: var(--green); margin-top: 4px; }
+.dish { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 14px; align-items: baseline; }
+.dish__name { font: 400 clamp(29px, 8.6vw, 42px)/1.12 var(--display); min-width: 0; } .dish__price { font: 400 clamp(22px, 6.2vw, 30px)/1.12 var(--display); color: var(--red); }
+.dish__rule { display: none; } .dish .ings { grid-column: 1 / -1; padding-top: 5px; font-size: 17px; line-height: 1.32; color: var(--soft); text-wrap: pretty; } html:not(.is-wide) .ings { min-height: calc(2.64em + 5px); }
+/* le nom se lève derrière le bord de la plaque, le prix se pose comme un tampon */
+.dish__name { overflow: hidden; } .dish__fit { transform: translateY(115%); transition: transform .22s cubic-bezier(.5,0,.8,.3); } .is-on .dish__fit { transform: none; transition: transform .7s cubic-bezier(.16,1.1,.3,1); }
+.dish__price { transform: scale(1.7) rotate(9deg); opacity: 0; transition: opacity .15s, transform .15s; transform-origin: 100% 60%; } .is-on .dish__price { transform: none; opacity: 1; transition: transform .42s .34s cubic-bezier(.2,1.5,.4,1), opacity .18s .34s; }
+.dish .ings li { opacity: 0; transform: translateY(9px); transition: opacity .15s, transform .15s; } .is-on .ings li { opacity: 1; transform: none; transition: opacity .4s calc(.3s + var(--n) * 60ms), transform .5s calc(.3s + var(--n) * 60ms) cubic-bezier(.2,.9,.3,1); }
+
+.tool { font-size: 16px; font-weight: 500; line-height: 1; color: var(--plaque); } .tool::before { content: ''; position: absolute; z-index: -1; inset: 5px 0; border-radius: 4px; background: var(--green); } .tool { padding: 5px 14px 0; }
+.mode { border: 2px solid var(--green); border-radius: 6px; padding: 2px; } .mode__btn { font-size: clamp(14.5px, 4.4vw, 17px); font-weight: 500; line-height: 1; border-radius: 3px; padding-top: 4px; min-height: 40px; transition: background-color .25s, color .25s; } .mode__btn[aria-checked="true"] { background: var(--green); color: var(--plaque); }
+.step { border: 2px solid var(--green); border-radius: 6px; } .step:active { background: var(--green); color: var(--plaque); }
+
+.row { border-bottom: 1px solid rgb(23 70 58 / .26); } .row:last-child { border: 0; }
+.row__btn { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 0 8px; padding: 9px 0 8px; } .row__name { font: 400 clamp(18px, 5.6vw, 22px)/1.15 var(--display); } .row__price { font: 400 19px/1.15 var(--display); color: var(--red); }
+.row__lead { align-self: end; height: 6px; background: radial-gradient(circle, var(--green) 1.1px, transparent 1.6px) 0 0 / 7px 6px repeat-x; opacity: .55; margin-bottom: 5px; } .row__line { grid-column: 1 / -1; font-size: clamp(13px, 3.65vw, 17px); line-height: 1.27; color: var(--soft); } html:not(.is-wide) .card { padding-top: 10px; }
+.row.is-on .row__name { color: var(--red); } .menu__foot { padding-top: 12px; font-size: 14px; line-height: 1.3; color: var(--soft); }
+html:not(.is-wide) .menu__scroll { margin: 4px 8px 0; padding-left: calc(var(--gut) - 8px); padding-right: calc(var(--gut) - 8px); }
+
+/* grand écran : la carte sur sa plaque à gauche, la table au centre, la pizza présentée au pied */
+.is-wide { --side: clamp(280px, 30vw, 470px); --gut: clamp(20px, 2.4vw, 42px); --top: 74px; }
+.is-wide .brand { min-height: var(--top); } .is-wide .brand__name { font-size: 36px; }
+.is-wide .menu { position: fixed; z-index: 2; left: var(--gut); top: calc(var(--top) + 38px); bottom: 26px; width: calc(var(--side) - var(--gut)); background: var(--plaque); border-radius: 12px; padding: 16px 12px; box-shadow: 0 12px 26px rgb(60 24 8 / .34); display: grid; }
+.is-wide .menu::before { content: ''; position: absolute; inset: 7px; border: 2px solid var(--green); border-radius: 7px; pointer-events: none; } .is-wide .menu__scroll { padding: 0 14px; display: flex; flex-direction: column; } .is-wide .menu__list { flex: 1; display: flex; flex-direction: column; justify-content: space-around; }
+.is-wide .row__btn { padding: clamp(3px, .8vh, 11px) 0; } .is-wide .row__btn:hover .row__name { color: var(--red); } .is-wide .row__name { font-size: clamp(20px, 1.75vw, 28px); } .is-wide .row__line { font-size: clamp(13px, .98vw, 17px); }
+.is-wide .info { position: fixed; z-index: 2; left: calc(var(--side) + var(--gut)); right: calc(var(--gut) + 300px); bottom: 26px; max-width: 620px; background: var(--plaque); border-radius: 10px; padding: 22px 26px 18px; box-shadow: inset 0 0 0 6px var(--plaque), inset 0 0 0 8px var(--green), 0 12px 26px rgb(60 24 8 / .34); }
+.is-wide .dish__name { font-size: clamp(30px, 3vw, 50px); } .is-wide .dish__price { font-size: clamp(26px, 2.4vw, 40px); } .is-wide .dish .ings { font-size: clamp(16px, 1.25vw, 20px); min-height: calc(2.64em + 5px); }
+.is-wide .card { position: fixed; z-index: 2; right: var(--gut); bottom: 26px; width: 260px; } .is-wide .card .step { display: none; } .is-wide .mode { background: var(--plaque); box-shadow: 0 8px 18px rgb(60 24 8 / .3); }
+.is-wide .strip { position: fixed; z-index: 2; right: var(--gut); bottom: 84px; }
+@media (max-height: 760px) { .is-wide .row__line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }

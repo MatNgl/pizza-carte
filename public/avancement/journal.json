@@ -2,6 +2,13 @@
  {
   "agent": "INTERFACE",
   "pct": 100,
+  "msg": "Nouveau style italien : Corso. Une table en terrazzo sur les pavés, un store vert, la pelle qui apporte la pizza puis sa plaque",
+  "at": "2026-12-24T12:58:05Z",
+  "img": "interface-125805.webp"
+ },
+ {
+  "agent": "INTERFACE",
+  "pct": 100,
   "msg": "Page d'accueil en catalogue de styles, et nouveau style noir et sobre : Nerofumo. La pelle y apporte chaque pizza, puis son nom apparaît",
   "at": "2026-12-24T12:54:30Z",
   "img": "interface-125430.webp"
