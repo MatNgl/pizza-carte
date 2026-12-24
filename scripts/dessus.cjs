@@ -1,4 +1,4 @@
-// Vues du dessus, fond transparent, rendues par la scène du site : bandes du catalogue et roue de « Giro ».
+// Vue du dessus, fond transparent, rendue par la scène du site : la pizza sur la table de Corso (voir decors.sh). Les photos des produits viennent de la banque.
 // node scripts/dessus.cjs <port de vite dev> <dossier> [ids] [paramètres de stage-dev, ex. '&insets=190,190,190,190&props={"table":"table_corso"}']
 const { chromium } = require('playwright');
 (async () => {
@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
       document.documentElement.style.background = document.body.style.background = 'transparent';
       await __stage.show(i, { mode: 'table' }); const c = __stage.core; c.advance(6, 12);
       c.scene.traverse((o) => { if (o === c.ground?.mesh || o === c.ground) o.visible = false; }); c.fx.steam = 0; c.idleAmount = 0;
-      c.rig.cine.pitch = location.search.includes('incline') ? 0 : 90 - c.rig.goal.pitch * 180 / Math.PI;
+      c.rig.cine.pitch = 90 - c.rig.goal.pitch * 180 / Math.PI;
       if (location.search.includes('table-nue')) c.actor.s.visible = 0; // la table seule
       c.dirty = true; c.advance(0.02);
     }, id);

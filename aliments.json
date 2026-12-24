@@ -3,90 +3,6 @@
  "dossier": "public",
  "images": true,
  "recettes": {
-  "burrata": {
-   "name": "Burrata e pomodorini",
-   "dish": "burrata",
-   "cold": true,
-   "ing": [
-    {
-     "id": "i0",
-     "label": "Burrata des Pouilles",
-     "model": null
-    },
-    {
-     "id": "i1",
-     "label": "Tomates cerises",
-     "model": null
-    },
-    {
-     "id": "i2",
-     "label": "Basilic frais",
-     "model": null
-    },
-    {
-     "id": "i3",
-     "label": "Huile d’olive vierge",
-     "model": null
-    },
-    {
-     "id": "i4",
-     "label": "Poivre noir",
-     "model": null
-    }
-   ]
-  },
-  "spaghetti": {
-   "name": "Spaghetti al pomodoro",
-   "dish": "spaghetti",
-   "ing": [
-    {
-     "id": "i0",
-     "label": "Spaghetti de Gragnano",
-     "model": null
-    },
-    {
-     "id": "i1",
-     "label": "Tomate San Marzano",
-     "model": null
-    },
-    {
-     "id": "i2",
-     "label": "Basilic frais",
-     "model": null
-    },
-    {
-     "id": "i3",
-     "label": "Parmesan 24 mois",
-     "model": null
-    }
-   ]
-  },
-  "lasagne": {
-   "name": "Lasagne al forno",
-   "dish": "lasagne",
-   "ing": [
-    {
-     "id": "i0",
-     "label": "Ragù de bœuf",
-     "model": null
-    },
-    {
-     "id": "i1",
-     "label": "Béchamel",
-     "model": null
-    },
-    {
-     "id": "i2",
-     "label": "Tomate San Marzano",
-     "model": null
-    },
-    {
-     "id": "i3",
-     "label": "Parmesan gratiné",
-     "model": null
-    }
-   ]
-  },
   "margherita": {
    "name": "Margherita",
    "base": "margherita",
@@ -345,6 +261,90 @@
     }
    ]
   },
+  "burrata": {
+   "name": "Burrata e pomodorini",
+   "dish": "burrata",
+   "cold": true,
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Burrata des Pouilles",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Tomates cerises",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Basilic frais",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Huile d’olive vierge",
+     "model": null
+    },
+    {
+     "id": "i4",
+     "label": "Poivre noir",
+     "model": null
+    }
+   ]
+  },
+  "lasagne": {
+   "name": "Lasagne al forno",
+   "dish": "lasagne",
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Ragù de bœuf",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Béchamel",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Tomate San Marzano",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Parmesan gratiné",
+     "model": null
+    }
+   ]
+  },
+  "spaghetti": {
+   "name": "Spaghetti al pomodoro",
+   "dish": "spaghetti",
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Spaghetti de Gragnano",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Tomate San Marzano",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Basilic frais",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Parmesan 24 mois",
+     "model": null
+    }
+   ]
+  },
   "tiramisu": {
    "name": "Tiramisù",
    "dish": "tiramisu",
@@ -371,9 +371,56 @@
      "model": null
     }
    ]
+  },
+  "tagliere": {
+   "name": "Tagliere misto",
+   "dish": "tagliere",
+   "cold": true,
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Prosciutto di Parma",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Spianata piquante",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Gorgonzola",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Parmesan 24 mois",
+     "model": null
+    },
+    {
+     "id": "i4",
+     "label": "Bocconcini",
+     "model": null
+    },
+    {
+     "id": "i5",
+     "label": "Olives noires",
+     "model": null
+    },
+    {
+     "id": "i6",
+     "label": "Tomates cerises",
+     "model": null
+    },
+    {
+     "id": "i7",
+     "label": "Roquette",
+     "model": null
+    }
+   ]
   }
  },
- "version": "2.0.0",
+ "version": "2.1.0",
  "prend": [
   "pizza:margherita",
   "pizza:tonno",
@@ -417,7 +464,8 @@
   "accessoire:box_nerofumo",
   "accessoire:peel",
   "accessoire:peel_noir",
-  "accessoire:table_corso"
+  "accessoire:table_corso",
+  "plat:tagliere"
  ],
  "fichiers": {
   "models/layouts/margherita.json": "473fdf15",
@@ -434,6 +482,9 @@
   "textures/contact/margherita_6.webp": "e895bdca",
   "models/base/margherita.glb": "ff2881e5",
   "models/toppings/basil.glb": "183ba8a1",
+  "img/margherita.webp": "28b05558",
+  "img/dessus/margherita.webp": "1433fdbb",
+  "img/dessus/margherita-s.webp": "318ab48e",
   "models/layouts/tonno.json": "b8444dda",
   "textures/contact/tonno.webp": "47585e83",
   "models/layouts/tonno_2.json": "b773c1c2",
@@ -451,6 +502,9 @@
   "models/toppings/red_onion.glb": "b59dedc0",
   "models/toppings/olive.glb": "6e97d46d",
   "models/toppings/caper.glb": "5b501fec",
+  "img/tonno.webp": "0de75770",
+  "img/dessus/tonno.webp": "64291c04",
+  "img/dessus/tonno-s.webp": "abcd80ce",
   "models/layouts/regina.json": "73a93516",
   "textures/contact/regina.webp": "11747bbf",
   "models/layouts/regina_2.json": "1de91202",
@@ -465,6 +519,9 @@
   "textures/contact/regina_6.webp": "a58a5d6c",
   "models/toppings/ham.glb": "acdf0ef7",
   "models/toppings/mushroom.glb": "53e86b8e",
+  "img/regina.webp": "f3f689c4",
+  "img/dessus/regina.webp": "401b63cd",
+  "img/dessus/regina-s.webp": "a54827c0",
   "models/layouts/quattro.json": "4b303daa",
   "textures/contact/quattro.webp": "1d033c4c",
   "models/layouts/quattro_2.json": "de4d87a4",
@@ -481,6 +538,9 @@
   "models/toppings/gorgonzola.glb": "7f0eb675",
   "models/toppings/goat_cheese.glb": "9e7a444f",
   "models/toppings/parmesan.glb": "a80c74f0",
+  "img/quattro.webp": "9212234d",
+  "img/dessus/quattro.webp": "73ca7ba6",
+  "img/dessus/quattro-s.webp": "15be5bf6",
   "models/layouts/diavola.json": "cd53c19d",
   "textures/contact/diavola.webp": "a09a5cef",
   "models/layouts/diavola_2.json": "d743d997",
@@ -495,6 +555,9 @@
   "textures/contact/diavola_6.webp": "7b66dcd7",
   "models/toppings/salami.glb": "cf6afe5e",
   "models/toppings/chili.glb": "f37b0c42",
+  "img/diavola.webp": "839b8e23",
+  "img/dessus/diavola.webp": "2f829d8f",
+  "img/dessus/diavola-s.webp": "5cc28d1e",
   "models/layouts/ortolana.json": "8a5d9955",
   "textures/contact/ortolana.webp": "ccd2b852",
   "models/layouts/ortolana_2.json": "20b996ab",
@@ -511,6 +574,9 @@
   "models/toppings/eggplant.glb": "ba8bbc7b",
   "models/toppings/pepper.glb": "997eb991",
   "models/toppings/cherry_tomato.glb": "ab4192e6",
+  "img/ortolana.webp": "bacdcd5f",
+  "img/dessus/ortolana.webp": "14160c40",
+  "img/dessus/ortolana-s.webp": "407e9b66",
   "models/layouts/tartufo.json": "49affc69",
   "textures/contact/tartufo.webp": "6ee26bb9",
   "models/layouts/tartufo_2.json": "34d7e50a",
@@ -524,6 +590,9 @@
   "models/layouts/tartufo_6.json": "47f77b69",
   "textures/contact/tartufo_6.webp": "77996432",
   "models/toppings/truffle.glb": "ed12e8d3",
+  "img/tartufo.webp": "84d0a58b",
+  "img/dessus/tartufo.webp": "c587e8c5",
+  "img/dessus/tartufo-s.webp": "940244fb",
   "models/layouts/parma.json": "48c39461",
   "textures/contact/parma.webp": "a8b5549f",
   "models/layouts/parma_2.json": "545abcab",
@@ -538,10 +607,25 @@
   "textures/contact/parma_6.webp": "1d0560d3",
   "models/toppings/prosciutto.glb": "bf1bf271",
   "models/toppings/arugula.glb": "020c3861",
+  "img/parma.webp": "c1e51107",
+  "img/dessus/parma.webp": "9fb809e3",
+  "img/dessus/parma-s.webp": "2de03186",
   "models/plats/burrata.glb": "d322cbc2",
+  "img/burrata.webp": "e0495428",
+  "img/dessus/burrata.webp": "010591aa",
+  "img/dessus/burrata-s.webp": "5ab7e1ac",
   "models/plats/lasagne.glb": "9267eef9",
+  "img/lasagne.webp": "71e06080",
+  "img/dessus/lasagne.webp": "3be8ad62",
+  "img/dessus/lasagne-s.webp": "a8eb9578",
   "models/plats/spaghetti.glb": "93521ff6",
+  "img/spaghetti.webp": "ea70d658",
+  "img/dessus/spaghetti.webp": "14e00d45",
+  "img/dessus/spaghetti-s.webp": "d0998542",
   "models/plats/tiramisu.glb": "80d07642",
+  "img/tiramisu.webp": "43f3a54c",
+  "img/dessus/tiramisu.webp": "cc830f1b",
+  "img/dessus/tiramisu-s.webp": "4c0678c0",
   "models/toppings/mozzarella.glb": "c130d2ac",
   "models/props/board.glb": "120d4ece",
   "models/props/box.glb": "6b3a9a55",
@@ -550,6 +634,10 @@
   "models/props/box_nerofumo.glb": "c8912278",
   "models/props/peel.glb": "8c053eac",
   "models/props/peel_noir.glb": "d00e9f87",
-  "models/props/table_corso.glb": "932beb4c"
+  "models/props/table_corso.glb": "932beb4c",
+  "models/plats/tagliere.glb": "3845d406",
+  "img/tagliere.webp": "a1fb067b",
+  "img/dessus/tagliere.webp": "3aedef8b",
+  "img/dessus/tagliere-s.webp": "142f816e"
  }
 }

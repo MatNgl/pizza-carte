@@ -47,7 +47,6 @@ Chaque pizza a une référence et cinq alternatives. Le visiteur en voit une, ti
 - Chaque style a trois vues : la pizza seule, la vue classique, la carte entière. Un geste n'avance jamais que d'une vue.
 - Nouveau style « à la pelle » : une feuille CSS et quelques lignes dans `src/vetrina/` (modèle : `nerofumo.js`), une page HTML, une entrée dans `vite.config.js`, une bande dans `index.html`.
 - La scène accepte `change` (`drop`, `serve`, `swing`), `look` (lumière, ombre) et `props` (pelle, carton, table).
-- Vues du dessus : `scripts/dessus.cjs` puis `blender/dessus_webp.py`.
 
 ## La commande en ligne
 
@@ -56,7 +55,7 @@ L'onglet « La commande » de l'accueil ouvre `commande.html#<style>` : même pa
 - Carte, fiche en 3D (retirer un ingrédient l'enlève de la pizza), panier, livraison ou à emporter, coordonnées, confirmation.
 - Prix, frais et délais : `src/commande/cart.js` (`DELIVERY`, `PICKUP`) et `TAKEAWAY_DISCOUNT` dans `src/data/pizzas.js`.
 - Prototype : rien n'est envoyé. Le panier est gardé sur l'appareil, les coordonnées jamais.
-- Images des cartons : `scripts/cartons.cjs` puis `blender/cartons_webp.py`.
+- Images des cartons : `scripts/decors.sh`.
 
 ## Les familles de la carte
 
@@ -66,4 +65,4 @@ Chaque style ouvre sur ses familles, à sa façon : bandes de couleur (Brace Viv
 
 - **Pizza** : une pâte et des garnitures, dans `pizzas.js`.
 - **Plat** : un seul modèle, `public/models/plats/<dish>.glb` (Y vers le haut, dessous à y = 0, centré, 1 unité = 16 cm). Il est servi à l'assiette : ni pelle, ni carton, ni couches.
-- Images d'un plat : `scripts/dessus.cjs` puis `blender/dessus_webp.py` (vues du dessus), et avec `'&incline'` puis `blender/fixe_webp.py` (appareils sans 3D).
+- Photos des produits : elles viennent de la banque, avec les modèles (`"images": true` dans `aliments.json`).

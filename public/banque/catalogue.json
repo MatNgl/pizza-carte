@@ -1,5 +1,5 @@
 {
- "version": "2.0.0",
+ "version": "2.1.0",
  "anciens": {
   "pizza:margherita_design": "pizza:margherita",
   "pizza:quattro_design": "pizza:quattro",
@@ -16,6 +16,32 @@
    "cle": "pizza:margherita",
    "type": "pizza",
    "nom": "Margherita",
+   "recette": {
+    "name": "Margherita",
+    "base": "margherita",
+    "ing": [
+     {
+      "id": "tomate",
+      "label": "Tomate San Marzano",
+      "model": null
+     },
+     {
+      "id": "fiordilatte",
+      "label": "Fior di latte",
+      "model": null
+     },
+     {
+      "id": "basilic",
+      "label": "Basilic frais",
+      "model": "basil"
+     },
+     {
+      "id": "huile",
+      "label": "Huile d’olive vierge",
+      "model": null
+     }
+    ]
+   },
    "pate": "margherita",
    "garnitures": [
     "basil"
@@ -68,6 +94,11 @@
     "models/base/margherita.glb": "ff2881e5",
     "models/toppings/basil.glb": "183ba8a1"
    },
+   "photos": {
+    "img/margherita.webp": "28b05558",
+    "img/dessus/margherita.webp": "1433fdbb",
+    "img/dessus/margherita-s.webp": "318ab48e"
+   },
    "poids": 1906037
   },
   {
@@ -75,6 +106,42 @@
    "cle": "pizza:tonno",
    "type": "pizza",
    "nom": "Tonno",
+   "recette": {
+    "name": "Tonno",
+    "base": "rosso",
+    "ing": [
+     {
+      "id": "tomate",
+      "label": "Tomate San Marzano",
+      "model": null
+     },
+     {
+      "id": "mozzarella",
+      "label": "Mozzarella",
+      "model": null
+     },
+     {
+      "id": "thon",
+      "label": "Thon à l’huile",
+      "model": "tuna"
+     },
+     {
+      "id": "oignon",
+      "label": "Oignon rouge",
+      "model": "red_onion"
+     },
+     {
+      "id": "olive",
+      "label": "Olives noires",
+      "model": "olive"
+     },
+     {
+      "id": "capre",
+      "label": "Câpres",
+      "model": "caper"
+     }
+    ]
+   },
    "pate": "rosso",
    "garnitures": [
     "tuna",
@@ -133,6 +200,11 @@
     "models/toppings/olive.glb": "6e97d46d",
     "models/toppings/caper.glb": "5b501fec"
    },
+   "photos": {
+    "img/tonno.webp": "0de75770",
+    "img/dessus/tonno.webp": "64291c04",
+    "img/dessus/tonno-s.webp": "abcd80ce"
+   },
    "poids": 2542570
   },
   {
@@ -140,6 +212,37 @@
    "cle": "pizza:regina",
    "type": "pizza",
    "nom": "Regina",
+   "recette": {
+    "name": "Regina",
+    "base": "rosso",
+    "ing": [
+     {
+      "id": "tomate",
+      "label": "Tomate San Marzano",
+      "model": null
+     },
+     {
+      "id": "mozzarella",
+      "label": "Mozzarella",
+      "model": null
+     },
+     {
+      "id": "jambon",
+      "label": "Jambon cuit aux herbes",
+      "model": "ham"
+     },
+     {
+      "id": "champignon",
+      "label": "Champignons de Paris",
+      "model": "mushroom"
+     },
+     {
+      "id": "olive",
+      "label": "Olives noires",
+      "model": "olive"
+     }
+    ]
+   },
    "pate": "rosso",
    "garnitures": [
     "ham",
@@ -196,6 +299,11 @@
     "models/toppings/mushroom.glb": "53e86b8e",
     "models/toppings/olive.glb": "6e97d46d"
    },
+   "photos": {
+    "img/regina.webp": "f3f689c4",
+    "img/dessus/regina.webp": "401b63cd",
+    "img/dessus/regina-s.webp": "a54827c0"
+   },
    "poids": 2821816
   },
   {
@@ -203,6 +311,37 @@
    "cle": "pizza:quattro",
    "type": "pizza",
    "nom": "Quattro Formaggi",
+   "recette": {
+    "name": "Quattro Formaggi",
+    "base": "bianco",
+    "ing": [
+     {
+      "id": "creme",
+      "label": "Crème et mozzarella",
+      "model": null
+     },
+     {
+      "id": "gorgonzola",
+      "label": "Gorgonzola",
+      "model": "gorgonzola"
+     },
+     {
+      "id": "chevre",
+      "label": "Chèvre",
+      "model": "goat_cheese"
+     },
+     {
+      "id": "parmesan",
+      "label": "Parmesan 24 mois",
+      "model": "parmesan"
+     },
+     {
+      "id": "miel",
+      "label": "Miel de châtaignier",
+      "model": null
+     }
+    ]
+   },
    "pate": "bianco",
    "garnitures": [
     "gorgonzola",
@@ -259,6 +398,11 @@
     "models/toppings/goat_cheese.glb": "9e7a444f",
     "models/toppings/parmesan.glb": "a80c74f0"
    },
+   "photos": {
+    "img/quattro.webp": "9212234d",
+    "img/dessus/quattro.webp": "73ca7ba6",
+    "img/dessus/quattro-s.webp": "15be5bf6"
+   },
    "poids": 2267892
   },
   {
@@ -266,6 +410,42 @@
    "cle": "pizza:diavola",
    "type": "pizza",
    "nom": "Diavola",
+   "recette": {
+    "name": "Diavola",
+    "base": "rosso",
+    "ing": [
+     {
+      "id": "tomate",
+      "label": "Tomate San Marzano",
+      "model": null
+     },
+     {
+      "id": "mozzarella",
+      "label": "Mozzarella",
+      "model": null
+     },
+     {
+      "id": "spianata",
+      "label": "Spianata piquante",
+      "model": "salami"
+     },
+     {
+      "id": "olive",
+      "label": "Olives noires",
+      "model": "olive"
+     },
+     {
+      "id": "piment",
+      "label": "Piment rouge rôti",
+      "model": "chili"
+     },
+     {
+      "id": "basilic",
+      "label": "Basilic frais",
+      "model": "basil"
+     }
+    ]
+   },
    "pate": "rosso",
    "garnitures": [
     "salami",
@@ -324,6 +504,11 @@
     "models/toppings/chili.glb": "f37b0c42",
     "models/toppings/basil.glb": "183ba8a1"
    },
+   "photos": {
+    "img/diavola.webp": "839b8e23",
+    "img/dessus/diavola.webp": "2f829d8f",
+    "img/dessus/diavola-s.webp": "5cc28d1e"
+   },
    "poids": 3250654
   },
   {
@@ -331,6 +516,42 @@
    "cle": "pizza:ortolana",
    "type": "pizza",
    "nom": "Ortolana",
+   "recette": {
+    "name": "Ortolana",
+    "base": "rosso",
+    "ing": [
+     {
+      "id": "tomate",
+      "label": "Tomate San Marzano",
+      "model": null
+     },
+     {
+      "id": "mozzarella",
+      "label": "Mozzarella",
+      "model": null
+     },
+     {
+      "id": "courgette",
+      "label": "Courgettes grillées",
+      "model": "zucchini"
+     },
+     {
+      "id": "aubergine",
+      "label": "Aubergines grillées",
+      "model": "eggplant"
+     },
+     {
+      "id": "poivron",
+      "label": "Poivrons rôtis",
+      "model": "pepper"
+     },
+     {
+      "id": "cerise",
+      "label": "Tomates cerises",
+      "model": "cherry_tomato"
+     }
+    ]
+   },
    "pate": "rosso",
    "garnitures": [
     "zucchini",
@@ -389,6 +610,11 @@
     "models/toppings/pepper.glb": "997eb991",
     "models/toppings/cherry_tomato.glb": "ab4192e6"
    },
+   "photos": {
+    "img/ortolana.webp": "bacdcd5f",
+    "img/dessus/ortolana.webp": "14160c40",
+    "img/dessus/ortolana-s.webp": "407e9b66"
+   },
    "poids": 2560678
   },
   {
@@ -396,6 +622,32 @@
    "cle": "pizza:tartufo",
    "type": "pizza",
    "nom": "Tartufo",
+   "recette": {
+    "name": "Tartufo",
+    "base": "bianco",
+    "ing": [
+     {
+      "id": "creme",
+      "label": "Crème de truffe",
+      "model": null
+     },
+     {
+      "id": "champignon",
+      "label": "Champignons de Paris",
+      "model": "mushroom"
+     },
+     {
+      "id": "truffe",
+      "label": "Truffe noire râpée",
+      "model": "truffle"
+     },
+     {
+      "id": "parmesan",
+      "label": "Parmesan 24 mois",
+      "model": "parmesan"
+     }
+    ]
+   },
    "pate": "bianco",
    "garnitures": [
     "mushroom",
@@ -452,6 +704,11 @@
     "models/toppings/truffle.glb": "ed12e8d3",
     "models/toppings/parmesan.glb": "a80c74f0"
    },
+   "photos": {
+    "img/tartufo.webp": "84d0a58b",
+    "img/dessus/tartufo.webp": "c587e8c5",
+    "img/dessus/tartufo-s.webp": "940244fb"
+   },
    "poids": 2690442
   },
   {
@@ -459,6 +716,42 @@
    "cle": "pizza:parma",
    "type": "pizza",
    "nom": "Parma",
+   "recette": {
+    "name": "Parma",
+    "base": "margherita",
+    "ing": [
+     {
+      "id": "tomate",
+      "label": "Tomate San Marzano",
+      "model": null
+     },
+     {
+      "id": "mozzarella",
+      "label": "Mozzarella",
+      "model": null
+     },
+     {
+      "id": "prosciutto",
+      "label": "Jambon de Parme",
+      "model": "prosciutto"
+     },
+     {
+      "id": "cerise",
+      "label": "Tomates cerises",
+      "model": "cherry_tomato"
+     },
+     {
+      "id": "parmesan",
+      "label": "Copeaux de parmesan",
+      "model": "parmesan"
+     },
+     {
+      "id": "roquette",
+      "label": "Roquette",
+      "model": "arugula"
+     }
+    ]
+   },
    "pate": "margherita",
    "garnitures": [
     "prosciutto",
@@ -517,6 +810,11 @@
     "models/toppings/parmesan.glb": "a80c74f0",
     "models/toppings/arugula.glb": "020c3861"
    },
+   "photos": {
+    "img/parma.webp": "c1e51107",
+    "img/dessus/parma.webp": "9fb809e3",
+    "img/dessus/parma-s.webp": "2de03186"
+   },
    "poids": 2557108
   },
   {
@@ -533,7 +831,44 @@
     "assiette",
     "burrata"
    ],
-   "pizzas": []
+   "pizzas": [],
+   "recette": {
+    "name": "Burrata e pomodorini",
+    "dish": "burrata",
+    "cold": true,
+    "ing": [
+     {
+      "id": "i0",
+      "label": "Burrata des Pouilles",
+      "model": null
+     },
+     {
+      "id": "i1",
+      "label": "Tomates cerises",
+      "model": null
+     },
+     {
+      "id": "i2",
+      "label": "Basilic frais",
+      "model": null
+     },
+     {
+      "id": "i3",
+      "label": "Huile d’olive vierge",
+      "model": null
+     },
+     {
+      "id": "i4",
+      "label": "Poivre noir",
+      "model": null
+     }
+    ]
+   },
+   "photos": {
+    "img/burrata.webp": "e0495428",
+    "img/dessus/burrata.webp": "010591aa",
+    "img/dessus/burrata-s.webp": "5ab7e1ac"
+   }
   },
   {
    "id": "lasagne",
@@ -549,7 +884,38 @@
     "assiette",
     "lasagne"
    ],
-   "pizzas": []
+   "pizzas": [],
+   "recette": {
+    "name": "Lasagne al forno",
+    "dish": "lasagne",
+    "ing": [
+     {
+      "id": "i0",
+      "label": "Ragù de bœuf",
+      "model": null
+     },
+     {
+      "id": "i1",
+      "label": "Béchamel",
+      "model": null
+     },
+     {
+      "id": "i2",
+      "label": "Tomate San Marzano",
+      "model": null
+     },
+     {
+      "id": "i3",
+      "label": "Parmesan gratiné",
+      "model": null
+     }
+    ]
+   },
+   "photos": {
+    "img/lasagne.webp": "71e06080",
+    "img/dessus/lasagne.webp": "3be8ad62",
+    "img/dessus/lasagne-s.webp": "a8eb9578"
+   }
   },
   {
    "id": "spaghetti",
@@ -565,7 +931,106 @@
     "assiette",
     "spaghetti"
    ],
-   "pizzas": []
+   "pizzas": [],
+   "recette": {
+    "name": "Spaghetti al pomodoro",
+    "dish": "spaghetti",
+    "ing": [
+     {
+      "id": "i0",
+      "label": "Spaghetti de Gragnano",
+      "model": null
+     },
+     {
+      "id": "i1",
+      "label": "Tomate San Marzano",
+      "model": null
+     },
+     {
+      "id": "i2",
+      "label": "Basilic frais",
+      "model": null
+     },
+     {
+      "id": "i3",
+      "label": "Parmesan 24 mois",
+      "model": null
+     }
+    ]
+   },
+   "photos": {
+    "img/spaghetti.webp": "ea70d658",
+    "img/dessus/spaghetti.webp": "14e00d45",
+    "img/dessus/spaghetti-s.webp": "d0998542"
+   }
+  },
+  {
+   "id": "tagliere",
+   "cle": "plat:tagliere",
+   "type": "plat",
+   "nom": "Tagliere misto",
+   "fichiers": {
+    "models/plats/tagliere.glb": "3845d406"
+   },
+   "poids": 1456888,
+   "triangles": 57405,
+   "formes": [
+    "planche",
+    "tagliere"
+   ],
+   "pizzas": [],
+   "recette": {
+    "name": "Tagliere misto",
+    "dish": "tagliere",
+    "cold": true,
+    "ing": [
+     {
+      "id": "i0",
+      "label": "Prosciutto di Parma",
+      "model": null
+     },
+     {
+      "id": "i1",
+      "label": "Spianata piquante",
+      "model": null
+     },
+     {
+      "id": "i2",
+      "label": "Gorgonzola",
+      "model": null
+     },
+     {
+      "id": "i3",
+      "label": "Parmesan 24 mois",
+      "model": null
+     },
+     {
+      "id": "i4",
+      "label": "Bocconcini",
+      "model": null
+     },
+     {
+      "id": "i5",
+      "label": "Olives noires",
+      "model": null
+     },
+     {
+      "id": "i6",
+      "label": "Tomates cerises",
+      "model": null
+     },
+     {
+      "id": "i7",
+      "label": "Roquette",
+      "model": null
+     }
+    ]
+   },
+   "photos": {
+    "img/tagliere.webp": "a1fb067b",
+    "img/dessus/tagliere.webp": "3aedef8b",
+    "img/dessus/tagliere-s.webp": "142f816e"
+   }
   },
   {
    "id": "tiramisu",
@@ -581,7 +1046,39 @@
     "assiette",
     "tiramisu"
    ],
-   "pizzas": []
+   "pizzas": [],
+   "recette": {
+    "name": "Tiramisù",
+    "dish": "tiramisu",
+    "cold": true,
+    "ing": [
+     {
+      "id": "i0",
+      "label": "Mascarpone",
+      "model": null
+     },
+     {
+      "id": "i1",
+      "label": "Biscuits au café",
+      "model": null
+     },
+     {
+      "id": "i2",
+      "label": "Œufs frais",
+      "model": null
+     },
+     {
+      "id": "i3",
+      "label": "Cacao amer",
+      "model": null
+     }
+    ]
+   },
+   "photos": {
+    "img/tiramisu.webp": "43f3a54c",
+    "img/dessus/tiramisu.webp": "cc830f1b",
+    "img/dessus/tiramisu-s.webp": "4c0678c0"
+   }
   },
   {
    "id": "arugula",

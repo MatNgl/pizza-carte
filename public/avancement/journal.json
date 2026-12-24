@@ -2,6 +2,13 @@
  {
   "agent": "INTERFACE",
   "pct": 100,
+  "msg": "Nouveau plat : le tagliere misto. Les recettes et les photos viennent maintenant de la banque, version 2.1.0",
+  "at": "2026-12-24T18:47:00Z",
+  "img": "interface-184700.webp"
+ },
+ {
+  "agent": "INTERFACE",
+  "pct": 100,
   "msg": "Les recettes viennent maintenant de la banque : le site ne garde que ses prix, ses textes et ses couleurs",
   "at": "2026-12-24T18:17:58Z",
   "img": null

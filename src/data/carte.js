@@ -10,6 +10,9 @@ export const FAMILIES = [
       produit('burrata', { price: 11, note: 'Elle attend le premier coup de couteau.',
         big: { wide: ['BURR', 'ATA'], narrow: ['BUR', 'RA', 'TA'] },
         colors: { stage: '#1F5B45', panel: '#E2EFDD', ink: '#0F2A20', accent: '#1F5B45' } }),
+      produit('tagliere', { price: 16, note: 'À poser au milieu, et chacun se sert.',
+        big: { wide: ['TAGL', 'IERE'], narrow: ['TA', 'GLIE', 'RE'] },
+        colors: { stage: '#DDC79C', panel: '#F9F0DD', ink: '#2E1A10', accent: '#8A2F1E' } }),
     ] },
   { id: 'pasta', name: 'Pasta', one: 'plat de pâtes', many: 'plats de pâtes', hero: 'spaghetti', colors: { bg: '#F0B63A', ink: '#3B1D05' },
     items: [

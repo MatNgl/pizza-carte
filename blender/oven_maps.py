@@ -161,11 +161,11 @@ def grid(S, S2=None):
 
 
 BRICK = np.array([.40, .235, .145]); BRICK2 = np.array([.50, .345, .225]); BRICK3 = np.array([.27, .135, .085])
-MORTAR = np.array([.36, .31, .25]); SOOT = np.array([.016, .0135, .012])
+MORTAR = np.array([.150, .122, .098]); SOOT = np.array([.016, .0135, .012])
 
 
 def brick_color(rid, rid2, h, x, y, z, seed):
-    c = mix(BRICK, BRICK2, rid); c = mix(c, BRICK3, ss(.72, .95, rid2) * .8)
+    c = mix(BRICK, BRICK2, rid); c = mix(c, BRICK3, ss(.66, .95, rid2) * .85); c = c * (.72 + .5 * ((rid * 7.13 + rid2 * 3.7) % 1))[..., None]
     n = fbm(x * 5, y * 5, z * 5, oct=4, seed=seed); c = c * (1 + .28 * n)[..., None]
     sp = ss(.45, .75, perlin(x * 26, y * 26, z * 26, seed=seed + 3)); c = mix(c, c * .45, sp * .6)
     m = np.broadcast_to(MORTAR, c.shape) * (1 + .25 * fbm(x * 9, y * 9, z * 9, oct=3, seed=seed + 5))[..., None]
@@ -252,9 +252,9 @@ def arch(S, S2):
     n = 21; rowh = ALEN / n
     b0 = (RING + .19)           # la face des claveaux est une seule brique
     al = np.where(sb < b0, 0, sb - b0)
-    h, rid, rid2, d, tilt = bricks(np.where(sb < b0 + .3, .36, sb - b0 + .36), u * ALEN, .74, rowh, 57, joint=.055, stagger=False)
+    h, rid, rid2, d, tilt = bricks(np.where(sb < b0 + .3, .36, sb - b0 + .36), u * ALEN, .74, rowh, 57, joint=.034, stagger=False, rough=.55)
     # face : joints radiaux seulement
-    hf, ridf, rid2f, df, tf = bricks(sb, u * ALEN, 1.0, rowh, 57, joint=.055, stagger=False, single=True)
+    hf, ridf, rid2f, df, tf = bricks(sb, u * ALEN, 1.0, rowh, 57, joint=.034, stagger=False, single=True, rough=.55)
     f = ss(b0 + .02, b0 - .02, sb)
     row = np.floor(u * ALEN / rowh)
     h = h * (1 - f) + hf * f; tilt = tilt * (1 - f) + tf * f
@@ -296,9 +296,9 @@ def wall(S):
     grain = fbm(x * 22, y * 22, oct=3, seed=93)
     cr = ridged(x * .55 + .3 * fbm(x * 2, y * 2, seed=94), y * .55 + .3 * fbm(x * 2 + 9, y * 2, seed=95), oct=2, seed=96)
     crack = ss(.955, .985, cr) * ss(.0, .5, fbm(x * .4, y * .4, seed=97))
-    height = .06 * trow + .022 * st + .006 * grain - .03 * crack
+    height = .055 * trow + .012 * st + .004 * grain - .03 * crack
     c = mix(np.array([.46, .37, .28]), np.array([.34, .255, .185]), ss(-.5, .6, fbm(x * .7, y * .7, oct=5, seed=98)))
-    c = c * (1 + .12 * grain + .22 * (st - .5))[..., None]; c = mix(c, c * .3, crack * .8)
+    c = c * (1 + .05 * grain + .14 * (st - .5))[..., None]; c = mix(c, c * .3, crack * .8)
     # la fumée a noirci le mur au-dessus de la bouche
     w = 1.5 + .28 * np.maximum(y - 1.5, 0)
     n1 = fbm(x * .8, y * .45, oct=5, seed=99)
