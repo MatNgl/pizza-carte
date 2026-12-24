@@ -1,5 +1,12 @@
 [
  {
+  "agent": "FOUR",
+  "pct": 100,
+  "msg": "Scripts du four : retour à la version précédente, leurs retouches ne sont pas terminées",
+  "at": "2026-12-24T18:47:17Z",
+  "img": null
+ },
+ {
   "agent": "INTERFACE",
   "pct": 100,
   "msg": "Nouveau plat : le tagliere misto. Les recettes et les photos viennent maintenant de la banque, version 2.1.0",

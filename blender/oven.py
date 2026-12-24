@@ -140,11 +140,11 @@ def coals(n=430):
         x, z = -1.6 + 1.55 * q * np.cos(a), -.75 + 1.75 * q * np.sin(a)
         if np.hypot(x, z) > 3.75: continue
         m = float(M.mound(np.array([[x]]), np.array([[z]]))[0, 0])
-        r = rs.uniform(.055, .13) * (1.45 if rs.uniform() < .22 and q < .8 else 1) * (1.1 - .65 * q * q)
+        r = rs.uniform(.055, .13) * (1.45 if rs.uniform() < .22 and q < .8 else 1) * (1 if q < .85 else .6)
         # cube adouci puis coupes planes : cassures nettes du charbon
         V = V0 / np.maximum(np.abs(V0).max(1, keepdims=True) ** .72, 1e-6)
-        for _ in range(7):
-            d = rs.normal(size=3); d /= np.linalg.norm(d); c = rs.uniform(.42, .80); t = V @ d
+        for _ in range(4):
+            d = rs.normal(size=3); d /= np.linalg.norm(d); c = rs.uniform(.55, .85); t = V @ d
             V = V - np.maximum(t - c, 0)[:, None] * d
         V = V * rs.uniform(.65, 1.25, 3) * r
         V = V + (M.fbm(V[:, 0] * 9 + k, V[:, 1] * 9, V[:, 2] * 9, oct=3, seed=400) * r * .22)[:, None] * V / np.maximum(np.linalg.norm(V, axis=1, keepdims=True), 1e-6)
@@ -264,17 +264,6 @@ def lights():
 
 
 # ------------------------------------------------------------------ 3. export
-def debruit(L, N, r=3, sn=.16):
-    """filtre bilatéral guidé par les normales : enlève le grain de Monte-Carlo, garde le relief des briques"""
-    out = np.zeros_like(L); w = np.zeros(L.shape[:2] + (1,), np.float32)
-    for dy in range(-r, r + 1):
-        for dx in range(-r, r + 1):
-            n2 = np.roll(N, (dy, dx), (0, 1)); l2 = np.roll(L, (dy, dx), (0, 1))
-            k = np.exp(-((n2 - N) ** 2).sum(-1, keepdims=True) / (2 * sn * sn) - (dx * dx + dy * dy) / (2 * (r * .6) ** 2)) * (l2.sum(-1, keepdims=True) > 0)
-            out += k * l2; w += k
-    return out / np.maximum(w, 1e-6)
-
-
 def save(a, name, size, q, mode='RGB'):
     im = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8), mode)
     for suf, k in (('', 1), ('-m', 2)):
@@ -282,7 +271,7 @@ def save(a, name, size, q, mode='RGB'):
         i2.save(f'{OUT}/{name}{suf}.webp', quality=q, method=6)
 
 
-Q = dict(vault=(2048, 74), arch=(1536, 74), wall=(1024, 72), floor=(2048, 72), logs=(1536, 74))
+Q = dict(vault=(2048, 74), arch=(1536, 74), wall=(1024, 72), floor=(2048, 72), logs=(1536, 78))
 LSCALE = {}
 
 
@@ -293,12 +282,12 @@ def export():
         save(np.clip(d['color'], 0, 1) ** (1 / 2.2), n + '_color', size, q)
         half = (size[0] // 2, size[1] // 2)
         # R braise, G rugosité, B suie (ou cendre pour les bûches)
-        save(np.stack([d['ember'], d['rough'], d['soot']], -1), n + '_mix', (1024, 1024) if n == 'logs' else half, 70)
+        save(np.stack([d['ember'], d['rough'], d['soot']], -1), n + '_mix', size if n == 'logs' else half, 78)
         L = np.load(f'{W}/{n}_light.npy'); N = np.load(f'{W}/{n}_nrm.npy')
-        L = debruit(L, N)
+        L = np.stack([gaussian_filter(L[..., i], .55) for i in range(3)], -1)
         k = np.maximum(np.percentile(L, 99.7, (0, 1)), 1e-6) * 1.15; LSCALE[n] = [round(float(x), 5) for x in k]
         save(np.sqrt(np.clip(L / k, 0, 1)), n + '_light', (L.shape[1], L.shape[0]), 84)
-        save(N, n + '_normal', half if n != 'logs' else (768, 768), 74)
+        save(N, n + '_normal', half if n != 'logs' else (1024, 1024), 80)
     json.dump({'light': LSCALE, 'fires': [dict(p=f[0], r=f[1]) for f in FIRES]}, open(f'{OUT}/oven.json', 'w'))
     setup(); obs = build(False)
     ao = np.load(f'{W}/coals_ao.npy'); c = obs['coals'].data.color_attributes['Color']; a = np.empty(len(ao) * 4, np.float32); c.data.foreach_get('color', a); a = a.reshape(-1, 4); a[:, 0] = ao; c.data.foreach_set('color', a.ravel())
