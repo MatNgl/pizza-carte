@@ -462,7 +462,7 @@
    ]
   }
  },
- "version": "2.5.0",
+ "version": "2.5.1",
  "prend": [
   "pizza:margherita",
   "pizza:tonno",
@@ -661,10 +661,10 @@
   "img/lasagne.webp": "f3ce4177",
   "img/dessus/lasagne.webp": "df670afc",
   "img/dessus/lasagne-s.webp": "5511fc30",
-  "models/plats/spaghetti.glb": "e0f3e92b",
-  "img/spaghetti.webp": "4f91041d",
-  "img/dessus/spaghetti.webp": "daf036a4",
-  "img/dessus/spaghetti-s.webp": "9fe40906",
+  "models/plats/spaghetti.glb": "bf82af38",
+  "img/spaghetti.webp": "3343bb93",
+  "img/dessus/spaghetti.webp": "ef74bb8b",
+  "img/dessus/spaghetti-s.webp": "fe2885d6",
   "models/plats/tiramisu.glb": "b95cdcbb",
   "img/tiramisu.webp": "86d5225d",
   "img/dessus/tiramisu.webp": "cea98362",

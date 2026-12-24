@@ -1,5 +1,5 @@
 {
- "version": "2.5.0",
+ "version": "2.5.1",
  "anciens": {
   "pizza:margherita_design": "pizza:margherita",
   "pizza:quattro_design": "pizza:quattro",
@@ -986,10 +986,10 @@
    "type": "plat",
    "nom": "Spaghetti al pomodoro",
    "fichiers": {
-    "models/plats/spaghetti.glb": "e0f3e92b"
+    "models/plats/spaghetti.glb": "bf82af38"
    },
-   "poids": 1489224,
-   "triangles": 58250,
+   "poids": 1487928,
+   "triangles": 58265,
    "formes": [
     "assiette",
     "spaghetti"
@@ -1022,9 +1022,9 @@
     ]
    },
    "photos": {
-    "img/spaghetti.webp": "4f91041d",
-    "img/dessus/spaghetti.webp": "daf036a4",
-    "img/dessus/spaghetti-s.webp": "9fe40906"
+    "img/spaghetti.webp": "3343bb93",
+    "img/dessus/spaghetti.webp": "ef74bb8b",
+    "img/dessus/spaghetti-s.webp": "fe2885d6"
    }
   },
   {
