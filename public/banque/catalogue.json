@@ -1,5 +1,5 @@
 {
- "version": "1.0.0",
+ "version": "1.1.0",
  "modeles": [
   {
    "id": "margherita",
@@ -192,6 +192,169 @@
    "elements": 48
   },
   {
+   "id": "margherita_design",
+   "cle": "pizza:margherita_design",
+   "type": "pizza",
+   "nom": "Margherita (pizza-design)",
+   "pate": "margherita",
+   "garnitures": [
+    "basil"
+   ],
+   "pose": "models/layouts/margherita_design.json",
+   "fichiers": {
+    "models/layouts/margherita_design.json": "6c410b39",
+    "textures/contact/margherita_design.webp": "eead3466",
+    "models/base/margherita.glb": "ff2881e5",
+    "models/toppings/basil.glb": "183ba8a1"
+   },
+   "poids": 1867626,
+   "elements": 10
+  },
+  {
+   "id": "quattro_design",
+   "cle": "pizza:quattro_design",
+   "type": "pizza",
+   "nom": "Quattro Formaggi (pizza-design)",
+   "pate": "bianco",
+   "garnitures": [
+    "gorgonzola",
+    "goat_cheese",
+    "parmesan"
+   ],
+   "pose": "models/layouts/quattro_design.json",
+   "fichiers": {
+    "models/layouts/quattro_design.json": "14907ba7",
+    "textures/contact/quattro_design.webp": "76889406",
+    "models/base/bianco.glb": "7c76157e",
+    "models/toppings/gorgonzola.glb": "7f0eb675",
+    "models/toppings/goat_cheese.glb": "9e7a444f",
+    "models/toppings/parmesan.glb": "a80c74f0"
+   },
+   "poids": 2190149,
+   "elements": 31
+  },
+  {
+   "id": "regina_design",
+   "cle": "pizza:regina_design",
+   "type": "pizza",
+   "nom": "Regina (pizza-design)",
+   "pate": "rosso",
+   "garnitures": [
+    "ham",
+    "mushroom_design",
+    "olive"
+   ],
+   "pose": "models/layouts/regina_design.json",
+   "fichiers": {
+    "models/layouts/regina_design.json": "190822f2",
+    "textures/contact/regina_design.webp": "925552fc",
+    "models/base/rosso.glb": "c9dc7a1a",
+    "models/toppings/ham.glb": "acdf0ef7",
+    "models/toppings/mushroom_design.glb": "38fff009",
+    "models/toppings/olive.glb": "6e97d46d"
+   },
+   "poids": 2758488,
+   "elements": 38
+  },
+  {
+   "id": "parma_design",
+   "cle": "pizza:parma_design",
+   "type": "pizza",
+   "nom": "Parma (pizza-design)",
+   "pate": "margherita",
+   "garnitures": [
+    "prosciutto",
+    "cherry_tomato",
+    "parmesan",
+    "arugula"
+   ],
+   "pose": "models/layouts/parma_design.json",
+   "fichiers": {
+    "models/layouts/parma_design.json": "6cdbd7e2",
+    "textures/contact/parma_design.webp": "cde43758",
+    "models/base/margherita.glb": "ff2881e5",
+    "models/toppings/prosciutto.glb": "bf1bf271",
+    "models/toppings/cherry_tomato.glb": "ab4192e6",
+    "models/toppings/parmesan.glb": "a80c74f0",
+    "models/toppings/arugula.glb": "020c3861"
+   },
+   "poids": 2481808,
+   "elements": 44
+  },
+  {
+   "id": "ortolana_design",
+   "cle": "pizza:ortolana_design",
+   "type": "pizza",
+   "nom": "Ortolana (pizza-design)",
+   "pate": "rosso",
+   "garnitures": [
+    "eggplant",
+    "zucchini",
+    "pepper",
+    "cherry_tomato"
+   ],
+   "pose": "models/layouts/ortolana_design.json",
+   "fichiers": {
+    "models/layouts/ortolana_design.json": "748d54a7",
+    "textures/contact/ortolana_design.webp": "1236ca83",
+    "models/base/rosso.glb": "c9dc7a1a",
+    "models/toppings/eggplant.glb": "ba8bbc7b",
+    "models/toppings/zucchini.glb": "4c499922",
+    "models/toppings/pepper.glb": "997eb991",
+    "models/toppings/cherry_tomato.glb": "ab4192e6"
+   },
+   "poids": 2495458,
+   "elements": 29
+  },
+  {
+   "id": "tartufo_design",
+   "cle": "pizza:tartufo_design",
+   "type": "pizza",
+   "nom": "Tartufo (pizza-design)",
+   "pate": "bianco",
+   "garnitures": [
+    "mushroom_design",
+    "truffle",
+    "parmesan"
+   ],
+   "pose": "models/layouts/tartufo_design.json",
+   "fichiers": {
+    "models/layouts/tartufo_design.json": "b3f19741",
+    "textures/contact/tartufo_design.webp": "7b6f4a01",
+    "models/base/bianco.glb": "7c76157e",
+    "models/toppings/mushroom_design.glb": "38fff009",
+    "models/toppings/truffle.glb": "ed12e8d3",
+    "models/toppings/parmesan.glb": "a80c74f0"
+   },
+   "poids": 2620361,
+   "elements": 41
+  },
+  {
+   "id": "tonno_design",
+   "cle": "pizza:tonno_design",
+   "type": "pizza",
+   "nom": "Tonno (pizza-design)",
+   "pate": "rosso",
+   "garnitures": [
+    "tuna",
+    "red_onion",
+    "olive",
+    "caper"
+   ],
+   "pose": "models/layouts/tonno_design.json",
+   "fichiers": {
+    "models/layouts/tonno_design.json": "03757f94",
+    "textures/contact/tonno_design.webp": "976150aa",
+    "models/base/rosso.glb": "c9dc7a1a",
+    "models/toppings/tuna.glb": "4eb34c8e",
+    "models/toppings/red_onion.glb": "b59dedc0",
+    "models/toppings/olive.glb": "6e97d46d",
+    "models/toppings/caper.glb": "5b501fec"
+   },
+   "poids": 2435574,
+   "elements": 75
+  },
+  {
    "id": "burrata",
    "cle": "plat:burrata",
    "type": "plat",
@@ -272,7 +435,8 @@
     "arugula_d"
    ],
    "pizzas": [
-    "Parma"
+    "Parma",
+    "Parma (pizza-design)"
    ]
   },
   {
@@ -294,7 +458,8 @@
    ],
    "pizzas": [
     "Margherita",
-    "Diavola"
+    "Diavola",
+    "Margherita (pizza-design)"
    ]
   },
   {
@@ -316,7 +481,8 @@
     "caper_group_b"
    ],
    "pizzas": [
-    "Tonno"
+    "Tonno",
+    "Tonno (pizza-design)"
    ]
   },
   {
@@ -337,7 +503,9 @@
    ],
    "pizzas": [
     "Ortolana",
-    "Parma"
+    "Parma",
+    "Parma (pizza-design)",
+    "Ortolana (pizza-design)"
    ]
   },
   {
@@ -379,7 +547,8 @@
     "eggplant_c"
    ],
    "pizzas": [
-    "Ortolana"
+    "Ortolana",
+    "Ortolana (pizza-design)"
    ]
   },
   {
@@ -399,7 +568,8 @@
     "goat_cheese_d"
    ],
    "pizzas": [
-    "Quattro Formaggi"
+    "Quattro Formaggi",
+    "Quattro Formaggi (pizza-design)"
    ]
   },
   {
@@ -419,7 +589,8 @@
     "gorgonzola_d"
    ],
    "pizzas": [
-    "Quattro Formaggi"
+    "Quattro Formaggi",
+    "Quattro Formaggi (pizza-design)"
    ]
   },
   {
@@ -439,7 +610,8 @@
     "ham_d"
    ],
    "pizzas": [
-    "Regina"
+    "Regina",
+    "Regina (pizza-design)"
    ]
   },
   {
@@ -466,7 +638,7 @@
    "id": "mushroom",
    "cle": "garniture:mushroom",
    "type": "garniture",
-   "nom": "Champignon",
+   "nom": "Champignon, ancienne série",
    "fichiers": {
     "models/toppings/mushroom.glb": "cd7f3b66"
    },
@@ -484,6 +656,43 @@
    "pizzas": [
     "Regina",
     "Tartufo"
+   ]
+  },
+  {
+   "id": "mushroom_design",
+   "cle": "garniture:mushroom_design",
+   "type": "garniture",
+   "nom": "Champignon",
+   "fichiers": {
+    "models/toppings/mushroom_design.glb": "38fff009"
+   },
+   "poids": 608336,
+   "triangles": 38032,
+   "formes": [
+    "mushroom_design_a",
+    "mushroom_design_b",
+    "mushroom_design_c",
+    "mushroom_design_d",
+    "mushroom_design_e",
+    "mushroom_design_f",
+    "mushroom_design_g",
+    "mushroom_design_h",
+    "mushroom_design_i",
+    "mushroom_design_j",
+    "mushroom_design_k",
+    "mushroom_design_l",
+    "mushroom_design_m",
+    "mushroom_design_n",
+    "mushroom_design_o",
+    "mushroom_design_p",
+    "mushroom_design_q",
+    "mushroom_design_r",
+    "mushroom_design_s",
+    "mushroom_design_t"
+   ],
+   "pizzas": [
+    "Regina (pizza-design)",
+    "Tartufo (pizza-design)"
    ]
   },
   {
@@ -507,7 +716,9 @@
    "pizzas": [
     "Tonno",
     "Regina",
-    "Diavola"
+    "Diavola",
+    "Regina (pizza-design)",
+    "Tonno (pizza-design)"
    ]
   },
   {
@@ -534,7 +745,10 @@
    "pizzas": [
     "Quattro Formaggi",
     "Tartufo",
-    "Parma"
+    "Parma",
+    "Quattro Formaggi (pizza-design)",
+    "Parma (pizza-design)",
+    "Tartufo (pizza-design)"
    ]
   },
   {
@@ -554,7 +768,8 @@
     "pepper_d"
    ],
    "pizzas": [
-    "Ortolana"
+    "Ortolana",
+    "Ortolana (pizza-design)"
    ]
   },
   {
@@ -573,7 +788,8 @@
     "prosciutto_c"
    ],
    "pizzas": [
-    "Parma"
+    "Parma",
+    "Parma (pizza-design)"
    ]
   },
   {
@@ -594,7 +810,8 @@
     "red_onion_e"
    ],
    "pizzas": [
-    "Tonno"
+    "Tonno",
+    "Tonno (pizza-design)"
    ]
   },
   {
@@ -645,7 +862,8 @@
     "truffle_e"
    ],
    "pizzas": [
-    "Tartufo"
+    "Tartufo",
+    "Tartufo (pizza-design)"
    ]
   },
   {
@@ -666,7 +884,8 @@
     "tuna_e"
    ],
    "pizzas": [
-    "Tonno"
+    "Tonno",
+    "Tonno (pizza-design)"
    ]
   },
   {
@@ -685,7 +904,8 @@
     "zucchini_c"
    ],
    "pizzas": [
-    "Ortolana"
+    "Ortolana",
+    "Ortolana (pizza-design)"
    ]
   },
   {
@@ -703,7 +923,9 @@
    ],
    "pizzas": [
     "Quattro Formaggi",
-    "Tartufo"
+    "Tartufo",
+    "Quattro Formaggi (pizza-design)",
+    "Tartufo (pizza-design)"
    ]
   },
   {
@@ -721,7 +943,9 @@
    ],
    "pizzas": [
     "Margherita",
-    "Parma"
+    "Parma",
+    "Margherita (pizza-design)",
+    "Parma (pizza-design)"
    ]
   },
   {
@@ -741,7 +965,10 @@
     "Tonno",
     "Regina",
     "Diavola",
-    "Ortolana"
+    "Ortolana",
+    "Regina (pizza-design)",
+    "Ortolana (pizza-design)",
+    "Tonno (pizza-design)"
    ]
   },
   {
