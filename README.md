@@ -18,17 +18,16 @@ Chaque envoi sur `main` met le site en ligne (GitHub Actions).
 
 Noms, prix, ingrédients et couleurs : `src/data/pizzas.js`.
 
-## Refaire les pizzas dans Blender
+## Les modèles 3D
+
+Ils viennent de la banque [blender-aliments](https://github.com/MatNgl/blender-aliments) : on les modifie là-bas, jamais ici. `aliments.json` dit lesquels sont utilisés, et dans quelle version.
 
 ```bash
-scripts/atelier/installer.sh                                  # installe Blender et décode les modèles
-/home/user/bl/venv/bin/python blender/assemble.py regina      # repose les ingrédients d'une pizza
-/home/user/bl/venv/bin/python blender/assemble.py regina --still   # et recalcule son image de secours
+node ../blender-aliments/outils/prendre.mjs . --verifie   # ce qui a changé dans la banque
+node ../blender-aliments/outils/prendre.mjs .             # mettre à jour
 ```
 
-- `blender/base.py` : pâtes ; `veg.py` : légumes et herbes ; `deli.py` : viandes et fromages ; `box.py` : carton.
-- `src/stage/` : moteur 3D (three.js) ; `src/ui/` : interface.
-- `docs/CONTRACT.md` : conventions de travail et budgets de poids.
+Un fichier mis à jour change d'adresse : augmenter son numéro dans `src/data/files.js`. La page `banque/` est une copie en ligne de celle de la banque, pour consulter tous les modèles.
 
 ## Le catalogue de styles
 
@@ -44,7 +43,7 @@ scripts/atelier/installer.sh                                  # installe Blender
 - Chaque style a trois vues : la pizza seule, la vue classique, la carte entière. Un geste n'avance jamais que d'une vue.
 - Nouveau style « à la pelle » : une feuille CSS et quelques lignes dans `src/vetrina/` (modèle : `nerofumo.js`), une page HTML, une entrée dans `vite.config.js`, une bande dans `index.html`.
 - La scène accepte `change` (`drop`, `serve`, `swing`), `look` (lumière, ombre) et `props` (pelle, carton, table).
-- Accessoires Blender : `blender/peel.py noir`, `blender/table.py`, `blender/box.py nerofumo|corso|giro`. Vues du dessus : `scripts/dessus.cjs` puis `blender/dessus_webp.py`.
+- Vues du dessus : `scripts/dessus.cjs` puis `blender/dessus_webp.py`.
 
 ## La commande en ligne
 

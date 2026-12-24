@@ -4,7 +4,7 @@ import { RESTAURANT } from '../data/pizzas.js';
 import { FAMILIES, familyOf, ITEMS } from '../data/carte.js';
 import { clamp, h, ingredientLine, lerp, priceOf } from './format.js';
 import { emWidth, fitWdth, stretch, WMIN } from './dough.js';
-import { createIngredients, worksLink } from './controls.js';
+import { createIngredients } from './controls.js';
 import { createPrice } from './price.js';
 
 const REST_W = 560, OPEN_W = 800;
@@ -25,7 +25,7 @@ export function createMenu({ onPick, onFamily, reduced }) {
   const bar = FAMILIES.length > 1 ? h('div', { class: 'chips', role: 'group', 'aria-label': 'Familles de la carte' }, ...chips) : null;
   const list = h('ol', { class: 'menu__list', role: 'list' }, ...all.map((r) => r.el));
   const foot = h('footer', { class: 'menu__foot' },
-    h('p', {}, RESTAURANT.address), h('p', {}, 'Restaurant fictif, projet de démonstration. ', worksLink()));
+    h('p', {}, RESTAURANT.address), h('p', {}, 'Restaurant fictif, projet de démonstration.'));
   const scroll = h('div', { class: 'menu__scroll' }, list);
   const el = h('nav', { class: 'menu', 'aria-label': 'La carte', tabindex: '-1' }, bar, scroll, foot);
 

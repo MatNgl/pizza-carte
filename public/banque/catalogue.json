@@ -1,0 +1,872 @@
+{
+ "version": "1.0.0",
+ "modeles": [
+  {
+   "id": "margherita",
+   "cle": "pizza:margherita",
+   "type": "pizza",
+   "nom": "Margherita",
+   "pate": "margherita",
+   "garnitures": [
+    "mozzarella",
+    "basil"
+   ],
+   "pose": "models/layouts/margherita.json",
+   "fichiers": {
+    "models/layouts/margherita.json": "73b7bd5a",
+    "textures/contact/margherita.webp": "a21d244f",
+    "models/base/margherita.glb": "ff2881e5",
+    "models/toppings/mozzarella.glb": "c130d2ac",
+    "models/toppings/basil.glb": "183ba8a1"
+   },
+   "poids": 1974968,
+   "elements": 21
+  },
+  {
+   "id": "tonno",
+   "cle": "pizza:tonno",
+   "type": "pizza",
+   "nom": "Tonno",
+   "pate": "rosso",
+   "garnitures": [
+    "tuna",
+    "red_onion",
+    "olive",
+    "caper"
+   ],
+   "pose": "models/layouts/tonno.json",
+   "fichiers": {
+    "models/layouts/tonno.json": "09c99730",
+    "textures/contact/tonno.webp": "3a900bfe",
+    "models/base/rosso.glb": "c9dc7a1a",
+    "models/toppings/tuna.glb": "4eb34c8e",
+    "models/toppings/red_onion.glb": "b59dedc0",
+    "models/toppings/olive.glb": "6e97d46d",
+    "models/toppings/caper.glb": "5b501fec"
+   },
+   "poids": 2436939,
+   "elements": 83
+  },
+  {
+   "id": "regina",
+   "cle": "pizza:regina",
+   "type": "pizza",
+   "nom": "Regina",
+   "pate": "rosso",
+   "garnitures": [
+    "ham",
+    "mushroom",
+    "olive"
+   ],
+   "pose": "models/layouts/regina.json",
+   "fichiers": {
+    "models/layouts/regina.json": "e4a7746d",
+    "textures/contact/regina.webp": "e9885629",
+    "models/base/rosso.glb": "c9dc7a1a",
+    "models/toppings/ham.glb": "acdf0ef7",
+    "models/toppings/mushroom.glb": "cd7f3b66",
+    "models/toppings/olive.glb": "6e97d46d"
+   },
+   "poids": 2392141,
+   "elements": 40
+  },
+  {
+   "id": "quattro",
+   "cle": "pizza:quattro",
+   "type": "pizza",
+   "nom": "Quattro Formaggi",
+   "pate": "bianco",
+   "garnitures": [
+    "gorgonzola",
+    "goat_cheese",
+    "parmesan"
+   ],
+   "pose": "models/layouts/quattro.json",
+   "fichiers": {
+    "models/layouts/quattro.json": "721249ef",
+    "textures/contact/quattro.webp": "1ea026f7",
+    "models/base/bianco.glb": "7c76157e",
+    "models/toppings/gorgonzola.glb": "7f0eb675",
+    "models/toppings/goat_cheese.glb": "9e7a444f",
+    "models/toppings/parmesan.glb": "a80c74f0"
+   },
+   "poids": 2190386,
+   "elements": 33
+  },
+  {
+   "id": "diavola",
+   "cle": "pizza:diavola",
+   "type": "pizza",
+   "nom": "Diavola",
+   "pate": "rosso",
+   "garnitures": [
+    "salami",
+    "olive",
+    "chili",
+    "basil"
+   ],
+   "pose": "models/layouts/diavola.json",
+   "fichiers": {
+    "models/layouts/diavola.json": "ff4097e1",
+    "textures/contact/diavola.webp": "967b890a",
+    "models/base/rosso.glb": "c9dc7a1a",
+    "models/toppings/salami.glb": "cf6afe5e",
+    "models/toppings/olive.glb": "6e97d46d",
+    "models/toppings/chili.glb": "f37b0c42",
+    "models/toppings/basil.glb": "183ba8a1"
+   },
+   "poids": 3176895,
+   "elements": 40
+  },
+  {
+   "id": "ortolana",
+   "cle": "pizza:ortolana",
+   "type": "pizza",
+   "nom": "Ortolana",
+   "pate": "rosso",
+   "garnitures": [
+    "zucchini",
+    "eggplant",
+    "pepper",
+    "cherry_tomato"
+   ],
+   "pose": "models/layouts/ortolana.json",
+   "fichiers": {
+    "models/layouts/ortolana.json": "7611b612",
+    "textures/contact/ortolana.webp": "d77abce8",
+    "models/base/rosso.glb": "c9dc7a1a",
+    "models/toppings/zucchini.glb": "4c499922",
+    "models/toppings/eggplant.glb": "ba8bbc7b",
+    "models/toppings/pepper.glb": "997eb991",
+    "models/toppings/cherry_tomato.glb": "ab4192e6"
+   },
+   "poids": 2494859,
+   "elements": 28
+  },
+  {
+   "id": "tartufo",
+   "cle": "pizza:tartufo",
+   "type": "pizza",
+   "nom": "Tartufo",
+   "pate": "bianco",
+   "garnitures": [
+    "mushroom",
+    "truffle",
+    "parmesan"
+   ],
+   "pose": "models/layouts/tartufo.json",
+   "fichiers": {
+    "models/layouts/tartufo.json": "8126f724",
+    "textures/contact/tartufo.webp": "c074331c",
+    "models/base/bianco.glb": "7c76157e",
+    "models/toppings/mushroom.glb": "cd7f3b66",
+    "models/toppings/truffle.glb": "ed12e8d3",
+    "models/toppings/parmesan.glb": "a80c74f0"
+   },
+   "poids": 2252238,
+   "elements": 35
+  },
+  {
+   "id": "parma",
+   "cle": "pizza:parma",
+   "type": "pizza",
+   "nom": "Parma",
+   "pate": "margherita",
+   "garnitures": [
+    "prosciutto",
+    "cherry_tomato",
+    "parmesan",
+    "arugula"
+   ],
+   "pose": "models/layouts/parma.json",
+   "fichiers": {
+    "models/layouts/parma.json": "839dc375",
+    "textures/contact/parma.webp": "d0927764",
+    "models/base/margherita.glb": "ff2881e5",
+    "models/toppings/prosciutto.glb": "bf1bf271",
+    "models/toppings/cherry_tomato.glb": "ab4192e6",
+    "models/toppings/parmesan.glb": "a80c74f0",
+    "models/toppings/arugula.glb": "020c3861"
+   },
+   "poids": 2482009,
+   "elements": 48
+  },
+  {
+   "id": "burrata",
+   "cle": "plat:burrata",
+   "type": "plat",
+   "nom": "Burrata e pomodorini",
+   "fichiers": {
+    "models/plats/burrata.glb": "d322cbc2"
+   },
+   "poids": 1407100,
+   "triangles": 52311,
+   "formes": [
+    "assiette",
+    "burrata"
+   ],
+   "pizzas": []
+  },
+  {
+   "id": "lasagne",
+   "cle": "plat:lasagne",
+   "type": "plat",
+   "nom": "Lasagne al forno",
+   "fichiers": {
+    "models/plats/lasagne.glb": "9267eef9"
+   },
+   "poids": 1428696,
+   "triangles": 50278,
+   "formes": [
+    "assiette",
+    "lasagne"
+   ],
+   "pizzas": []
+  },
+  {
+   "id": "spaghetti",
+   "cle": "plat:spaghetti",
+   "type": "plat",
+   "nom": "Spaghetti al pomodoro",
+   "fichiers": {
+    "models/plats/spaghetti.glb": "93521ff6"
+   },
+   "poids": 1579052,
+   "triangles": 67083,
+   "formes": [
+    "assiette",
+    "spaghetti"
+   ],
+   "pizzas": []
+  },
+  {
+   "id": "tiramisu",
+   "cle": "plat:tiramisu",
+   "type": "plat",
+   "nom": "Tiramisù",
+   "fichiers": {
+    "models/plats/tiramisu.glb": "80d07642"
+   },
+   "poids": 1371100,
+   "triangles": 45280,
+   "formes": [
+    "assiette",
+    "tiramisu"
+   ],
+   "pizzas": []
+  },
+  {
+   "id": "arugula",
+   "cle": "garniture:arugula",
+   "type": "garniture",
+   "nom": "Roquette",
+   "fichiers": {
+    "models/toppings/arugula.glb": "020c3861"
+   },
+   "poids": 193836,
+   "triangles": 11178,
+   "formes": [
+    "arugula_a",
+    "arugula_b",
+    "arugula_c",
+    "arugula_d"
+   ],
+   "pizzas": [
+    "Parma"
+   ]
+  },
+  {
+   "id": "basil",
+   "cle": "garniture:basil",
+   "type": "garniture",
+   "nom": "Basilic",
+   "fichiers": {
+    "models/toppings/basil.glb": "183ba8a1"
+   },
+   "poids": 207564,
+   "triangles": 15550,
+   "formes": [
+    "basil_a",
+    "basil_b",
+    "basil_c",
+    "basil_d",
+    "basil_roast_a"
+   ],
+   "pizzas": [
+    "Margherita",
+    "Diavola"
+   ]
+  },
+  {
+   "id": "caper",
+   "cle": "garniture:caper",
+   "type": "garniture",
+   "nom": "Câpre",
+   "fichiers": {
+    "models/toppings/caper.glb": "5b501fec"
+   },
+   "poids": 125412,
+   "triangles": 8196,
+   "formes": [
+    "caper_a",
+    "caper_b",
+    "caper_c",
+    "caper_d",
+    "caper_group_a",
+    "caper_group_b"
+   ],
+   "pizzas": [
+    "Tonno"
+   ]
+  },
+  {
+   "id": "cherry_tomato",
+   "cle": "garniture:cherry_tomato",
+   "type": "garniture",
+   "nom": "Tomate cerise",
+   "fichiers": {
+    "models/toppings/cherry_tomato.glb": "ab4192e6"
+   },
+   "poids": 188324,
+   "triangles": 5170,
+   "formes": [
+    "cherry_tomato_a",
+    "cherry_tomato_b",
+    "cherry_tomato_c",
+    "cherry_tomato_d"
+   ],
+   "pizzas": [
+    "Ortolana",
+    "Parma"
+   ]
+  },
+  {
+   "id": "chili",
+   "cle": "garniture:chili",
+   "type": "garniture",
+   "nom": "Piment",
+   "fichiers": {
+    "models/toppings/chili.glb": "f37b0c42"
+   },
+   "poids": 217836,
+   "triangles": 11366,
+   "formes": [
+    "chili_a",
+    "chili_b",
+    "chili_c",
+    "chili_d",
+    "chili_whole_a",
+    "chili_whole_b",
+    "chili_whole_c"
+   ],
+   "pizzas": [
+    "Diavola"
+   ]
+  },
+  {
+   "id": "eggplant",
+   "cle": "garniture:eggplant",
+   "type": "garniture",
+   "nom": "Aubergine",
+   "fichiers": {
+    "models/toppings/eggplant.glb": "ba8bbc7b"
+   },
+   "poids": 199500,
+   "triangles": 7094,
+   "formes": [
+    "eggplant_a",
+    "eggplant_b",
+    "eggplant_c"
+   ],
+   "pizzas": [
+    "Ortolana"
+   ]
+  },
+  {
+   "id": "goat_cheese",
+   "cle": "garniture:goat_cheese",
+   "type": "garniture",
+   "nom": "Chèvre",
+   "fichiers": {
+    "models/toppings/goat_cheese.glb": "9e7a444f"
+   },
+   "poids": 205676,
+   "triangles": 6974,
+   "formes": [
+    "goat_cheese_a",
+    "goat_cheese_b",
+    "goat_cheese_c",
+    "goat_cheese_d"
+   ],
+   "pizzas": [
+    "Quattro Formaggi"
+   ]
+  },
+  {
+   "id": "gorgonzola",
+   "cle": "garniture:gorgonzola",
+   "type": "garniture",
+   "nom": "Gorgonzola",
+   "fichiers": {
+    "models/toppings/gorgonzola.glb": "7f0eb675"
+   },
+   "poids": 184972,
+   "triangles": 3696,
+   "formes": [
+    "gorgonzola_a",
+    "gorgonzola_b",
+    "gorgonzola_c",
+    "gorgonzola_d"
+   ],
+   "pizzas": [
+    "Quattro Formaggi"
+   ]
+  },
+  {
+   "id": "ham",
+   "cle": "garniture:ham",
+   "type": "garniture",
+   "nom": "Jambon cuit",
+   "fichiers": {
+    "models/toppings/ham.glb": "acdf0ef7"
+   },
+   "poids": 207396,
+   "triangles": 13532,
+   "formes": [
+    "ham_a",
+    "ham_b",
+    "ham_c",
+    "ham_d"
+   ],
+   "pizzas": [
+    "Regina"
+   ]
+  },
+  {
+   "id": "mozzarella",
+   "cle": "garniture:mozzarella",
+   "type": "garniture",
+   "nom": "Mozzarella",
+   "fichiers": {
+    "models/toppings/mozzarella.glb": "c130d2ac"
+   },
+   "poids": 104656,
+   "triangles": 3916,
+   "formes": [
+    "mozzarella_a",
+    "mozzarella_b",
+    "mozzarella_c",
+    "mozzarella_d"
+   ],
+   "pizzas": [
+    "Margherita"
+   ]
+  },
+  {
+   "id": "mushroom",
+   "cle": "garniture:mushroom",
+   "type": "garniture",
+   "nom": "Champignon",
+   "fichiers": {
+    "models/toppings/mushroom.glb": "cd7f3b66"
+   },
+   "poids": 241800,
+   "triangles": 11638,
+   "formes": [
+    "mushroom_a",
+    "mushroom_b",
+    "mushroom_c",
+    "mushroom_d",
+    "mushroom_e",
+    "mushroom_f",
+    "mushroom_g"
+   ],
+   "pizzas": [
+    "Regina",
+    "Tartufo"
+   ]
+  },
+  {
+   "id": "olive",
+   "cle": "garniture:olive",
+   "type": "garniture",
+   "nom": "Olive noire",
+   "fichiers": {
+    "models/toppings/olive.glb": "6e97d46d"
+   },
+   "poids": 201564,
+   "triangles": 12420,
+   "formes": [
+    "olive_half_a",
+    "olive_ring_a",
+    "olive_ring_b",
+    "olive_ring_c",
+    "olive_whole_a",
+    "olive_whole_b"
+   ],
+   "pizzas": [
+    "Tonno",
+    "Regina",
+    "Diavola"
+   ]
+  },
+  {
+   "id": "parmesan",
+   "cle": "garniture:parmesan",
+   "type": "garniture",
+   "nom": "Parmesan",
+   "fichiers": {
+    "models/toppings/parmesan.glb": "a80c74f0"
+   },
+   "poids": 218292,
+   "triangles": 11965,
+   "formes": [
+    "parmesan_a",
+    "parmesan_b",
+    "parmesan_c",
+    "parmesan_d",
+    "parmesan_shred_a",
+    "parmesan_shred_b",
+    "parmesan_shred_c",
+    "parmesan_shred_d",
+    "parmesan_shred_e"
+   ],
+   "pizzas": [
+    "Quattro Formaggi",
+    "Tartufo",
+    "Parma"
+   ]
+  },
+  {
+   "id": "pepper",
+   "cle": "garniture:pepper",
+   "type": "garniture",
+   "nom": "Poivron",
+   "fichiers": {
+    "models/toppings/pepper.glb": "997eb991"
+   },
+   "poids": 160696,
+   "triangles": 4640,
+   "formes": [
+    "pepper_a",
+    "pepper_b",
+    "pepper_c",
+    "pepper_d"
+   ],
+   "pizzas": [
+    "Ortolana"
+   ]
+  },
+  {
+   "id": "prosciutto",
+   "cle": "garniture:prosciutto",
+   "type": "garniture",
+   "nom": "Jambon de Parme",
+   "fichiers": {
+    "models/toppings/prosciutto.glb": "bf1bf271"
+   },
+   "poids": 214272,
+   "triangles": 9304,
+   "formes": [
+    "prosciutto_a",
+    "prosciutto_b",
+    "prosciutto_c"
+   ],
+   "pizzas": [
+    "Parma"
+   ]
+  },
+  {
+   "id": "red_onion",
+   "cle": "garniture:red_onion",
+   "type": "garniture",
+   "nom": "Oignon rouge",
+   "fichiers": {
+    "models/toppings/red_onion.glb": "b59dedc0"
+   },
+   "poids": 145240,
+   "triangles": 5740,
+   "formes": [
+    "red_onion_a",
+    "red_onion_b",
+    "red_onion_c",
+    "red_onion_d",
+    "red_onion_e"
+   ],
+   "pizzas": [
+    "Tonno"
+   ]
+  },
+  {
+   "id": "salami",
+   "cle": "garniture:salami",
+   "type": "garniture",
+   "nom": "Spianata",
+   "fichiers": {
+    "models/toppings/salami.glb": "cf6afe5e"
+   },
+   "poids": 806672,
+   "triangles": 24272,
+   "formes": [
+    "salami_a",
+    "salami_b",
+    "salami_c",
+    "salami_d",
+    "salami_e",
+    "salami_g",
+    "salami_h",
+    "salami_i",
+    "salami_j",
+    "salami_k",
+    "salami_l",
+    "salami_m",
+    "salami_n",
+    "salami_o"
+   ],
+   "pizzas": [
+    "Diavola"
+   ]
+  },
+  {
+   "id": "truffle",
+   "cle": "garniture:truffle",
+   "type": "garniture",
+   "nom": "Truffe",
+   "fichiers": {
+    "models/toppings/truffle.glb": "ed12e8d3"
+   },
+   "poids": 211556,
+   "triangles": 9412,
+   "formes": [
+    "truffle_a",
+    "truffle_b",
+    "truffle_c",
+    "truffle_d",
+    "truffle_e"
+   ],
+   "pizzas": [
+    "Tartufo"
+   ]
+  },
+  {
+   "id": "tuna",
+   "cle": "garniture:tuna",
+   "type": "garniture",
+   "nom": "Thon",
+   "fichiers": {
+    "models/toppings/tuna.glb": "4eb34c8e"
+   },
+   "poids": 213184,
+   "triangles": 4890,
+   "formes": [
+    "tuna_a",
+    "tuna_b",
+    "tuna_c",
+    "tuna_d",
+    "tuna_e"
+   ],
+   "pizzas": [
+    "Tonno"
+   ]
+  },
+  {
+   "id": "zucchini",
+   "cle": "garniture:zucchini",
+   "type": "garniture",
+   "nom": "Courgette",
+   "fichiers": {
+    "models/toppings/zucchini.glb": "4c499922"
+   },
+   "poids": 205428,
+   "triangles": 7432,
+   "formes": [
+    "zucchini_a",
+    "zucchini_b",
+    "zucchini_c"
+   ],
+   "pizzas": [
+    "Ortolana"
+   ]
+  },
+  {
+   "id": "bianco",
+   "cle": "pate:bianco",
+   "type": "pate",
+   "nom": "Crème",
+   "fichiers": {
+    "models/base/bianco.glb": "7c76157e"
+   },
+   "poids": 1566732,
+   "triangles": 37968,
+   "formes": [
+    "base"
+   ],
+   "pizzas": [
+    "Quattro Formaggi",
+    "Tartufo"
+   ]
+  },
+  {
+   "id": "margherita",
+   "cle": "pate:margherita",
+   "type": "pate",
+   "nom": "Tomate et mozzarella",
+   "fichiers": {
+    "models/base/margherita.glb": "ff2881e5"
+   },
+   "poids": 1652240,
+   "triangles": 37968,
+   "formes": [
+    "base"
+   ],
+   "pizzas": [
+    "Margherita",
+    "Parma"
+   ]
+  },
+  {
+   "id": "rosso",
+   "cle": "pate:rosso",
+   "type": "pate",
+   "nom": "Tomate",
+   "fichiers": {
+    "models/base/rosso.glb": "c9dc7a1a"
+   },
+   "poids": 1728564,
+   "triangles": 37968,
+   "formes": [
+    "base"
+   ],
+   "pizzas": [
+    "Tonno",
+    "Regina",
+    "Diavola",
+    "Ortolana"
+   ]
+  },
+  {
+   "id": "board",
+   "cle": "accessoire:board",
+   "type": "accessoire",
+   "nom": "Planche",
+   "fichiers": {
+    "models/props/board.glb": "120d4ece"
+   },
+   "poids": 466224,
+   "triangles": 7344,
+   "formes": [
+    "board"
+   ],
+   "pizzas": []
+  },
+  {
+   "id": "box",
+   "cle": "accessoire:box",
+   "type": "accessoire",
+   "nom": "Carton Brace Viva",
+   "fichiers": {
+    "models/props/box.glb": "6b3a9a55"
+   },
+   "poids": 443528,
+   "triangles": 7142,
+   "formes": [
+    "box_base",
+    "box_lid"
+   ],
+   "pizzas": []
+  },
+  {
+   "id": "box_corso",
+   "cle": "accessoire:box_corso",
+   "type": "accessoire",
+   "nom": "Carton Corso",
+   "fichiers": {
+    "models/props/box_corso.glb": "366e25cf"
+   },
+   "poids": 421432,
+   "triangles": 7142,
+   "formes": [
+    "box_base",
+    "box_lid"
+   ],
+   "pizzas": []
+  },
+  {
+   "id": "box_giro",
+   "cle": "accessoire:box_giro",
+   "type": "accessoire",
+   "nom": "Carton Giro",
+   "fichiers": {
+    "models/props/box_giro.glb": "70d367ae"
+   },
+   "poids": 412612,
+   "triangles": 7142,
+   "formes": [
+    "box_base",
+    "box_lid"
+   ],
+   "pizzas": []
+  },
+  {
+   "id": "box_nerofumo",
+   "cle": "accessoire:box_nerofumo",
+   "type": "accessoire",
+   "nom": "Carton Nerofumo",
+   "fichiers": {
+    "models/props/box_nerofumo.glb": "c8912278"
+   },
+   "poids": 358468,
+   "triangles": 7142,
+   "formes": [
+    "box_base",
+    "box_lid"
+   ],
+   "pizzas": []
+  },
+  {
+   "id": "peel",
+   "cle": "accessoire:peel",
+   "type": "accessoire",
+   "nom": "Pelle claire",
+   "fichiers": {
+    "models/props/peel.glb": "8c053eac"
+   },
+   "poids": 305068,
+   "triangles": 8156,
+   "formes": [
+    "peel"
+   ],
+   "pizzas": []
+  },
+  {
+   "id": "peel_noir",
+   "cle": "accessoire:peel_noir",
+   "type": "accessoire",
+   "nom": "Pelle sombre",
+   "fichiers": {
+    "models/props/peel_noir.glb": "d00e9f87"
+   },
+   "poids": 306772,
+   "triangles": 8156,
+   "formes": [
+    "peel_noir"
+   ],
+   "pizzas": []
+  },
+  {
+   "id": "table_corso",
+   "cle": "accessoire:table_corso",
+   "type": "accessoire",
+   "nom": "Table en terrazzo",
+   "fichiers": {
+    "models/props/table_corso.glb": "932beb4c"
+   },
+   "poids": 396096,
+   "triangles": 3680,
+   "formes": [
+    "table"
+   ],
+   "pizzas": []
+  }
+ ]
+}

@@ -8,9 +8,6 @@ export function createBrand() {
     h('a', { class: 'brand__back', href: './index.html', 'aria-label': 'Tous les styles' }, 'Styles'));
 }
 
-// lien provisoire, à retirer quand le chantier sera fini
-export const worksLink = () => h('a', { class: 'works', href: './avancement.html' }, 'Avancement du chantier');
-
 export function createMode(onPick) {
   const modes = [['table', 'Sur place'], ['box', 'À emporter']];
   const buttons = modes.map(([id, label]) => h('button', { type: 'button', role: 'radio', class: 'mode__btn', 'data-mode': id, onclick: () => onPick(id) }, h('span', {}, label)));

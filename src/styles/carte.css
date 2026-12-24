@@ -162,7 +162,6 @@ ol, ul { list-style: none; }
 .is-wide .strip .mode { width: clamp(250px, 22vw, 380px); grid-column: 2; }
 
 
-.is-wide .works { padding: 0; }
 /* ========== mobile et portrait ========== */
 html:not(.is-wide) {
   --gut: clamp(16px, 5vw, 44px);
@@ -228,7 +227,6 @@ html:not(.is-wide) .pane--edge { left: 0; right: 0; top: 0; --dir: to top; --sof
 .step svg { width: 24px; height: 24px; }
 .step:active { background: var(--ink); color: var(--panel); }
 .card .mode__btn { height: 44px; }
-.works { white-space: nowrap; display: inline-block; padding: 5px 0; text-underline-offset: .25em; }
 
 /* la liste occupe la même feuille que le panneau : pas de fond propre, la couleur est déjà dessous */
 html:not(.is-wide) .menu { position: fixed; left: 0; right: 0; bottom: 0; padding-top: 30px; z-index: 3; visibility: hidden; opacity: 0; will-change: transform; display: grid; grid-template-rows: minmax(0, 1fr); }
