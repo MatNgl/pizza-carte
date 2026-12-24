@@ -1,5 +1,5 @@
 {
- "version": "2.1.0",
+ "version": "2.2.0",
  "anciens": {
   "pizza:margherita_design": "pizza:margherita",
   "pizza:quattro_design": "pizza:quattro",
@@ -915,6 +915,69 @@
     "img/lasagne.webp": "71e06080",
     "img/dessus/lasagne.webp": "3be8ad62",
     "img/dessus/lasagne-s.webp": "a8eb9578"
+   }
+  },
+  {
+   "id": "panna_cotta",
+   "cle": "plat:panna_cotta",
+   "type": "plat",
+   "nom": "Panna cotta ai lamponi",
+   "fichiers": {
+    "models/plats/panna_cotta.glb": "b5d453bb"
+   },
+   "poids": 1443316,
+   "triangles": 55671,
+   "formes": [
+    "assiette",
+    "panna_cotta"
+   ],
+   "pizzas": [],
+   "recette": {
+    "name": "Panna cotta ai lamponi",
+    "dish": "panna_cotta",
+    "cold": true,
+    "ing": [
+     {
+      "id": "i0",
+      "label": "Crème à la vanille",
+      "model": null
+     },
+     {
+      "id": "i1",
+      "label": "Coulis de framboise",
+      "model": null
+     },
+     {
+      "id": "i2",
+      "label": "Framboises",
+      "model": null
+     },
+     {
+      "id": "i3",
+      "label": "Myrtilles",
+      "model": null
+     },
+     {
+      "id": "i4",
+      "label": "Fraise",
+      "model": null
+     },
+     {
+      "id": "i5",
+      "label": "Menthe fraîche",
+      "model": null
+     },
+     {
+      "id": "i6",
+      "label": "Sucre glace",
+      "model": null
+     }
+    ]
+   },
+   "photos": {
+    "img/panna_cotta.webp": "6ee54080",
+    "img/dessus/panna_cotta.webp": "98ea30f7",
+    "img/dessus/panna_cotta-s.webp": "0a18090f"
    }
   },
   {

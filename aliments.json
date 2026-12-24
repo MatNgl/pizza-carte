@@ -418,9 +418,51 @@
      "model": null
     }
    ]
+  },
+  "panna_cotta": {
+   "name": "Panna cotta ai lamponi",
+   "dish": "panna_cotta",
+   "cold": true,
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Crème à la vanille",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Coulis de framboise",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Framboises",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Myrtilles",
+     "model": null
+    },
+    {
+     "id": "i4",
+     "label": "Fraise",
+     "model": null
+    },
+    {
+     "id": "i5",
+     "label": "Menthe fraîche",
+     "model": null
+    },
+    {
+     "id": "i6",
+     "label": "Sucre glace",
+     "model": null
+    }
+   ]
   }
  },
- "version": "2.1.0",
+ "version": "2.2.0",
  "prend": [
   "pizza:margherita",
   "pizza:tonno",
@@ -465,7 +507,8 @@
   "accessoire:peel",
   "accessoire:peel_noir",
   "accessoire:table_corso",
-  "plat:tagliere"
+  "plat:tagliere",
+  "plat:panna_cotta"
  ],
  "fichiers": {
   "models/layouts/margherita.json": "473fdf15",
@@ -638,6 +681,10 @@
   "models/plats/tagliere.glb": "3845d406",
   "img/tagliere.webp": "a1fb067b",
   "img/dessus/tagliere.webp": "3aedef8b",
-  "img/dessus/tagliere-s.webp": "142f816e"
+  "img/dessus/tagliere-s.webp": "142f816e",
+  "models/plats/panna_cotta.glb": "b5d453bb",
+  "img/panna_cotta.webp": "6ee54080",
+  "img/dessus/panna_cotta.webp": "98ea30f7",
+  "img/dessus/panna_cotta-s.webp": "0a18090f"
  }
 }

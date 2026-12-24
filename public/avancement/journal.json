@@ -2,6 +2,13 @@
  {
   "agent": "INTERFACE",
   "pct": 100,
+  "msg": "Nouveau dessert : la panna cotta ai lamponi, dans les quatre styles et dans la commande",
+  "at": "2026-12-24T19:13:56Z",
+  "img": "interface-191356.webp"
+ },
+ {
+  "agent": "INTERFACE",
+  "pct": 100,
   "msg": "La commande en ligne propose toute la carte : antipasti, pâtes, pizzas et desserts, avec un seul panier",
   "at": "2026-12-24T19:10:46Z",
   "img": "interface-191046.webp"

@@ -29,6 +29,9 @@ export const FAMILIES = [
       produit('tiramisu', { price: 7.5, note: 'Le café du soir, à la cuillère.',
         big: { wide: ['TIRA', 'MISÙ'], narrow: ['TI', 'RA', 'MISÙ'] },
         colors: { stage: '#E9B7B0', panel: '#FCEBE6', ink: '#3A1714', accent: '#8A3A33' } }),
+      produit('panna_cotta', { price: 7, note: 'Elle tremble, puis elle fond.',
+        big: { wide: ['PANNA', 'COTTA'], narrow: ['PAN', 'NA', 'COTTA'] },
+        colors: { stage: '#7E1F3A', panel: '#FBE3E6', ink: '#3A0A18', accent: '#8E2342' } }),
     ] },
 ].filter((f) => f.items.length);
 
