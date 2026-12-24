@@ -7,7 +7,7 @@ export const PICKUP = { time: [15, 20] };
 export const MAX = 12;
 
 /** ce qui se retire vraiment : posé sur la pizza, et pas fondu avec la base */
-export const removable = (pizza) => pizza.ing.filter((i) => i.model && i.id !== 'fiordilatte');
+export const removable = (pizza) => pizza.ing.filter((i) => i.model);
 
 export function createCart(shop) {
   const KEY = `pizza-carte.panier.${shop}`;

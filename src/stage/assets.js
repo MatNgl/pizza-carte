@@ -53,7 +53,8 @@ async function withRetry(fn) {
 
 export class Assets {
   entries = new Map();
-  constructor({ budgetMB, limits, anisotropy, box = 'box' }) {
+  constructor({ budgetMB, limits, anisotropy, box = 'box', layoutOf = (pizza) => pizza.id }) {
+    this.layoutOf = layoutOf; // which arrangement of the toppings to show
     this.boxKey = 'prop:' + box; // each style has its own printed box
     this.budget = budgetMB * 1048576;
     this.limits = limits;
@@ -246,7 +247,7 @@ export class Assets {
 
   keysFor(pizza, withBox) {
     if (pizza.dish) return ['dish:' + pizza.dish]; // a plated dish is one model
-    const keys = ['base:' + pizza.base, 'layout:' + (pizza.pose ?? pizza.id), ...new Set(pizza.ing.filter((i) => i.model).map((i) => 'topping:' + i.model))];
+    const keys = ['base:' + pizza.base, 'layout:' + this.layoutOf(pizza), ...new Set(pizza.ing.filter((i) => i.model).map((i) => 'topping:' + i.model))];
     if (withBox) keys.push(this.boxKey);
     return keys;
   }
@@ -270,7 +271,7 @@ export class Assets {
     const base = by.get(pizza.dish ? 'dish:' + pizza.dish : 'base:' + pizza.base);
     if (pizza.dish) { onProgress?.(1); return { pizza, base, toppings: new Map(), layout: { items: [] }, contact: null, box: null, textures: base.textures, release }; }
     const toppings = new Map(pizza.ing.filter((i) => i.model).map((i) => [i.model, by.get('topping:' + i.model)]));
-    const layoutEntry = by.get('layout:' + (pizza.pose ?? pizza.id));
+    const layoutEntry = by.get('layout:' + this.layoutOf(pizza));
     let layout = layoutEntry;
     if (layoutEntry.missing) layout = (layoutEntry.fallback ??= proceduralLayout(pizza, base, toppings));
     let contact = null;

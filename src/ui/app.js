@@ -1,6 +1,7 @@
 import { gsap } from 'gsap';
 import { FAMILIES, familyOf, itemById } from '../data/carte.js';
 import { fileUrl } from '../data/files.js';
+import { versionOf } from '../data/versions.js';
 import { clamp, euros, h, lerp, priceOf } from './format.js';
 import { setTokens, TOKENS } from './palette.js';
 import { createWash } from './wash.js';
@@ -418,7 +419,7 @@ async function startStage() {
     const load = import.meta.glob('../stage/index.js')['../stage/index.js'];
     if (!load) return goFlat();
     const { createPizzaStage } = await load();
-    stage = createPizzaStage(canvas, { quality: 'auto', reducedMotion: reduced() });
+    stage = createPizzaStage(canvas, { quality: 'auto', reducedMotion: reduced(), layoutOf: versionOf });
     if (import.meta.env.DEV) window.__stage = stage;
     stage.on('progress', (e) => {
       const p = ratio(e);

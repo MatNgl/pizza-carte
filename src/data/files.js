@@ -1,10 +1,9 @@
-// Un fichier remplacé sous le même nom change d’adresse : sans cela, un navigateur pourrait garder l’ancien
-// modèle avec la nouvelle pose. À chaque remplacement, augmenter le numéro.
-const VERSIONS = {
-  'models/toppings/salami.glb': 2, 'models/layouts/diavola.json': 2, 'textures/contact/diavola.webp': 2, // spianata : 14 tranches
-  'models/plats/spaghetti.glb': 2, 'models/plats/tiramisu.glb': 2, 'models/plats/burrata.glb': 2,
-  'img/spaghetti.webp': 2, 'img/tiramisu.webp': 2, 'img/burrata.webp': 2, 'img/dessus/spaghetti.webp': 2, 'img/dessus/tiramisu.webp': 2, 'img/dessus/burrata.webp': 2,
-  'img/regina.webp': 2, 'img/tartufo.webp': 2, 'img/dessus/regina.webp': 2, 'img/dessus/tartufo.webp': 2, 'img/dessus/regina-s.webp': 2, 'img/dessus/tartufo-s.webp': 2, // nouveaux champignons
-  'img/diavola.webp': 2, 'img/dessus/diavola.webp': 2, 'img/dessus/diavola-s.webp': 2,
-};
-export const fileUrl = (path) => import.meta.env.BASE_URL + path + (VERSIONS[path] ? `?v=${VERSIONS[path]}` : '');
+// Un fichier remplacé sous le même nom change d’adresse : sans cela, un navigateur pourrait garder l’ancien modèle avec la nouvelle pose.
+// Modèles, poses et ombres : l’adresse suit l’empreinte notée par la banque dans aliments.json, rien à faire.
+// Images fixes : augmenter le numéro à chaque remplacement.
+import { fichiers } from '../../aliments.json';
+
+const PIZZAS = 3, PLATS = 2;
+const IMAGES = { margherita: PIZZAS, tonno: PIZZAS, regina: PIZZAS, quattro: PIZZAS, diavola: PIZZAS, ortolana: PIZZAS, tartufo: PIZZAS, parma: PIZZAS, spaghetti: PLATS, burrata: PLATS, tiramisu: PLATS };
+const version = (path) => fichiers[path] ?? (path.startsWith('img/') ? IMAGES[path.match(/([a-z]+)(-s)?\.webp$/)?.[1]] : null);
+export const fileUrl = (path) => { const v = version(path); return import.meta.env.BASE_URL + path + (v ? `?v=${v}` : ''); };

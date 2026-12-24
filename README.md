@@ -27,7 +27,11 @@ node ../blender-aliments/outils/prendre.mjs . --verifie   # ce qui a changé dan
 node ../blender-aliments/outils/prendre.mjs .             # mettre à jour
 ```
 
-Un fichier mis à jour change d'adresse : augmenter son numéro dans `src/data/files.js`. La page `banque/` est une copie en ligne de celle de la banque, pour consulter tous les modèles.
+Un modèle mis à jour change d'adresse tout seul. Pour une image fixe remplacée, augmenter son numéro dans `src/data/files.js`.
+
+Chaque pizza a une référence et cinq alternatives. Le visiteur en voit une, tirée à son arrivée (`src/data/versions.js`) ; les images fixes et la commande montrent la référence.
+
+ La page `banque/` est une copie en ligne de celle de la banque, pour consulter tous les modèles.
 
 ## Le catalogue de styles
 

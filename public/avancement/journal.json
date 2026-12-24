@@ -1,5 +1,12 @@
 [
  {
+  "agent": "INTERFACE",
+  "pct": 100,
+  "msg": "Banque 2.0.0 : une référence et cinq alternatives par pizza. Chaque visiteur en voit une, tirée à son arrivée",
+  "at": "2026-12-24T17:55:07Z",
+  "img": "interface-175507.webp"
+ },
+ {
   "agent": "CHARCUTERIE",
   "pct": 100,
   "msg": "Regina et Tartufo : vingt champignons tous différents, venus de la banque",

@@ -1,5 +1,15 @@
 {
- "version": "1.1.0",
+ "version": "2.0.0",
+ "anciens": {
+  "pizza:margherita_design": "pizza:margherita",
+  "pizza:quattro_design": "pizza:quattro",
+  "pizza:regina_design": "pizza:regina",
+  "pizza:parma_design": "pizza:parma",
+  "pizza:ortolana_design": "pizza:ortolana",
+  "pizza:tartufo_design": "pizza:tartufo",
+  "pizza:tonno_design": "pizza:tonno",
+  "garniture:mushroom_design": "garniture:mushroom"
+ },
  "modeles": [
   {
    "id": "margherita",
@@ -8,19 +18,57 @@
    "nom": "Margherita",
    "pate": "margherita",
    "garnitures": [
-    "mozzarella",
     "basil"
    ],
-   "pose": "models/layouts/margherita.json",
+   "versions": [
+    {
+     "id": "margherita",
+     "pose": "models/layouts/margherita.json",
+     "elements": 10
+    },
+    {
+     "id": "margherita_2",
+     "pose": "models/layouts/margherita_2.json",
+     "elements": 10
+    },
+    {
+     "id": "margherita_3",
+     "pose": "models/layouts/margherita_3.json",
+     "elements": 10
+    },
+    {
+     "id": "margherita_4",
+     "pose": "models/layouts/margherita_4.json",
+     "elements": 10
+    },
+    {
+     "id": "margherita_5",
+     "pose": "models/layouts/margherita_5.json",
+     "elements": 10
+    },
+    {
+     "id": "margherita_6",
+     "pose": "models/layouts/margherita_6.json",
+     "elements": 10
+    }
+   ],
    "fichiers": {
-    "models/layouts/margherita.json": "73b7bd5a",
-    "textures/contact/margherita.webp": "a21d244f",
+    "models/layouts/margherita.json": "473fdf15",
+    "textures/contact/margherita.webp": "c037412b",
+    "models/layouts/margherita_2.json": "bc5e0f88",
+    "textures/contact/margherita_2.webp": "209c15d1",
+    "models/layouts/margherita_3.json": "1c2780a8",
+    "textures/contact/margherita_3.webp": "abf616c4",
+    "models/layouts/margherita_4.json": "4041a594",
+    "textures/contact/margherita_4.webp": "7df97c6d",
+    "models/layouts/margherita_5.json": "cd5ca7f6",
+    "textures/contact/margherita_5.webp": "be6d9215",
+    "models/layouts/margherita_6.json": "2bdd353a",
+    "textures/contact/margherita_6.webp": "e895bdca",
     "models/base/margherita.glb": "ff2881e5",
-    "models/toppings/mozzarella.glb": "c130d2ac",
     "models/toppings/basil.glb": "183ba8a1"
    },
-   "poids": 1974968,
-   "elements": 21
+   "poids": 1906037
   },
   {
    "id": "tonno",
@@ -34,18 +82,58 @@
     "olive",
     "caper"
    ],
-   "pose": "models/layouts/tonno.json",
+   "versions": [
+    {
+     "id": "tonno",
+     "pose": "models/layouts/tonno.json",
+     "elements": 75
+    },
+    {
+     "id": "tonno_2",
+     "pose": "models/layouts/tonno_2.json",
+     "elements": 75
+    },
+    {
+     "id": "tonno_3",
+     "pose": "models/layouts/tonno_3.json",
+     "elements": 75
+    },
+    {
+     "id": "tonno_4",
+     "pose": "models/layouts/tonno_4.json",
+     "elements": 75
+    },
+    {
+     "id": "tonno_5",
+     "pose": "models/layouts/tonno_5.json",
+     "elements": 75
+    },
+    {
+     "id": "tonno_6",
+     "pose": "models/layouts/tonno_6.json",
+     "elements": 75
+    }
+   ],
    "fichiers": {
-    "models/layouts/tonno.json": "09c99730",
-    "textures/contact/tonno.webp": "3a900bfe",
+    "models/layouts/tonno.json": "b8444dda",
+    "textures/contact/tonno.webp": "47585e83",
+    "models/layouts/tonno_2.json": "b773c1c2",
+    "textures/contact/tonno_2.webp": "c30e15c5",
+    "models/layouts/tonno_3.json": "63eabeb0",
+    "textures/contact/tonno_3.webp": "b319637a",
+    "models/layouts/tonno_4.json": "b707b30e",
+    "textures/contact/tonno_4.webp": "50cc1d3b",
+    "models/layouts/tonno_5.json": "5e7a550b",
+    "textures/contact/tonno_5.webp": "6c7a9316",
+    "models/layouts/tonno_6.json": "ef25d722",
+    "textures/contact/tonno_6.webp": "1f1636d8",
     "models/base/rosso.glb": "c9dc7a1a",
     "models/toppings/tuna.glb": "4eb34c8e",
     "models/toppings/red_onion.glb": "b59dedc0",
     "models/toppings/olive.glb": "6e97d46d",
     "models/toppings/caper.glb": "5b501fec"
    },
-   "poids": 2436939,
-   "elements": 83
+   "poids": 2542570
   },
   {
    "id": "regina",
@@ -58,17 +146,57 @@
     "mushroom",
     "olive"
    ],
-   "pose": "models/layouts/regina.json",
+   "versions": [
+    {
+     "id": "regina",
+     "pose": "models/layouts/regina.json",
+     "elements": 40
+    },
+    {
+     "id": "regina_2",
+     "pose": "models/layouts/regina_2.json",
+     "elements": 40
+    },
+    {
+     "id": "regina_3",
+     "pose": "models/layouts/regina_3.json",
+     "elements": 40
+    },
+    {
+     "id": "regina_4",
+     "pose": "models/layouts/regina_4.json",
+     "elements": 40
+    },
+    {
+     "id": "regina_5",
+     "pose": "models/layouts/regina_5.json",
+     "elements": 40
+    },
+    {
+     "id": "regina_6",
+     "pose": "models/layouts/regina_6.json",
+     "elements": 40
+    }
+   ],
    "fichiers": {
-    "models/layouts/regina.json": "e4a7746d",
-    "textures/contact/regina.webp": "e9885629",
+    "models/layouts/regina.json": "73a93516",
+    "textures/contact/regina.webp": "11747bbf",
+    "models/layouts/regina_2.json": "1de91202",
+    "textures/contact/regina_2.webp": "684425e8",
+    "models/layouts/regina_3.json": "b3353490",
+    "textures/contact/regina_3.webp": "10fcc5f9",
+    "models/layouts/regina_4.json": "6dd1579c",
+    "textures/contact/regina_4.webp": "41ad3114",
+    "models/layouts/regina_5.json": "b983eaf2",
+    "textures/contact/regina_5.webp": "9dc4e6df",
+    "models/layouts/regina_6.json": "fdfad1c8",
+    "textures/contact/regina_6.webp": "a58a5d6c",
     "models/base/rosso.glb": "c9dc7a1a",
     "models/toppings/ham.glb": "acdf0ef7",
-    "models/toppings/mushroom.glb": "cd7f3b66",
+    "models/toppings/mushroom.glb": "53e86b8e",
     "models/toppings/olive.glb": "6e97d46d"
    },
-   "poids": 2392141,
-   "elements": 40
+   "poids": 2821816
   },
   {
    "id": "quattro",
@@ -81,17 +209,57 @@
     "goat_cheese",
     "parmesan"
    ],
-   "pose": "models/layouts/quattro.json",
+   "versions": [
+    {
+     "id": "quattro",
+     "pose": "models/layouts/quattro.json",
+     "elements": 31
+    },
+    {
+     "id": "quattro_2",
+     "pose": "models/layouts/quattro_2.json",
+     "elements": 31
+    },
+    {
+     "id": "quattro_3",
+     "pose": "models/layouts/quattro_3.json",
+     "elements": 31
+    },
+    {
+     "id": "quattro_4",
+     "pose": "models/layouts/quattro_4.json",
+     "elements": 31
+    },
+    {
+     "id": "quattro_5",
+     "pose": "models/layouts/quattro_5.json",
+     "elements": 31
+    },
+    {
+     "id": "quattro_6",
+     "pose": "models/layouts/quattro_6.json",
+     "elements": 31
+    }
+   ],
    "fichiers": {
-    "models/layouts/quattro.json": "721249ef",
-    "textures/contact/quattro.webp": "1ea026f7",
+    "models/layouts/quattro.json": "4b303daa",
+    "textures/contact/quattro.webp": "1d033c4c",
+    "models/layouts/quattro_2.json": "de4d87a4",
+    "textures/contact/quattro_2.webp": "c814e69f",
+    "models/layouts/quattro_3.json": "d70ce1c0",
+    "textures/contact/quattro_3.webp": "ff5b1323",
+    "models/layouts/quattro_4.json": "2e24611b",
+    "textures/contact/quattro_4.webp": "6675aba5",
+    "models/layouts/quattro_5.json": "1aa7cd71",
+    "textures/contact/quattro_5.webp": "83c7a2f2",
+    "models/layouts/quattro_6.json": "2c475714",
+    "textures/contact/quattro_6.webp": "f27086e4",
     "models/base/bianco.glb": "7c76157e",
     "models/toppings/gorgonzola.glb": "7f0eb675",
     "models/toppings/goat_cheese.glb": "9e7a444f",
     "models/toppings/parmesan.glb": "a80c74f0"
    },
-   "poids": 2190386,
-   "elements": 33
+   "poids": 2267892
   },
   {
    "id": "diavola",
@@ -105,18 +273,58 @@
     "chili",
     "basil"
    ],
-   "pose": "models/layouts/diavola.json",
+   "versions": [
+    {
+     "id": "diavola",
+     "pose": "models/layouts/diavola.json",
+     "elements": 40
+    },
+    {
+     "id": "diavola_2",
+     "pose": "models/layouts/diavola_2.json",
+     "elements": 40
+    },
+    {
+     "id": "diavola_3",
+     "pose": "models/layouts/diavola_3.json",
+     "elements": 40
+    },
+    {
+     "id": "diavola_4",
+     "pose": "models/layouts/diavola_4.json",
+     "elements": 40
+    },
+    {
+     "id": "diavola_5",
+     "pose": "models/layouts/diavola_5.json",
+     "elements": 40
+    },
+    {
+     "id": "diavola_6",
+     "pose": "models/layouts/diavola_6.json",
+     "elements": 40
+    }
+   ],
    "fichiers": {
-    "models/layouts/diavola.json": "ff4097e1",
-    "textures/contact/diavola.webp": "967b890a",
+    "models/layouts/diavola.json": "cd53c19d",
+    "textures/contact/diavola.webp": "a09a5cef",
+    "models/layouts/diavola_2.json": "d743d997",
+    "textures/contact/diavola_2.webp": "c5c8fede",
+    "models/layouts/diavola_3.json": "47ac075a",
+    "textures/contact/diavola_3.webp": "05dacec6",
+    "models/layouts/diavola_4.json": "e6e1402d",
+    "textures/contact/diavola_4.webp": "689f24e7",
+    "models/layouts/diavola_5.json": "655a9fb5",
+    "textures/contact/diavola_5.webp": "846f16d7",
+    "models/layouts/diavola_6.json": "cd4dbc52",
+    "textures/contact/diavola_6.webp": "7b66dcd7",
     "models/base/rosso.glb": "c9dc7a1a",
     "models/toppings/salami.glb": "cf6afe5e",
     "models/toppings/olive.glb": "6e97d46d",
     "models/toppings/chili.glb": "f37b0c42",
     "models/toppings/basil.glb": "183ba8a1"
    },
-   "poids": 3176895,
-   "elements": 40
+   "poids": 3250654
   },
   {
    "id": "ortolana",
@@ -130,18 +338,58 @@
     "pepper",
     "cherry_tomato"
    ],
-   "pose": "models/layouts/ortolana.json",
+   "versions": [
+    {
+     "id": "ortolana",
+     "pose": "models/layouts/ortolana.json",
+     "elements": 29
+    },
+    {
+     "id": "ortolana_2",
+     "pose": "models/layouts/ortolana_2.json",
+     "elements": 29
+    },
+    {
+     "id": "ortolana_3",
+     "pose": "models/layouts/ortolana_3.json",
+     "elements": 29
+    },
+    {
+     "id": "ortolana_4",
+     "pose": "models/layouts/ortolana_4.json",
+     "elements": 29
+    },
+    {
+     "id": "ortolana_5",
+     "pose": "models/layouts/ortolana_5.json",
+     "elements": 29
+    },
+    {
+     "id": "ortolana_6",
+     "pose": "models/layouts/ortolana_6.json",
+     "elements": 29
+    }
+   ],
    "fichiers": {
-    "models/layouts/ortolana.json": "7611b612",
-    "textures/contact/ortolana.webp": "d77abce8",
+    "models/layouts/ortolana.json": "8a5d9955",
+    "textures/contact/ortolana.webp": "ccd2b852",
+    "models/layouts/ortolana_2.json": "20b996ab",
+    "textures/contact/ortolana_2.webp": "39b4b168",
+    "models/layouts/ortolana_3.json": "f534a03e",
+    "textures/contact/ortolana_3.webp": "65761b94",
+    "models/layouts/ortolana_4.json": "888d883b",
+    "textures/contact/ortolana_4.webp": "62c8014c",
+    "models/layouts/ortolana_5.json": "57724a0d",
+    "textures/contact/ortolana_5.webp": "5dfd049c",
+    "models/layouts/ortolana_6.json": "a561b5ff",
+    "textures/contact/ortolana_6.webp": "32626140",
     "models/base/rosso.glb": "c9dc7a1a",
     "models/toppings/zucchini.glb": "4c499922",
     "models/toppings/eggplant.glb": "ba8bbc7b",
     "models/toppings/pepper.glb": "997eb991",
     "models/toppings/cherry_tomato.glb": "ab4192e6"
    },
-   "poids": 2494859,
-   "elements": 28
+   "poids": 2560678
   },
   {
    "id": "tartufo",
@@ -154,17 +402,57 @@
     "truffle",
     "parmesan"
    ],
-   "pose": "models/layouts/tartufo.json",
+   "versions": [
+    {
+     "id": "tartufo",
+     "pose": "models/layouts/tartufo.json",
+     "elements": 41
+    },
+    {
+     "id": "tartufo_2",
+     "pose": "models/layouts/tartufo_2.json",
+     "elements": 41
+    },
+    {
+     "id": "tartufo_3",
+     "pose": "models/layouts/tartufo_3.json",
+     "elements": 41
+    },
+    {
+     "id": "tartufo_4",
+     "pose": "models/layouts/tartufo_4.json",
+     "elements": 41
+    },
+    {
+     "id": "tartufo_5",
+     "pose": "models/layouts/tartufo_5.json",
+     "elements": 41
+    },
+    {
+     "id": "tartufo_6",
+     "pose": "models/layouts/tartufo_6.json",
+     "elements": 41
+    }
+   ],
    "fichiers": {
-    "models/layouts/tartufo.json": "8126f724",
-    "textures/contact/tartufo.webp": "c074331c",
+    "models/layouts/tartufo.json": "49affc69",
+    "textures/contact/tartufo.webp": "6ee26bb9",
+    "models/layouts/tartufo_2.json": "34d7e50a",
+    "textures/contact/tartufo_2.webp": "d52bf214",
+    "models/layouts/tartufo_3.json": "9c9019d7",
+    "textures/contact/tartufo_3.webp": "e211ae11",
+    "models/layouts/tartufo_4.json": "9eddcf31",
+    "textures/contact/tartufo_4.webp": "8ef5cb49",
+    "models/layouts/tartufo_5.json": "a0c771a0",
+    "textures/contact/tartufo_5.webp": "4b2055ea",
+    "models/layouts/tartufo_6.json": "47f77b69",
+    "textures/contact/tartufo_6.webp": "77996432",
     "models/base/bianco.glb": "7c76157e",
-    "models/toppings/mushroom.glb": "cd7f3b66",
+    "models/toppings/mushroom.glb": "53e86b8e",
     "models/toppings/truffle.glb": "ed12e8d3",
     "models/toppings/parmesan.glb": "a80c74f0"
    },
-   "poids": 2252238,
-   "elements": 35
+   "poids": 2690442
   },
   {
    "id": "parma",
@@ -178,181 +466,58 @@
     "parmesan",
     "arugula"
    ],
-   "pose": "models/layouts/parma.json",
+   "versions": [
+    {
+     "id": "parma",
+     "pose": "models/layouts/parma.json",
+     "elements": 44
+    },
+    {
+     "id": "parma_2",
+     "pose": "models/layouts/parma_2.json",
+     "elements": 44
+    },
+    {
+     "id": "parma_3",
+     "pose": "models/layouts/parma_3.json",
+     "elements": 44
+    },
+    {
+     "id": "parma_4",
+     "pose": "models/layouts/parma_4.json",
+     "elements": 44
+    },
+    {
+     "id": "parma_5",
+     "pose": "models/layouts/parma_5.json",
+     "elements": 44
+    },
+    {
+     "id": "parma_6",
+     "pose": "models/layouts/parma_6.json",
+     "elements": 44
+    }
+   ],
    "fichiers": {
-    "models/layouts/parma.json": "839dc375",
-    "textures/contact/parma.webp": "d0927764",
+    "models/layouts/parma.json": "48c39461",
+    "textures/contact/parma.webp": "a8b5549f",
+    "models/layouts/parma_2.json": "545abcab",
+    "textures/contact/parma_2.webp": "6ccc0aa4",
+    "models/layouts/parma_3.json": "cb30c40c",
+    "textures/contact/parma_3.webp": "654f27f6",
+    "models/layouts/parma_4.json": "da62f4e4",
+    "textures/contact/parma_4.webp": "a8892d21",
+    "models/layouts/parma_5.json": "62ca120c",
+    "textures/contact/parma_5.webp": "f4ca20c4",
+    "models/layouts/parma_6.json": "5a06eb67",
+    "textures/contact/parma_6.webp": "1d0560d3",
     "models/base/margherita.glb": "ff2881e5",
     "models/toppings/prosciutto.glb": "bf1bf271",
     "models/toppings/cherry_tomato.glb": "ab4192e6",
     "models/toppings/parmesan.glb": "a80c74f0",
     "models/toppings/arugula.glb": "020c3861"
    },
-   "poids": 2482009,
-   "elements": 48
-  },
-  {
-   "id": "margherita_design",
-   "cle": "pizza:margherita_design",
-   "type": "pizza",
-   "nom": "Margherita (pizza-design)",
-   "pate": "margherita",
-   "garnitures": [
-    "basil"
-   ],
-   "pose": "models/layouts/margherita_design.json",
-   "fichiers": {
-    "models/layouts/margherita_design.json": "6c410b39",
-    "textures/contact/margherita_design.webp": "eead3466",
-    "models/base/margherita.glb": "ff2881e5",
-    "models/toppings/basil.glb": "183ba8a1"
-   },
-   "poids": 1867626,
-   "elements": 10
-  },
-  {
-   "id": "quattro_design",
-   "cle": "pizza:quattro_design",
-   "type": "pizza",
-   "nom": "Quattro Formaggi (pizza-design)",
-   "pate": "bianco",
-   "garnitures": [
-    "gorgonzola",
-    "goat_cheese",
-    "parmesan"
-   ],
-   "pose": "models/layouts/quattro_design.json",
-   "fichiers": {
-    "models/layouts/quattro_design.json": "14907ba7",
-    "textures/contact/quattro_design.webp": "76889406",
-    "models/base/bianco.glb": "7c76157e",
-    "models/toppings/gorgonzola.glb": "7f0eb675",
-    "models/toppings/goat_cheese.glb": "9e7a444f",
-    "models/toppings/parmesan.glb": "a80c74f0"
-   },
-   "poids": 2190149,
-   "elements": 31
-  },
-  {
-   "id": "regina_design",
-   "cle": "pizza:regina_design",
-   "type": "pizza",
-   "nom": "Regina (pizza-design)",
-   "pate": "rosso",
-   "garnitures": [
-    "ham",
-    "mushroom_design",
-    "olive"
-   ],
-   "pose": "models/layouts/regina_design.json",
-   "fichiers": {
-    "models/layouts/regina_design.json": "190822f2",
-    "textures/contact/regina_design.webp": "925552fc",
-    "models/base/rosso.glb": "c9dc7a1a",
-    "models/toppings/ham.glb": "acdf0ef7",
-    "models/toppings/mushroom_design.glb": "38fff009",
-    "models/toppings/olive.glb": "6e97d46d"
-   },
-   "poids": 2758488,
-   "elements": 38
-  },
-  {
-   "id": "parma_design",
-   "cle": "pizza:parma_design",
-   "type": "pizza",
-   "nom": "Parma (pizza-design)",
-   "pate": "margherita",
-   "garnitures": [
-    "prosciutto",
-    "cherry_tomato",
-    "parmesan",
-    "arugula"
-   ],
-   "pose": "models/layouts/parma_design.json",
-   "fichiers": {
-    "models/layouts/parma_design.json": "6cdbd7e2",
-    "textures/contact/parma_design.webp": "cde43758",
-    "models/base/margherita.glb": "ff2881e5",
-    "models/toppings/prosciutto.glb": "bf1bf271",
-    "models/toppings/cherry_tomato.glb": "ab4192e6",
-    "models/toppings/parmesan.glb": "a80c74f0",
-    "models/toppings/arugula.glb": "020c3861"
-   },
-   "poids": 2481808,
-   "elements": 44
-  },
-  {
-   "id": "ortolana_design",
-   "cle": "pizza:ortolana_design",
-   "type": "pizza",
-   "nom": "Ortolana (pizza-design)",
-   "pate": "rosso",
-   "garnitures": [
-    "eggplant",
-    "zucchini",
-    "pepper",
-    "cherry_tomato"
-   ],
-   "pose": "models/layouts/ortolana_design.json",
-   "fichiers": {
-    "models/layouts/ortolana_design.json": "748d54a7",
-    "textures/contact/ortolana_design.webp": "1236ca83",
-    "models/base/rosso.glb": "c9dc7a1a",
-    "models/toppings/eggplant.glb": "ba8bbc7b",
-    "models/toppings/zucchini.glb": "4c499922",
-    "models/toppings/pepper.glb": "997eb991",
-    "models/toppings/cherry_tomato.glb": "ab4192e6"
-   },
-   "poids": 2495458,
-   "elements": 29
-  },
-  {
-   "id": "tartufo_design",
-   "cle": "pizza:tartufo_design",
-   "type": "pizza",
-   "nom": "Tartufo (pizza-design)",
-   "pate": "bianco",
-   "garnitures": [
-    "mushroom_design",
-    "truffle",
-    "parmesan"
-   ],
-   "pose": "models/layouts/tartufo_design.json",
-   "fichiers": {
-    "models/layouts/tartufo_design.json": "b3f19741",
-    "textures/contact/tartufo_design.webp": "7b6f4a01",
-    "models/base/bianco.glb": "7c76157e",
-    "models/toppings/mushroom_design.glb": "38fff009",
-    "models/toppings/truffle.glb": "ed12e8d3",
-    "models/toppings/parmesan.glb": "a80c74f0"
-   },
-   "poids": 2620361,
-   "elements": 41
-  },
-  {
-   "id": "tonno_design",
-   "cle": "pizza:tonno_design",
-   "type": "pizza",
-   "nom": "Tonno (pizza-design)",
-   "pate": "rosso",
-   "garnitures": [
-    "tuna",
-    "red_onion",
-    "olive",
-    "caper"
-   ],
-   "pose": "models/layouts/tonno_design.json",
-   "fichiers": {
-    "models/layouts/tonno_design.json": "03757f94",
-    "textures/contact/tonno_design.webp": "976150aa",
-    "models/base/rosso.glb": "c9dc7a1a",
-    "models/toppings/tuna.glb": "4eb34c8e",
-    "models/toppings/red_onion.glb": "b59dedc0",
-    "models/toppings/olive.glb": "6e97d46d",
-    "models/toppings/caper.glb": "5b501fec"
-   },
-   "poids": 2435574,
-   "elements": 75
+   "poids": 2557108
   },
   {
    "id": "burrata",
@@ -435,8 +600,7 @@
     "arugula_d"
    ],
    "pizzas": [
-    "Parma",
-    "Parma (pizza-design)"
+    "Parma"
    ]
   },
   {
@@ -458,8 +622,7 @@
    ],
    "pizzas": [
     "Margherita",
-    "Diavola",
-    "Margherita (pizza-design)"
+    "Diavola"
    ]
   },
   {
@@ -481,8 +644,7 @@
     "caper_group_b"
    ],
    "pizzas": [
-    "Tonno",
-    "Tonno (pizza-design)"
+    "Tonno"
    ]
   },
   {
@@ -503,9 +665,7 @@
    ],
    "pizzas": [
     "Ortolana",
-    "Parma",
-    "Parma (pizza-design)",
-    "Ortolana (pizza-design)"
+    "Parma"
    ]
   },
   {
@@ -547,8 +707,7 @@
     "eggplant_c"
    ],
    "pizzas": [
-    "Ortolana",
-    "Ortolana (pizza-design)"
+    "Ortolana"
    ]
   },
   {
@@ -568,8 +727,7 @@
     "goat_cheese_d"
    ],
    "pizzas": [
-    "Quattro Formaggi",
-    "Quattro Formaggi (pizza-design)"
+    "Quattro Formaggi"
    ]
   },
   {
@@ -589,8 +747,7 @@
     "gorgonzola_d"
    ],
    "pizzas": [
-    "Quattro Formaggi",
-    "Quattro Formaggi (pizza-design)"
+    "Quattro Formaggi"
    ]
   },
   {
@@ -610,8 +767,7 @@
     "ham_d"
    ],
    "pizzas": [
-    "Regina",
-    "Regina (pizza-design)"
+    "Regina"
    ]
   },
   {
@@ -630,20 +786,18 @@
     "mozzarella_c",
     "mozzarella_d"
    ],
-   "pizzas": [
-    "Margherita"
-   ]
+   "pizzas": []
   },
   {
    "id": "mushroom",
    "cle": "garniture:mushroom",
    "type": "garniture",
-   "nom": "Champignon, ancienne série",
+   "nom": "Champignon",
    "fichiers": {
-    "models/toppings/mushroom.glb": "cd7f3b66"
+    "models/toppings/mushroom.glb": "53e86b8e"
    },
-   "poids": 241800,
-   "triangles": 11638,
+   "poids": 603176,
+   "triangles": 38032,
    "formes": [
     "mushroom_a",
     "mushroom_b",
@@ -651,48 +805,24 @@
     "mushroom_d",
     "mushroom_e",
     "mushroom_f",
-    "mushroom_g"
+    "mushroom_g",
+    "mushroom_h",
+    "mushroom_i",
+    "mushroom_j",
+    "mushroom_k",
+    "mushroom_l",
+    "mushroom_m",
+    "mushroom_n",
+    "mushroom_o",
+    "mushroom_p",
+    "mushroom_q",
+    "mushroom_r",
+    "mushroom_s",
+    "mushroom_t"
    ],
    "pizzas": [
     "Regina",
     "Tartufo"
-   ]
-  },
-  {
-   "id": "mushroom_design",
-   "cle": "garniture:mushroom_design",
-   "type": "garniture",
-   "nom": "Champignon",
-   "fichiers": {
-    "models/toppings/mushroom_design.glb": "38fff009"
-   },
-   "poids": 608336,
-   "triangles": 38032,
-   "formes": [
-    "mushroom_design_a",
-    "mushroom_design_b",
-    "mushroom_design_c",
-    "mushroom_design_d",
-    "mushroom_design_e",
-    "mushroom_design_f",
-    "mushroom_design_g",
-    "mushroom_design_h",
-    "mushroom_design_i",
-    "mushroom_design_j",
-    "mushroom_design_k",
-    "mushroom_design_l",
-    "mushroom_design_m",
-    "mushroom_design_n",
-    "mushroom_design_o",
-    "mushroom_design_p",
-    "mushroom_design_q",
-    "mushroom_design_r",
-    "mushroom_design_s",
-    "mushroom_design_t"
-   ],
-   "pizzas": [
-    "Regina (pizza-design)",
-    "Tartufo (pizza-design)"
    ]
   },
   {
@@ -716,9 +846,7 @@
    "pizzas": [
     "Tonno",
     "Regina",
-    "Diavola",
-    "Regina (pizza-design)",
-    "Tonno (pizza-design)"
+    "Diavola"
    ]
   },
   {
@@ -745,10 +873,7 @@
    "pizzas": [
     "Quattro Formaggi",
     "Tartufo",
-    "Parma",
-    "Quattro Formaggi (pizza-design)",
-    "Parma (pizza-design)",
-    "Tartufo (pizza-design)"
+    "Parma"
    ]
   },
   {
@@ -768,8 +893,7 @@
     "pepper_d"
    ],
    "pizzas": [
-    "Ortolana",
-    "Ortolana (pizza-design)"
+    "Ortolana"
    ]
   },
   {
@@ -788,8 +912,7 @@
     "prosciutto_c"
    ],
    "pizzas": [
-    "Parma",
-    "Parma (pizza-design)"
+    "Parma"
    ]
   },
   {
@@ -810,8 +933,7 @@
     "red_onion_e"
    ],
    "pizzas": [
-    "Tonno",
-    "Tonno (pizza-design)"
+    "Tonno"
    ]
   },
   {
@@ -862,8 +984,7 @@
     "truffle_e"
    ],
    "pizzas": [
-    "Tartufo",
-    "Tartufo (pizza-design)"
+    "Tartufo"
    ]
   },
   {
@@ -884,8 +1005,7 @@
     "tuna_e"
    ],
    "pizzas": [
-    "Tonno",
-    "Tonno (pizza-design)"
+    "Tonno"
    ]
   },
   {
@@ -904,8 +1024,7 @@
     "zucchini_c"
    ],
    "pizzas": [
-    "Ortolana",
-    "Ortolana (pizza-design)"
+    "Ortolana"
    ]
   },
   {
@@ -923,9 +1042,7 @@
    ],
    "pizzas": [
     "Quattro Formaggi",
-    "Tartufo",
-    "Quattro Formaggi (pizza-design)",
-    "Tartufo (pizza-design)"
+    "Tartufo"
    ]
   },
   {
@@ -943,9 +1060,7 @@
    ],
    "pizzas": [
     "Margherita",
-    "Parma",
-    "Margherita (pizza-design)",
-    "Parma (pizza-design)"
+    "Parma"
    ]
   },
   {
@@ -965,10 +1080,7 @@
     "Tonno",
     "Regina",
     "Diavola",
-    "Ortolana",
-    "Regina (pizza-design)",
-    "Ortolana (pizza-design)",
-    "Tonno (pizza-design)"
+    "Ortolana"
    ]
   },
   {

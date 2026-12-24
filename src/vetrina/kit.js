@@ -4,6 +4,7 @@
 //   on('mode'), on('layers'), on('ready')
 import { PIZZAS, pizzaById } from '../data/pizzas.js';
 import { fileUrl } from '../data/files.js';
+import { versionOf } from '../data/versions.js';
 import { clamp, euros, h, priceOf } from '../ui/format.js';
 import { loop } from '../ui/loop.js';
 
@@ -92,7 +93,7 @@ export function createKit({ name, stage: options }) {
     if (!gl) return goFlat();
     try {
       const { createPizzaStage } = await import('../stage/index.js');
-      stage = createPizzaStage(canvas, { quality: 'auto', reducedMotion: reduced(), ...options });
+      stage = createPizzaStage(canvas, { quality: 'auto', reducedMotion: reduced(), layoutOf: versionOf, ...options });
       if (import.meta.env.DEV) window.__stage = stage;
       stage.on('progress', (e) => {
         const p = typeof e === 'number' ? e : e?.progress ?? e?.value ?? e?.ratio ?? (e?.total ? e.loaded / e.total : null);

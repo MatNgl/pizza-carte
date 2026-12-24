@@ -69,7 +69,7 @@ class Core {
       limits: coarse || this.low
         ? { base: { color: 2048, data: 1024 }, prop: { color: 1024, data: 1024 }, topping: { color: 1024, data: 1024 } }
         : { base: { color: 4096, data: 4096 }, prop: { color: 4096, data: 4096 }, topping: { color: 4096, data: 4096 } },
-      box: this.names.box,
+      box: this.names.box, layoutOf: opts.layoutOf,
       anisotropy: Math.min(8, r.capabilities.getMaxAnisotropy()),
     });
     this.light = new Lighting(r, this.scene, { shadowSize: this.low ? 1024 : coarse ? 1536 : 2048, look: this.look });
