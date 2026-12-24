@@ -1,0 +1,40 @@
+// L’écran des familles, commun à Nerofumo, Corso et Giro : ici la structure et le geste, dans chaque feuille de style la mise en scène.
+//   .is-on : les familles entrent ; .is-leaving et .is-chosen : l’une est choisie, les autres s’effacent, ses produits sont déjà servis dessous
+import { h } from '../ui/format.js';
+import { fileUrl } from '../data/files.js';
+import { reduced } from './kit.js';
+
+export function createFamilies({ families, onPick }) {
+  const list = families.map((f, i) => {
+    const n = f.items.length;
+    const el = h('button', { type: 'button', class: 'fam', 'data-id': f.id, onclick: () => pick(f, el) },
+      h('span', { class: 'fam__pic' }, h('img', { src: fileUrl(`img/dessus/${f.hero}.webp`), alt: '', width: 720, height: 720, decoding: 'async', draggable: 'false' })),
+      h('span', { class: 'fam__t' }, h('span', { class: 'fam__name' }, f.name), h('span', { class: 'fam__n' }, `${n} ${n > 1 ? f.many : f.one}`)));
+    el.style.setProperty('--i', i); el.style.setProperty('--turn', (i + (families.length % 2 ? 0 : 0.5)) / families.length);
+    return { f, el };
+  });
+  const title = h('h2', { class: 'fams__title', tabindex: '-1' }, 'La carte');
+  const el = h('section', { class: 'fams', 'aria-label': 'Les familles de la carte', hidden: true }, title, h('div', { class: 'fams__list' }, ...list.map((x) => x.el)));
+  let busy = false;
+  async function pick(f, chosen) {
+    if (busy) return;
+    busy = true; onPick(f);
+    if (!reduced()) {
+      el.classList.add('is-leaving'); chosen.classList.add('is-chosen');
+      await new Promise((r) => setTimeout(r, 480));
+      await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'forwards' }).finished;
+    }
+    close();
+  }
+  function close() { el.hidden = true; el.classList.remove('is-leaving', 'is-on'); el.getAnimations().forEach((a) => a.cancel()); list.forEach((x) => x.el.classList.remove('is-chosen')); busy = false; }
+  return {
+    el, close,
+    show(current) {
+      if (!el.hidden) return;
+      el.hidden = false; el.scrollTop = 0;
+      list.forEach((x) => { if (x.f === current) x.el.setAttribute('aria-current', 'true'); else x.el.removeAttribute('aria-current'); });
+      el.getBoundingClientRect(); requestAnimationFrame(() => el.classList.add('is-on'));
+      (list.find((x) => x.f === current)?.el ?? title).focus({ preventScroll: true });
+    },
+  };
+}

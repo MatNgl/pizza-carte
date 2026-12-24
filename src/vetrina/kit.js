@@ -1,18 +1,22 @@
 // Le socle commun des nouveaux styles : l’état, l’adresse, la scène 3D et ses secours. Aucune mise en page ici.
 //   on('leave')    la pizza présentée s’en va : le style range son texte
 //   on('present')  la nouvelle est posée : le style la présente
+//   on('family')   on ouvre une autre famille : le style ne montre plus que ses produits
+//   on('choose')   l’écran des familles s’ouvre, ou se referme : `picked` sur un choix, sinon par le retour du téléphone
 //   on('mode'), on('layers'), on('ready')
-import { PIZZAS, pizzaById } from '../data/pizzas.js';
+import { FAMILIES, familyOf, itemById } from '../data/carte.js';
 import { fileUrl } from '../data/files.js';
 import { versionOf } from '../data/versions.js';
 import { clamp, euros, h, priceOf } from '../ui/format.js';
-import { loop } from '../ui/loop.js';
+import { around, deck, loop } from '../ui/loop.js';
 
 const WIDE = window.matchMedia('(min-width: 640px) and (min-aspect-ratio: 1/1)');
 const CALM = window.matchMedia('(prefers-reduced-motion: reduce)');
 export const isWide = () => WIDE.matches;
 export const reduced = () => CALM.matches;
-export const indexOf = (id) => PIZZAS.findIndex((p) => p.id === id);
+/** rang dans la famille ouverte */
+export const indexOf = (id) => deck.items.findIndex((p) => p.id === id);
+export const many = FAMILIES.length > 1;
 export const root = document.documentElement;
 
 export function createKit({ name, stage: options }) {
@@ -22,20 +26,24 @@ export function createKit({ name, stage: options }) {
 
   function readHash() {
     const [id, mode] = decodeURIComponent(location.hash.slice(1)).split('/');
-    return { id: pizzaById(id) ? id : null, mode: mode === 'emporter' ? 'box' : 'table' };
+    return { id: itemById(id) ? id : null, mode: mode === 'emporter' ? 'box' : 'table' };
   }
   const first = readHash();
-  const state = { id: first.id ?? PIZZAS[0].id, mode: first.mode, exploded: false, shown: null };
-  const pizza = () => pizzaById(state.id);
-  function sync() {
-    history.replaceState(null, '', `#${state.id}${state.mode === 'box' ? '/emporter' : ''}`);
+  const state = { id: first.id ?? 'margherita', mode: first.mode, exploded: false, shown: null };
+  const pizza = () => itemById(state.id), boxed = () => state.mode === 'box' && !pizza().dish;
+  let family = familyOf(pizza()), choosing = many && !first.id, asked = false;
+  deck.items = family.items;
+  const lastOf = new Map([[family, state.id]]); // dans chaque famille, le produit où l’on s’était arrêté
+  function sync(push = false) {
+    if (choosing) { document.title = `La carte | ${name}`; return; }
+    history[push ? 'pushState' : 'replaceState'](null, '', `#${state.id}${boxed() ? '/emporter' : ''}`);
     document.title = `${pizza().name}, ${euros(priceOf(pizza(), state.mode))} | ${name}`;
   }
 
   /* ---------- structure ---------- */
   const canvas = document.getElementById('scene');
   const still = h('img', { class: 'still', alt: '', hidden: true, decoding: 'async' });
-  const bar = h('i', {}), wait = h('div', { class: 'wait', role: 'progressbar', 'aria-label': 'Chargement de la première pizza' }, bar);
+  const bar = h('i', {}), wait = h('div', { class: 'wait', role: 'progressbar', 'aria-label': 'Chargement du premier plat' }, bar);
   const live = h('p', { class: 'vh', 'aria-live': 'polite' });
   canvas.before(still); document.body.append(wait, live);
 
@@ -54,7 +62,7 @@ export function createKit({ name, stage: options }) {
     clearTimeout(late);
     if (state.shown === state.id) return;
     state.shown = state.id;
-    live.textContent = `${pizza().name}, ${euros(priceOf(pizza(), state.mode))}, ${state.mode === 'box' ? 'à emporter' : 'sur place'}`;
+    live.textContent = `${pizza().name}, ${euros(priceOf(pizza(), state.mode))}, ${boxed() ? 'à emporter' : 'sur place'}`;
     emit('present', pizza());
   }
   function opened() {
@@ -64,7 +72,7 @@ export function createKit({ name, stage: options }) {
   }
   function picture() {
     const src = fileUrl(`img/${state.id}.webp`);
-    still.alt = `Pizza ${pizza().name}`;
+    still.alt = pizza().name;
     still.onload = () => { still.hidden = !(flat || standIn); };
     still.onerror = () => { still.hidden = true; };
     if (still.getAttribute('src') !== src) still.src = src; else still.hidden = false;
@@ -75,10 +83,12 @@ export function createKit({ name, stage: options }) {
     if (flat) return;
     flat = true; stageOn = false; root.classList.add('is-flat'); canvas.hidden = true;
     try { stage?.dispose(); } catch { /* déjà arrêtée */ }
-    stage = null; opened(); picture();
+    stage = null; opened(); if (!choosing) { asked = true; picture(); }
   }
   let last = 0, timer = 0;
   function show(dir = 1) {
+    if (choosing) return;
+    if (flat || stageOn) asked = true;
     if (flat || standIn) picture();
     if (!stageOn) return;
     clearTimeout(timer); clearTimeout(late);
@@ -114,35 +124,65 @@ export function createKit({ name, stage: options }) {
       stage.setInsets(insets); stage.setZoomLimit(zoomMax);
       await stage.ready;
       if (flat) return;
-      stageOn = true; show(); emit('ready');
+      stageOn = true; if (choosing) stage.prefetch(FAMILIES.map((f) => f.items[0].id)); else show();
+      emit('ready');
     } catch (err) { console.warn('Scène 3D indisponible, image fixe affichée.', err?.message ?? err); goFlat(); }
   }
 
   /* ---------- actions ---------- */
   function setExploded(v) { state.exploded = v; stage?.setExploded(v); emit('layers', v); }
   function select(id, dir = 1) {
-    if (id === state.id || !pizzaById(id)) return false;
+    if (id === state.id || !itemById(id)) return false;
+    if (!deck.items.includes(itemById(id))) return enter(familyOf(itemById(id)), { id });
     if (state.exploded) setExploded(false);
-    state.id = id; state.shown = null;
+    state.id = id; state.shown = null; lastOf.set(family, id);
     if (standIn) { standIn = false; still.hidden = true; }
     sync(); emit('leave', { pizza: pizza(), dir }); show(dir);
     return true;
   }
-  function step(dir) { select(PIZZAS[loop(indexOf(state.id) + dir)].id, dir); }
+  function step(dir) { select(deck.items[loop(indexOf(state.id) + dir)].id, dir); }
+
+  /* ---------- les familles ---------- */
+  /** ouvre une famille, sur le produit où l’on s’y était arrêté ; depuis l’écran des familles, le retour du téléphone y ramène */
+  function enter(f, { id = lastOf.get(f) ?? f.items[0].id } = {}) {
+    const push = choosing; choosing = false;
+    if (push) emit('choose', { open: false, picked: true });
+    if (f === family && id === state.id) { sync(push); if (!asked) show(); return true; }
+    if (state.exploded) setExploded(false);
+    if (f !== family) { family = f; deck.items = f.items; emit('family', f); }
+    state.id = id; state.shown = null; lastOf.set(f, id);
+    if (standIn) { standIn = false; still.hidden = true; }
+    sync(push); emit('leave', { pizza: pizza(), dir: 1 }); show(1);
+    return true;
+  }
+  function choose({ push = true } = {}) {
+    if (!many || choosing) return;
+    if (state.exploded) setExploded(false);
+    choosing = true;
+    if (push) history.pushState(null, '', location.pathname + location.search);
+    sync(); emit('choose', { open: true });
+  }
   function setMode(m) {
     if (m === state.mode) return;
     if (state.exploded) setExploded(false);
     state.mode = m; sync(); emit('mode', m);
     if (stageOn) stage.setMode(m);
   }
-  window.addEventListener('hashchange', () => { const n = readHash(); if (n.id) { setMode(n.mode); select(n.id); } });
+  window.addEventListener('popstate', () => {
+    const n = readHash();
+    if (!n.id) return choose({ push: false });
+    if (choosing) { choosing = false; emit('choose', { open: false }); }
+    if (!itemById(n.id).dish) setMode(n.mode);
+    if (n.id === state.id) { sync(); if (!asked) show(); } else select(n.id, Math.sign(around(indexOf(n.id) - indexOf(state.id))) || 1);
+  });
   // iOS : ni rebond de page ni « tirer pour actualiser » ; seules les listes défilent
   document.addEventListener('touchmove', (e) => {
     if (e.cancelable && (e.touches.length === 1 || e.target === canvas) && !e.target.closest?.('[data-scroll]')) e.preventDefault();
   }, { passive: false });
 
   return {
-    state, pizza, canvas, on, start, select, step, setMode, setExploded, setInsets,
+    state, pizza, canvas, still, on, start, select, step, setMode, setExploded, setInsets, enter, choose,
+    get family() { return family; }, get choosing() { return choosing; },
     get stage() { return stage; }, get flat() { return flat; },
     setZoomLimit(z) { zoomMax = z; stage?.setZoomLimit(z); },
   };

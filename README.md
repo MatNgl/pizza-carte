@@ -58,9 +58,11 @@ L'onglet « La commande » de l'accueil ouvre `commande.html#<style>` : même pa
 - Prototype : rien n'est envoyé. Le panier est gardé sur l'appareil, les coordonnées jamais.
 - Images des cartons : `scripts/cartons.cjs` puis `blender/cartons_webp.py`.
 
-## Les familles de la carte (Brace Viva)
+## Les familles de la carte
 
 `src/data/carte.js` range les produits par famille. Une famille vide ne s'affiche pas ; une carte d'une seule famille n'a ni écran de familles ni bouton pour en changer.
+
+Chaque style ouvre sur ses familles, à sa façon : bandes de couleur (Brace Viva, `src/ui/families.js`), plats dans la pénombre (Nerofumo), plaques de rue (Corso), roue (Giro). Ces trois derniers partagent `src/vetrina/families.js` ; seule leur feuille de style change.
 
 - **Pizza** : une pâte et des garnitures, dans `pizzas.js`.
 - **Plat** : un seul modèle, `public/models/plats/<dish>.glb` (Y vers le haut, dessous à y = 0, centré, 1 unité = 16 cm). Il est servi à l'assiette : ni pelle, ni carton, ni couches.

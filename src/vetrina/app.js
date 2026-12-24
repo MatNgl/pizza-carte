@@ -1,12 +1,13 @@
-// Styles « à la pelle » (Nerofumo, Corso) : trois vues par étapes, texte présenté une fois la pizza posée.
+// Styles « à la pelle » (Nerofumo, Corso) : les familles, puis trois vues par étapes ; le texte est présenté une fois le plat posé.
 // Tout ce qui se voit est dans la feuille du style ; ici, la structure et les gestes.
-import { PIZZAS } from '../data/pizzas.js';
+import { FAMILIES, familyOf, ITEMS } from '../data/carte.js';
 import { clamp, h, ingredientLine, lerp, priceOf } from '../ui/format.js';
 import { createIngredients, createMode, createTools } from '../ui/controls.js';
 import { createPanel } from '../ui/panel.js';
 import { createPrice } from '../ui/price.js';
-import { around, loop } from '../ui/loop.js';
-import { backLink, createKit, indexOf, isWide, reduced, root } from './kit.js';
+import { around } from '../ui/loop.js';
+import { createFamilies } from './families.js';
+import { backLink, createKit, indexOf, isWide, many, reduced, root } from './kit.js';
 
 const arrow = (d) => { const s = h('span', { class: 'arrow', 'aria-hidden': 'true' }); s.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d < 0 ? 'M15 4 7 12l8 8' : 'M9 4l8 8-8 8'}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`; return s; };
 
@@ -15,8 +16,8 @@ export async function startStyle({ name, tagline, stage, fonts = [], ground = nu
   const { state } = kit;
   root.style.setProperty('--open', 0); root.style.setProperty('--up', 0);
 
-  /* ---------- la pizza présentée ---------- */
-  const dishes = PIZZAS.map((p) => {
+  /* ---------- le produit présenté ---------- */
+  const dishes = ITEMS.map((p) => {
     const price = createPrice('dish__price');
     const words = p.name.split(' ').map((w) => h('span', { class: 'word' }, ...[...w].map((c) => h('span', { class: 'ltr' }, c))));
     let n = 0; words.forEach((w) => [...w.children].forEach((l) => l.style.setProperty('--n', n++)));
@@ -24,20 +25,21 @@ export async function startStyle({ name, tagline, stage, fonts = [], ground = nu
     const ings = createIngredients(p); [...ings.children].forEach((li, i) => { li.style.setProperty('--n', i); if (li.textContent.endsWith(',')) { li.textContent = li.textContent.slice(0, -1); li.append(h('span', { class: 'com' }, ',')); } });
     return { p, price, title, ings, el: h('article', { class: 'dish', 'aria-hidden': 'true' }, title, price.el, h('i', { class: 'dish__rule' }), ings) };
   });
-  const dish = (id) => dishes[indexOf(id)];
+  const dish = (id) => dishes.find((d) => d.p.id === id);
   const stack = h('div', { class: 'dishes' }, ...dishes.map((d) => d.el));
-  const info = h('section', { class: 'info', 'aria-label': 'Pizza choisie' }, stack);
+  const info = h('section', { class: 'info', 'aria-label': 'Produit choisi' }, stack);
 
   const mode = createMode((m) => kit.setMode(m));
-  const tools = createTools({ onLayers: () => kit.setExploded(!state.exploded) });
+  const tools = createTools({ onLayers: () => kit.setExploded(!state.exploded), onFamily: many ? () => kit.choose() : null });
+  const all = h('button', { type: 'button', class: 'all', onclick: () => panel.snap('menu') }); // à la place de « à emporter » pour ce qui se sert à l’assiette
   const strip = h('div', { class: 'strip' }, tools.el);
   const card = h('div', { class: 'card' },
-    h('button', { type: 'button', class: 'step', 'aria-label': 'Pizza précédente', onclick: () => kit.step(-1) }, arrow(-1)), mode.el,
-    h('button', { type: 'button', class: 'step', 'aria-label': 'Pizza suivante', onclick: () => kit.step(1) }, arrow(1)));
+    h('button', { type: 'button', class: 'step', 'aria-label': 'Produit précédent', onclick: () => kit.step(-1) }, arrow(-1)), mode.el, all,
+    h('button', { type: 'button', class: 'step', 'aria-label': 'Produit suivant', onclick: () => kit.step(1) }, arrow(1)));
   const brand = h('header', { class: 'brand' }, h('h1', { class: 'brand__name' }, name, h('span', { class: 'vh' }, ', la carte')), backLink());
 
   /* ---------- la carte entière ---------- */
-  const rows = PIZZAS.map((p) => {
+  const rows = ITEMS.map((p) => {
     const price = createPrice('row__price');
     const btn = h('button', { type: 'button', class: 'row__btn', onclick: () => pick(p.id) },
       h('span', { class: 'row__name' }, p.name), h('i', { class: 'row__lead', 'aria-hidden': 'true' }), price.el, h('span', { class: 'row__line' }, ingredientLine(p)));
@@ -45,9 +47,11 @@ export async function startStyle({ name, tagline, stage, fonts = [], ground = nu
   });
   const scroll = h('div', { class: 'menu__scroll', 'data-scroll': true }, h('ol', { class: 'menu__list', role: 'list' }, ...rows.map((r) => r.el)),
     h('footer', { class: 'menu__foot' }, `${tagline}. Restaurant fictif, projet de démonstration.`));
-  const menuEl = h('nav', { class: 'menu', 'aria-label': 'La carte', tabindex: '-1' }, scroll);
+  const chips = FAMILIES.map((f) => h('button', { type: 'button', class: 'chip', 'data-id': f.id, onclick: () => kit.enter(f) }, f.name));
+  const menuEl = h('nav', { class: 'menu', 'aria-label': 'La carte', tabindex: '-1' }, many ? h('div', { class: 'chips', role: 'group', 'aria-label': 'Familles de la carte' }, ...chips) : null, scroll);
+  const row = (id) => rows.find((r) => r.p.id === id), shown = () => rows.filter((r) => !r.el.hidden);
   const menu = { el: menuEl, reveal() {
-    const el = rows[indexOf(state.id)].el, a = el.offsetTop - 12, b = a + el.offsetHeight + 24;
+    const { el } = row(state.id), a = el.offsetTop - 12, b = a + el.offsetHeight + 24;
     if (a < scroll.scrollTop || b > scroll.scrollTop + scroll.clientHeight) scroll.scrollTop = Math.max(0, a - scroll.clientHeight / 3);
   } };
 
@@ -60,12 +64,12 @@ export async function startStyle({ name, tagline, stage, fonts = [], ground = nu
       if (at !== 'full') kit.stage?.resetView();
     } });
   if (ground) document.body.prepend(ground); // sous l’image fixe comme sous la 3D
-  document.getElementById('app').replaceWith(h('main', {}, sheet, brand, strip, info, card, panel.grip), menuEl);
+  const families = createFamilies({ families: FAMILIES, onPick: (f) => kit.enter(f) });
+  document.getElementById('app').replaceWith(h('main', {}, sheet, brand, strip, info, card, panel.grip), menuEl, families.el);
 
   /* ---------- présentation ---------- */
   function mark() {
-    const i = indexOf(state.id);
-    rows.forEach((r, k) => { r.el.classList.toggle('is-on', k === i); if (k === i) r.btn.setAttribute('aria-current', 'true'); else r.btn.removeAttribute('aria-current'); });
+    rows.forEach((r) => { const on = r.p.id === state.id; r.el.classList.toggle('is-on', on); if (on) r.btn.setAttribute('aria-current', 'true'); else r.btn.removeAttribute('aria-current'); });
   }
   function retire() { for (const d of dishes) { if (d.el.classList.contains('is-on')) d.el.classList.add('is-off'); d.el.classList.remove('is-on'); d.el.setAttribute('aria-hidden', 'true'); } root.classList.add('is-serving'); }
   kit.on('leave', () => { retire(); mark(); });
@@ -78,6 +82,24 @@ export async function startStyle({ name, tagline, stage, fonts = [], ground = nu
   const prices = (roll) => { for (const x of [...dishes, ...rows]) x.price.set(priceOf(x.p, state.mode), { roll: roll && !reduced() }); };
   kit.on('mode', (m) => { mode.set(m); prices(true); tools.set(false); });
   kit.on('layers', (v) => tools.set(v));
+  /* ---------- les familles ---------- */
+  function dress() {
+    const f = kit.family, pizzas = !f.items[0].dish;
+    rows.forEach((r) => { r.el.hidden = familyOf(r.p) !== f; }); scroll.scrollTop = 0;
+    chips.forEach((c) => c.setAttribute('aria-pressed', c.dataset.id === f.id));
+    mode.el.hidden = !pizzas; all.hidden = pizzas; all.textContent = `Voir les ${f.many}`; tools.family(f, pizzas);
+    root.classList.toggle('is-dish', !pizzas); card.classList.toggle('is-single', f.items.length < 2);
+    if (geo || was) layout();
+  }
+  kit.on('family', dress);
+  kit.on('choose', ({ open: on, picked }) => {
+    root.classList.toggle('is-choosing', on);
+    for (const el of [strip, info, card, panel.grip, menuEl]) el.inert = on;
+    if (on) { kit.stage?.pause(); families.show(kit.family); return; }
+    kit.stage?.resume();
+    if (!isWide()) panel.snap('card');
+    if (!picked) families.close(); // sinon il s’efface de lui-même
+  });
   function pick(id) { if (id !== state.id) kit.select(id, Math.sign(around(indexOf(id) - indexOf(state.id))) || 1); if (!isWide()) panel.snap('card'); }
 
   /* ---------- géométrie ---------- */
@@ -167,20 +189,21 @@ export async function startStyle({ name, tagline, stage, fonts = [], ground = nu
     scroll.addEventListener('touchend', end); scroll.addEventListener('touchcancel', end);
   }
   document.addEventListener('keydown', (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (kit.choosing || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     if (e.key === 'Escape') { if (!isWide() && panel.at !== 'card') panel.snap('card'); else if (state.exploded) kit.setExploded(false); else kit.stage?.resetView(); return; }
     const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
     if (!d) return;
     e.preventDefault();
-    if (!isWide() && panel.at === 'menu') { const at = rows.findIndex((r) => r.el.contains(document.activeElement)); return rows[clamp(at + d, 0, rows.length - 1)].btn.focus(); }
+    if (!isWide() && panel.at === 'menu') { const list = shown(), at = list.findIndex((r) => r.el.contains(document.activeElement)); return list[clamp(at + d, 0, list.length - 1)].btn.focus(); }
     const inMenu = menuEl.contains(document.activeElement); kit.step(d);
-    if (inMenu) rows[loop(indexOf(state.id))].btn.focus({ preventScroll: true });
+    if (inMenu) row(state.id).btn.focus({ preventScroll: true });
   });
 
   /* ---------- départ ---------- */
   const loaded = Promise.all(fonts.map((f) => document.fonts.load(f)));
   await Promise.race([loaded, new Promise((ok) => setTimeout(ok, 2500))]).catch(() => {});
-  mode.set(state.mode); tools.set(false); prices(false); mark(); layout();
+  mode.set(state.mode); tools.set(false); prices(false); dress(); mark(); layout();
+  if (kit.choosing) { root.classList.add('is-choosing'); for (const el of [strip, info, card, panel.grip, menuEl]) el.inert = true; families.show(null); }
   let q = 0; const again = () => { cancelAnimationFrame(q); q = requestAnimationFrame(layout); };
   const ro = new ResizeObserver(() => { if (keyOf() !== key) again(); }); [info, card, menuEl].forEach((el) => ro.observe(el));
   window.addEventListener('resize', again); loaded.then(again, again);

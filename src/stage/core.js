@@ -490,7 +490,7 @@ class Core {
     this.#phase('base', actor);
     return this.director.play('main', (tl) => {
       tl.to(cine, { pitch: 0, zoom: 1, duration: 0.6, ease: 'power3.inOut' }, 0.06)
-        .set(fx, { side: 0, steam: 0 }, 0).to(fx, { steam: 1.1, duration: 0.8, ease: 'power2.inOut' }, 0.4);
+        .set(fx, { side: 0, steam: 0 }, 0).to(fx, { steam: actor.pizza.cold ? 0 : 1.1, duration: 0.8, ease: 'power2.inOut' }, 0.4);
     });
   }
 
@@ -559,7 +559,7 @@ class Core {
         .to(fx, { side: 0, duration: 0.4 }, 0).to(fx, { steam: 0, duration: 0.2 }, 0)
         .to(s, { turn: 0, duration: SWING, ease: 'back.out(1.15)' }, 0)
         .call(() => this.#phase('served', actor), null, SWING * 0.42)
-        .to(fx, { steam: 1.1, duration: 1.1, ease: 'power2.inOut' }, SWING);
+        .to(fx, { steam: actor.pizza.cold ? 0 : 1.1, duration: 1.1, ease: 'power2.inOut' }, SWING);
     });
   }
   /** The visitor holds the tray: f = share of a step, negative or positive. */

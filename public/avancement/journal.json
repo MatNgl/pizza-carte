@@ -2,6 +2,13 @@
  {
   "agent": "INTERFACE",
   "pct": 100,
+  "msg": "Les familles de la carte arrivent dans Nerofumo, Corso et Giro, chacune avec sa mise en scène",
+  "at": "2026-12-24T18:09:53Z",
+  "img": "interface-180953.webp"
+ },
+ {
+  "agent": "INTERFACE",
+  "pct": 100,
   "msg": "Banque 2.0.0 : une référence et cinq alternatives par pizza. Chaque visiteur en voit une, tirée à son arrivée",
   "at": "2026-12-24T17:55:07Z",
   "img": "interface-175507.webp"
