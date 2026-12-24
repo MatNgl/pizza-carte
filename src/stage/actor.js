@@ -56,14 +56,14 @@ export class PizzaActor {
     const order = pizza.ing.filter((i) => i.model);
     this.layers = order.length;
     for (const [layer, ing] of order.entries()) {
-      const asset = toppings.get(ing.model);
+      const asset = toppings.get(ing.model); const kind = ing.model.replace(/_design$/, ''); // another set of the same food behaves the same
       const mine = layout.items.filter((i) => i.ing === ing.id && i.p?.length === 3).slice(0, maxInstances);
       this.focus.set(ing.id, { lift: 0, dim: 0, glow: 0, off: 0 });
       if (!mine.length) continue;
       const materials = new Map(); // one per source material: some files hold several
       const materialFor = (source) => {
         if (!materials.has(source)) {
-          const material = toppingMaterial(source, ing.model);
+          const material = toppingMaterial(source, kind);
           materials.set(source, material);
           this.materials.push({ ing: ing.id, material });
         }
@@ -96,7 +96,7 @@ export class PizzaActor {
           this.items.push({
             parts, i, variant, layer, ing: ing.id,
             p: new THREE.Vector3(...it.p), q: new THREE.Quaternion(...(it.q ?? [0, 0, 0, 1])).normalize(), sc: it.s ?? 1,
-            m: motionFor(it, ing.model, seed), ph: r() * TAU, delay: r(),
+            m: motionFor(it, kind, seed), ph: r() * TAU, delay: r(),
           });
         });
       }

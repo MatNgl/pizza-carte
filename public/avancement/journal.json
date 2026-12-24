@@ -1,5 +1,12 @@
 [
  {
+  "agent": "CHARCUTERIE",
+  "pct": 100,
+  "msg": "Regina et Tartufo : vingt champignons tous différents, venus de la banque",
+  "at": "2026-12-24T16:12:08Z",
+  "img": "charcuterie-161208.webp"
+ },
+ {
   "agent": "INTERFACE",
   "pct": 100,
   "msg": "Page de la banque à jour : version 1.1.0, 51 modèles, dont 20 champignons et sept poses de plus",

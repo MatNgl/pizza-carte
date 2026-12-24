@@ -1,4 +1,5 @@
 // Source unique de la carte. `ing[].model` = nom du GLB dans public/models/toppings
+// `pose` = disposition des garnitures dans public/models/layouts, si ce n’est pas l’identifiant de la pizza.
 // (null = fait partie de la base : sauce, crème, mozzarella fondue...).
 export const RESTAURANT = {
   name: 'Brace Viva',
@@ -36,14 +37,14 @@ export const PIZZAS = [
       { id: 'olive', label: 'Olives noires', model: 'olive' },
       { id: 'capre', label: 'Câpres', model: 'caper' },
     ] },
-  { id: 'regina', name: 'Regina', price: 13.5, base: 'rosso', tags: [],
+  { id: 'regina', pose: 'regina_design', name: 'Regina', price: 13.5, base: 'rosso', tags: [],
     note: 'Jambon, champignons, aucun débat.',
     colors: { stage: '#AD3560', panel: '#F8DCE5', ink: '#3B0D1E', accent: '#92204A' },
     ing: [
       { id: 'tomate', label: 'Tomate San Marzano', model: null },
       { id: 'mozzarella', label: 'Mozzarella', model: null },
       { id: 'jambon', label: 'Jambon cuit aux herbes', model: 'ham' },
-      { id: 'champignon', label: 'Champignons de Paris', model: 'mushroom' },
+      { id: 'champignon', label: 'Champignons de Paris', model: 'mushroom_design' },
       { id: 'olive', label: 'Olives noires', model: 'olive' },
     ] },
   { id: 'quattro', name: 'Quattro Formaggi', price: 14.5, base: 'bianco', tags: ['Végétarienne'],
@@ -78,12 +79,12 @@ export const PIZZAS = [
       { id: 'poivron', label: 'Poivrons rôtis', model: 'pepper' },
       { id: 'cerise', label: 'Tomates cerises', model: 'cherry_tomato' },
     ] },
-  { id: 'tartufo', name: 'Tartufo', price: 18, base: 'bianco', tags: ['Végétarienne'],
+  { id: 'tartufo', pose: 'tartufo_design', name: 'Tartufo', price: 18, base: 'bianco', tags: ['Végétarienne'],
     note: 'Le sous-bois après la pluie.',
     colors: { stage: '#54443A', panel: '#DFD3C6', ink: '#211711', accent: '#6B4423' },
     ing: [
       { id: 'creme', label: 'Crème de truffe', model: null },
-      { id: 'champignon', label: 'Champignons de Paris', model: 'mushroom' },
+      { id: 'champignon', label: 'Champignons de Paris', model: 'mushroom_design' },
       { id: 'truffe', label: 'Truffe noire râpée', model: 'truffle' },
       { id: 'parmesan', label: 'Parmesan 24 mois', model: 'parmesan' },
     ] },
