@@ -1,7 +1,7 @@
 # Contract shared by everyone working on this repo
 
-Fictional wood-fired pizzeria "Brace Viva". Menu page (`index.html`) + restaurant page (`restaurant.html`).
-Vite multi-page, vanilla JS modules, three r188, gsap (+ScrollTrigger), lenis. UI text in French.
+Fictional wood-fired pizzeria "Brace Viva". Catalogue of styles (`index.html`), one page per style, online ordering (`commande.html`).
+Vite multi-page, vanilla JS modules, three r188, gsap. UI text in French.
 Deployed under a sub-path on GitHub Pages: never use root-absolute URLs; load public files through
 `import.meta.env.BASE_URL + 'models/...'`. No CDN or runtime network dependency.
 
@@ -17,9 +17,8 @@ Read tool, list what betrays them as CG, fix, repeat. Do not stop at the first v
 - DELI     : blender/deli*.py, blender/box.py, its files in public/models/toppings/, public/models/props/box.glb
 - ENGINE   : src/stage/**, public/hdri/, dev page stage-dev.html
 - UI       : index.html, src/ui/**, src/styles/**, src/main.js, public/favicon*
-- FIRE     : restaurant.html, src/fire/**, blender/oven*.py, public/models/oven/
 - Coordinator: everything else (src/data/pizzas.js, docs, package.json, vite.config.js). Ask for changes in your report.
-Never run git or npm install directly; publish with scripts/publish.sh (see Publishing). three, gsap, lenis, vite, @gltf-transform/cli, playwright are there.
+Never run git or npm install directly; publish with scripts/publish.sh (see Publishing). three, gsap, vite, @gltf-transform/cli, playwright are there.
 
 ## 3D conventions (as seen in glTF / three: Y up)
 - 1 unit = pizza radius (about 16 cm). Base bottom at y=0, centred on origin. Crust outer edge at r = 0.97..1.03,
@@ -67,12 +66,8 @@ Lighting HDRIs (CC0, small): /home/user/bl/hdri/*.exr. Scratch files: /home/user
 No internet textures: procedural only. Do not use paid generators (Higgsfield, OpenArt, Canva).
 Browser checks: Playwright + Chromium is preinstalled (`require('playwright')`), WebGL is software (SwiftShader), slow but faithful:
 use args ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'], small sizes, deviceScaleFactor 1.
-Use your own dev-server port: ENGINE 5181, UI 5182, FIRE 5183. Stop only processes you started.
+Use your own dev-server port: ENGINE 5181, UI 5182. Stop only processes you started.
 
-## Publishing as you go
-The client follows progress live at https://matngl.github.io/pizza-carte/avancement.html and gives feedback mid-way.
-Publish at every meaningful, non-broken step (roughly every 15-20 min of work, first one as soon as something is visible):
-`scripts/publish.sh <AGENT> <percent> "<short French message for the client>" --img <screenshot-or-render.png> -- <your own paths...>`
-It locks, commits only your paths, checks the committed state builds, pushes to main; a push deploys. Honest percent and message:
-say what is visible now and what is still wrong. Always attach a picture. Never pass other agents' paths, nor `.` or `-A`.
-Exit 2 = committed but the build fails: fix if it is yours, else carry on, the next publish pushes it.
+## Publishing
+`scripts/publish.sh "<short French message>" -- <your own paths...>`
+It locks, commits only your paths, checks the committed state builds, pushes to main; a push deploys.

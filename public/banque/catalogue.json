@@ -1,5 +1,5 @@
 {
- "version": "2.2.0",
+ "version": "2.5.0",
  "anciens": {
   "pizza:margherita_design": "pizza:margherita",
   "pizza:quattro_design": "pizza:quattro",
@@ -876,10 +876,10 @@
    "type": "plat",
    "nom": "Lasagne al forno",
    "fichiers": {
-    "models/plats/lasagne.glb": "9267eef9"
+    "models/plats/lasagne.glb": "cc2e801f"
    },
-   "poids": 1428696,
-   "triangles": 50278,
+   "poids": 1448948,
+   "triangles": 52517,
    "formes": [
     "assiette",
     "lasagne"
@@ -912,9 +912,9 @@
     ]
    },
    "photos": {
-    "img/lasagne.webp": "71e06080",
-    "img/dessus/lasagne.webp": "3be8ad62",
-    "img/dessus/lasagne-s.webp": "a8eb9578"
+    "img/lasagne.webp": "f3ce4177",
+    "img/dessus/lasagne.webp": "df670afc",
+    "img/dessus/lasagne-s.webp": "5511fc30"
    }
   },
   {
@@ -986,10 +986,10 @@
    "type": "plat",
    "nom": "Spaghetti al pomodoro",
    "fichiers": {
-    "models/plats/spaghetti.glb": "93521ff6"
+    "models/plats/spaghetti.glb": "e0f3e92b"
    },
-   "poids": 1579052,
-   "triangles": 67083,
+   "poids": 1489224,
+   "triangles": 58250,
    "formes": [
     "assiette",
     "spaghetti"
@@ -1022,9 +1022,9 @@
     ]
    },
    "photos": {
-    "img/spaghetti.webp": "ea70d658",
-    "img/dessus/spaghetti.webp": "14e00d45",
-    "img/dessus/spaghetti-s.webp": "d0998542"
+    "img/spaghetti.webp": "4f91041d",
+    "img/dessus/spaghetti.webp": "daf036a4",
+    "img/dessus/spaghetti-s.webp": "9fe40906"
    }
   },
   {
@@ -1101,10 +1101,10 @@
    "type": "plat",
    "nom": "Tiramisù",
    "fichiers": {
-    "models/plats/tiramisu.glb": "80d07642"
+    "models/plats/tiramisu.glb": "b95cdcbb"
    },
-   "poids": 1371100,
-   "triangles": 45280,
+   "poids": 1482732,
+   "triangles": 55241,
    "formes": [
     "assiette",
     "tiramisu"
@@ -1138,9 +1138,9 @@
     ]
    },
    "photos": {
-    "img/tiramisu.webp": "43f3a54c",
-    "img/dessus/tiramisu.webp": "cc830f1b",
-    "img/dessus/tiramisu-s.webp": "4c0678c0"
+    "img/tiramisu.webp": "86d5225d",
+    "img/dessus/tiramisu.webp": "cea98362",
+    "img/dessus/tiramisu-s.webp": "3acf1cc7"
    }
   },
   {
