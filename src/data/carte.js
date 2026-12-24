@@ -7,6 +7,13 @@ import { PIZZAS } from './pizzas.js';
 const ing = (...labels) => labels.map((label, i) => ({ id: `i${i}`, label, model: null }));
 
 export const FAMILIES = [
+  { id: 'antipasti', name: 'Antipasti', one: 'entrée', many: 'entrées', hero: 'burrata', colors: { bg: '#1F5B45', ink: '#E6F2DC' },
+    items: [
+      { id: 'burrata', dish: 'burrata', cold: true, name: 'Burrata e pomodorini', price: 11, note: 'Elle attend le premier coup de couteau.',
+        big: { wide: ['BURR', 'ATA'], narrow: ['BUR', 'RA', 'TA'] },
+        colors: { stage: '#1F5B45', panel: '#E2EFDD', ink: '#0F2A20', accent: '#1F5B45' },
+        ing: ing('Burrata des Pouilles', 'Tomates cerises', 'Basilic frais', 'Huile d’olive vierge', 'Poivre noir') },
+    ] },
   { id: 'pasta', name: 'Pasta', one: 'plat de pâtes', many: 'plats de pâtes', hero: 'spaghetti', colors: { bg: '#F0B63A', ink: '#3B1D05' },
     items: [
       { id: 'spaghetti', dish: 'spaghetti', name: 'Spaghetti al pomodoro', price: 12, note: 'Trois ingrédients, aucune excuse.',
@@ -19,6 +26,13 @@ export const FAMILIES = [
         ing: ing('Ragù de bœuf', 'Béchamel', 'Tomate San Marzano', 'Parmesan gratiné') },
     ] },
   { id: 'pizze', name: 'Pizze', one: 'pizza', many: 'pizzas', hero: 'margherita', colors: { bg: '#B8321F', ink: '#F9E6CC' }, items: PIZZAS },
+  { id: 'dolci', name: 'Dolci', one: 'dessert', many: 'desserts', hero: 'tiramisu', colors: { bg: '#E9B7B0', ink: '#3A1714' },
+    items: [
+      { id: 'tiramisu', dish: 'tiramisu', cold: true, name: 'Tiramisù', price: 7.5, note: 'Le café du soir, à la cuillère.',
+        big: { wide: ['TIRA', 'MISÙ'], narrow: ['TI', 'RA', 'MISÙ'] },
+        colors: { stage: '#E9B7B0', panel: '#FCEBE6', ink: '#3A1714', accent: '#8A3A33' },
+        ing: ing('Mascarpone', 'Biscuits au café', 'Œufs frais', 'Cacao amer') },
+    ] },
 ].filter((f) => f.items.length);
 
 export const ITEMS = FAMILIES.flatMap((f) => f.items);

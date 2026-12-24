@@ -27,7 +27,7 @@ function readHash() {
   return { id: itemById(id) ? id : null, mode: mode === 'emporter' ? 'box' : 'table' };
 }
 const first = readHash();
-const state = { id: first.id ?? FAMILIES.at(-1).items[0].id, mode: first.mode, exploded: false };
+const state = { id: first.id ?? 'margherita', mode: first.mode, exploded: false };
 let family = familyOf(itemById(state.id)); deck.items = family.items;
 const lastOf = new Map(); // dans chaque famille, le produit où l’on s’était arrêté
 const many = FAMILIES.length > 1;
