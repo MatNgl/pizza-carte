@@ -1,4 +1,4 @@
-// La commande en ligne : la carte, la fiche d’une pizza en 3D dans son carton, le panier, les coordonnées, la confirmation.
+// La commande en ligne : la carte, la fiche d’une pizza en 3D, le panier, les coordonnées, la confirmation.
 // Prototype : rien n’est envoyé, et les coordonnées ne sont jamais enregistrées.
 import './commande.css';
 import { PIZZAS, pizzaById } from '../data/pizzas.js';
@@ -12,6 +12,9 @@ const root = document.documentElement;
 const shopId = root.dataset.shop, shop = SHOPS[shopId], cart = createCart(shopId);
 const DOCKED = matchMedia('(min-width: 1000px)'), CALM = matchMedia('(prefers-reduced-motion: reduce)');
 const calm = () => CALM.matches;
+const corner = !!shop.corner; root.classList.toggle('is-corner', corner);
+const docked = () => !corner && DOCKED.matches; // panier toujours ouvert à droite
+const modal = () => !DOCKED.matches; // sur téléphone, le panier ouvert prend tout l’écran
 const img = (id, small) => `./img/dessus/${id}${small ? '-s' : ''}.webp`;
 const svg = (d, w = 2) => { const s = h('span', { class: 'ico', 'aria-hidden': 'true' }); s.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`; return s; };
 const PLUS = 'M12 5v14M5 12h14', MINUS = 'M5 12h14', CROSS = 'M6 6l12 12M18 6L6 18';
@@ -64,7 +67,8 @@ const shut = h('button', { type: 'button', class: 'round basket__shut', 'aria-la
 const body = h('div', { class: 'basket__body' });
 const basket = h('aside', { class: 'basket', 'aria-label': 'Panier' }, h('div', { class: 'basket__head' }, back, title, shut), body);
 const barN = h('b', { class: 'count' }), barT = h('span', { class: 'bar__t' });
-const bar = h('button', { type: 'button', class: 'bar', onclick: () => openLayer('cart') }, barN, h('span', {}, 'Voir le panier'), barT);
+const bar = h('button', { type: 'button', class: 'bar', onclick: () => openLayer('cart') },
+  corner ? svg('M3 4h2.4l2.3 11h10.2l2.1-8H6.2M9.500 19.500h.01M16.500 19.500h.01', 2.2) : null, barN, h('span', { class: 'bar__l' }, corner ? 'Panier' : 'Voir le panier'), barT);
 
 const field = (name, label, o = {}) => {
   const input = o.area ? h('textarea', { name, id: 'f-' + name, rows: 2, ...o.attrs }) : h('input', { name, id: 'f-' + name, type: 'text', ...o.attrs });
@@ -98,7 +102,7 @@ form.addEventListener('submit', (e) => {
   const slot = (m) => `${Math.floor(m / 60)}h${String(m % 60).padStart(2, '0')}`;
   when.append(h('option', { value: '' }), ...Array.from({ length: 14 }, (_, i) => slot(19 * 60 + i * 15)).map((t) => h('option', { value: t }, `Ce soir à ${t}`)));
 }
-function setStep(s) { step = s; paintBasket(); body.scrollTop = 0; if (DOCKED.matches || layer === 'cart') title.focus({ preventScroll: true }); }
+function setStep(s) { step = s; paintBasket(); body.scrollTop = 0; if (docked() || layer === 'cart') title.focus({ preventScroll: true }); }
 const lineEls = new Map();
 function paintLines() {
   const keep = new Set();
@@ -159,8 +163,8 @@ function paintBasket() {
   }
 }
 
-/* ---------- la fiche : la pizza en 3D, dans son carton ---------- */
-const canvas = h('canvas', { class: 'pz__scene', 'aria-hidden': 'true' }), still = h('img', { class: 'pz__still', alt: '' });
+/* ---------- la fiche : la pizza tout de suite, d’abord en image, puis en 3D au même endroit ---------- */
+const canvas = h('canvas', { class: 'pz__scene', 'aria-hidden': 'true' }), pic = h('img', { alt: '' }), still = h('div', { class: 'pz__still', 'aria-hidden': 'true' }, pic);
 const pzName = h('h2', { class: 'pz__name' }), pzNote = h('p', { class: 'pz__note' }), pzIngs = h('ul', { class: 'pz__ings', role: 'list' });
 const pzQty = stepper('pizza', (d) => { cur.qty = Math.max(1, Math.min(MAX, cur.qty + d)); paintProduct(); });
 const pzAdd = h('button', { type: 'button', class: 'cta', onclick: () => confirmProduct() });
@@ -168,12 +172,12 @@ const pzClose = h('button', { type: 'button', class: 'round pz__close', 'aria-la
 const sheet = h('div', { class: 'pz__sheet' }, pzName, pzNote, pzIngs, h('div', { class: 'pz__buy' }, pzQty.el, pzAdd));
 const dialog = h('dialog', { class: 'pz', 'aria-label': 'Composer la pizza' }, still, canvas, pzClose, sheet);
 dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeLayer(); });
-let cur = { id: PIZZAS[0].id, qty: 1, without: new Set(), key: null, busy: false }, stage = null, flat = false;
+let cur = { id: PIZZAS[0].id, qty: 1, without: new Set(), key: null, busy: false }, stage = null, flat = false, size = 0;
 function insets() {
   const W = dialog.clientWidth, H = dialog.clientHeight; if (!W) return;
   const side = sheet.offsetWidth < W * 0.8, i = side ? { top: H * 0.1, right: sheet.offsetWidth + 10, bottom: H * 0.06, left: 10 } : { top: 34, right: 6, bottom: sheet.offsetHeight + 4, left: 6 };
   const w = W - i.left - i.right, hh = H - i.top - i.bottom, d = Math.min(w, hh) * 0.86;
-  Object.assign(still.style, { width: d + 'px', height: d + 'px', left: i.left + (w - d) / 2 + 'px', top: i.top + (hh - d) / 2 + 'px' });
+  size = d; Object.assign(still.style, { width: d + 'px', height: d + 'px', left: i.left + (w - d) / 2 + 'px', top: i.top + (hh - d) / 2 + 'px' });
   stage?.setInsets(i);
 }
 async function ensureStage() {
@@ -182,12 +186,12 @@ async function ensureStage() {
     if (!document.createElement('canvas').getContext('webgl2')) throw new Error('WebGL absent');
     const { createPizzaStage } = await import('../stage/index.js');
     if (stage) return;
-    stage = createPizzaStage(canvas, { quality: 'auto', reducedMotion: calm(), change: 'serve', ...shop.stage });
+    stage = createPizzaStage(canvas, { quality: 'auto', reducedMotion: calm(), change: 'quick', ...shop.stage });
     if (import.meta.env.DEV) window.__stage = stage;
     stage.on('error', (e) => { if (!e?.code || e.code === 'webgl' || e.code === 'init') { flat = true; stage = null; } dialog.classList.remove('is-3d'); });
-    stage.on('phase', (e) => { if (e.phase === 'lid' && e.id === cur.id) dialog.classList.add('is-3d'); });
+    stage.on('phase', (e) => { if (e.phase === 'base' && e.id === cur.id) dialog.classList.add('is-3d'); });
     stage.on('settled', (e) => { if (e.id === cur.id) dialog.classList.add('is-3d'); });
-    stage.setZoomLimit(2.2);
+    stage.setZoomLimit(2.2); stage.pause();
   } catch { flat = true; }
 }
 function openProduct(id, key = null) {
@@ -195,7 +199,7 @@ function openProduct(id, key = null) {
   cur = { id, key: l ? key : null, qty: l?.qty ?? 1, without: new Set(l?.without ?? []), busy: false };
   const p = pizzaById(id), free = removable(p);
   dialog.dataset.pizza = id; if (shopId === 'brace-viva') setTokens(dialog, id);
-  pzName.textContent = p.name; pzNote.textContent = p.note; still.src = img(id);
+  pzName.textContent = p.name; pzNote.textContent = p.note; pic.src = img(id);
   pzIngs.replaceChildren(...[...p.ing.filter((i) => !free.includes(i)), ...free].map((i) => { // la base, puis ce qui se retire
     if (!free.includes(i)) return h('li', { class: 'ing' }, i.label);
     const b = h('button', { type: 'button', class: 'ing ing--opt', onclick: () => { if (!cur.without.delete(i.id)) cur.without.add(i.id); stage?.setWithout([...cur.without]); set(); } }, i.label, svg(CROSS));
@@ -206,41 +210,42 @@ function openProduct(id, key = null) {
 }
 function paintProduct() { pzQty.set(cur.qty, 1); pzAdd.textContent = `${cur.key ? 'Mettre à jour' : 'Ajouter'} · ${euros(cur.qty * cart.unit(cur.id))}`; }
 async function showProduct() {
-  dialog.classList.remove('is-3d', 'is-packing'); dialog.showModal(); insets(); sheet.scrollTop = 0;
+  dialog.classList.remove('is-3d'); dialog.showModal(); insets(); sheet.scrollTop = 0;
   const { id } = cur; await ensureStage();
   if (!stage || layer !== 'product' || cur.id !== id) return;
-  insets(); stage.resume(); await stage.clear(); await stage.setWithout([...cur.without]); stage.show(id, { mode: 'box' });
+  insets(); stage.resume(); await stage.clear(); await stage.setWithout([...cur.without]); stage.show(id, { mode: 'table', from: size });
 }
-async function confirmProduct() {
+function confirmProduct() {
   if (cur.busy) return;
   cur.busy = true;
-  const { id, key, qty, without } = cur, done = () => { if (key) cart.replace(key, [...without], qty); else cart.add(id, [...without], qty); };
-  if (key) { done(); return closeLayer(); }
-  const took = await stage?.pack(1); // le carton se ferme et part vers le panier
-  if (typeof took === 'number' && took > 0) { dialog.classList.add('is-packing'); await new Promise((r) => setTimeout(r, took * 1000 - 60)); }
-  done(); closeLayer(); setTimeout(bump, 120);
+  const { id, key, qty, without } = cur;
+  if (key) cart.replace(key, [...without], qty);
+  else { cart.add(id, [...without], qty); if (!under) fly(pic); }
+  closeLayer();
 }
 
 /* ---------- calques : le bouton retour du téléphone les referme ---------- */
-let layer = null, from = null;
+let layer = null, under = null, from = null;
 function openLayer(name) {
-  if (name === 'cart' && DOCKED.matches) return title.focus();
+  if (name === 'cart' && docked()) return title.focus();
   if (layer === name) return;
-  history.pushState({ layer: name, under: layer }, ''); apply(name);
+  under = layer; history.pushState({ layer: name }, ''); apply(name);
 }
 function closeLayer() { if (layer) history.back(); }
 function apply(name) {
   const was = layer; layer = name;
   if (name && !was) from = document.activeElement;
-  root.classList.toggle('is-locked', !!name);
+  root.classList.toggle('is-locked', name === 'product' || (name === 'cart' && modal()));
   if (was === 'product' && name !== 'product') { dialog.close(); stage?.clear(); stage?.pause(); }
-  const open = name === 'cart' && !DOCKED.matches;
-  basket.classList.toggle('is-open', open); basket.inert = !open && !DOCKED.matches; for (const el of [top, menu, bar]) el.inert = open;
+  const open = name === 'cart' && !docked();
+  basket.classList.toggle('is-open', open); basket.inert = !open && !docked(); for (const el of [top, menu]) el.inert = open && modal();
+  bar.inert = open; bar.classList.toggle('is-open', open); bar.setAttribute('aria-expanded', open);
   if (open) { if (step === 'confirmee' && was !== 'cart' && cart.count) step = 'panier'; paintBasket(); title.focus({ preventScroll: true }); }
   if (name === 'product') showProduct();
   if (!name && from?.isConnected) { from.focus({ preventScroll: true }); from = null; }
 }
 addEventListener('popstate', (e) => apply(e.state?.layer ?? null));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && layer === 'cart') closeLayer(); });
 DOCKED.addEventListener('change', () => { if (layer === 'cart') closeLayer(); else apply(layer); });
 addEventListener('hashchange', () => location.reload()); // un autre style
 if (history.state?.layer) history.replaceState(null, '');
@@ -249,7 +254,7 @@ if (history.state?.layer) history.replaceState(null, '');
 function bump() { for (const el of [cartN, barN]) if (!calm()) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.55)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }
 function fly(pic) {
   if (calm()) return;
-  const a = pic.getBoundingClientRect(), t = (DOCKED.matches ? title : cart.count ? bar : topCart).getBoundingClientRect();
+  const a = pic.getBoundingClientRect(), t = (docked() || layer === 'cart' ? title : corner || cart.count ? bar : topCart).getBoundingClientRect();
   const ghost = pic.cloneNode(); ghost.className = 'ghost'; ghost.removeAttribute('loading'); document.body.append(ghost);
   Object.assign(ghost.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
   const dx = t.left + Math.min(40, t.width / 2) - (a.left + a.width / 2), dy = t.top + t.height / 2 - (a.top + a.height / 2), k = 30 / a.width;
@@ -267,7 +272,7 @@ function paint() {
     i.el.classList.toggle('is-in', !!l); i.add.hidden = !!l; i.qty.el.hidden = !l; if (l) i.qty.set(l.qty);
   }
   cartN.textContent = barN.textContent = n; cartN.hidden = !n; topCart.setAttribute('aria-label', n ? `Panier, ${many(n)}` : 'Panier vide');
-  bar.classList.toggle('is-on', n > 0); bar.setAttribute('aria-label', `Voir le panier, ${many(n)}, ${euros(cart.total)}`); barT.textContent = euros(cart.total); bar.tabIndex = n ? 0 : -1;
+  barN.hidden = barT.hidden = corner && !n; bar.classList.toggle('is-on', n > 0 || corner); bar.setAttribute('aria-label', n ? `Voir le panier, ${many(n)}, ${euros(cart.total)}` : 'Panier vide'); barT.textContent = euros(cart.total); bar.tabIndex = n || corner ? 0 : -1;
   if (step === 'panier' || step === 'coordonnees' || n) paintBasket();
 }
 cart.onChange(paint);
@@ -278,3 +283,5 @@ document.title = `Commander chez ${shop.name}`;
 document.getElementById('app').replaceWith(h('div', { class: 'app' }, top, menu, basket, bar), dialog);
 paint(); paintBasket(); apply(null); new ResizeObserver(insets).observe(sheet); addEventListener('resize', insets);
 requestAnimationFrame(() => root.classList.add('is-on'));
+// au calme, la scène se prépare et les pizzas se téléchargent : la première fiche s’ouvre sans attendre
+(window.requestIdleCallback ?? ((f) => setTimeout(f, 900)))(async () => { await ensureStage(); stage?.prefetch(PIZZAS.map((p) => p.id)); }, { timeout: 2500 });

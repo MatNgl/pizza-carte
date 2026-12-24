@@ -16,7 +16,7 @@ import { Director } from './director.js';
 import { Lighting } from './light.js';
 import { Peel, BLADE, PEEL_ANGLE } from './peel.js';
 import { Ground, Steam, Flour, Fade, noiseTexture } from './fx.js';
-import { Rig, solveFrame, offscreen, PITCH_MIN, PITCH_MAX, ZOOM_MAX } from './camera.js';
+import { FOV, Rig, solveFrame, offscreen, PITCH_MIN, PITCH_MAX, ZOOM_MAX } from './camera.js';
 import { Controls } from './controls.js';
 import { RAIN_START, RAIN_END } from './motion.js';
 import { TAU, clamp, damp, idle, nextFrame, smooth } from './util.js';
@@ -37,7 +37,8 @@ class Core {
   constructor(canvas, opts, emit) {
     this.canvas = canvas; this.emit = emit;
     // change: how one pizza replaces another. drop: the peel takes it, the next falls from above ;
-    // serve: the peel takes it and comes back with the next ; swing: both ride a big turning tray.
+    // serve: the peel takes it and comes back with the next ; swing: both ride a big turning tray ;
+    // quick: no show at all, the pizza is simply there (ordering).
     this.change = opts.change ?? 'drop'; this.look = opts.look ?? {}; this.names = { peel: 'peel', ...opts.props };
     this.without = []; this.garnished = opts.garnished ?? this.change !== 'drop'; // toppings already in place on arrival
     this.manual = !!opts.manual;
@@ -127,7 +128,7 @@ class Core {
 
   /** Kept for the whole visit. Without it, pizzas slide away on their own. */
   async #fetchPeel() {
-    if (this.reduced || this.change === 'swing') return;
+    if (this.reduced || this.change === 'swing' || this.change === 'quick') return;
     try {
       const prop = await this.assets.take('prop:' + this.names.peel);
       if (prop.missing || this.disposed) return;
@@ -344,8 +345,8 @@ class Core {
 
   // ---------------------------------------------------------------- show
 
-  show(id, { mode = this.mode, dir = 1 } = {}) {
-    this.dir = dir;
+  show(id, { mode = this.mode, dir = 1, from = 0 } = {}) {
+    this.dir = dir; this.from = from; // quick: width in px of the picture this pizza takes over from
     const pizza = pizzaById(id);
     if (!pizza) throw new Error('unknown pizza: ' + id);
     if (this.wanted?.id === id) {
@@ -405,7 +406,7 @@ class Core {
     const wait = Math.max(0, this.clearAt - this.time); // the previous pizza is still in the way
     const follows = this.clearAt > 0;
     this.reframe(follows ? 0.8 : 0);
-    const end = box ? this.#enterBox(actor, wait)
+    const end = this.change === 'quick' ? this.#enterQuick(actor) : box ? this.#enterBox(actor, wait)
       : this.change === 'serve' && this.peel ? this.#enterServed(actor, wait)
         : swing && follows ? this.#enterSwing(actor) : this.#enterTable(actor, wait, follows);
     return this.#finish(end, actor, run);
@@ -476,6 +477,19 @@ class Core {
         .to(fx, { steam: 0, duration: 0.3 }, 0)
         .call(() => this.#phase('steam', actor), null, 'in+=1.6')
         .to(fx, { steam: 1.25, duration: 1.3, ease: 'power2.inOut' }, 'in+=1.6');
+    });
+  }
+
+  /** No show: the pizza is there, seen from above exactly like the picture it replaces, and the camera leans in. */
+  #enterQuick(actor) {
+    const { s } = actor; const { cine, goal, view } = this.rig; const { fx } = this;
+    const wide = (view.h / Math.tan((FOV * DEG) / 2) * actor.radius) / goal.dist; // its width on screen once settled
+    Object.assign(s, { x: 0, y: 0, z: 0, yaw: 0, tiltX: 0, tiltZ: 0, scale: 1, squash: 0, visible: 1, ground: 1, inBox: 0, rain: RAIN_END, explode: 0 });
+    Object.assign(cine, { pitch: Math.PI / 2 - goal.pitch, zoom: this.from ? clamp(wide / this.from, 0.7, 2) : 1, yaw: 0, roll: 0, lift: 0 });
+    this.#phase('base', actor);
+    return this.director.play('main', (tl) => {
+      tl.to(cine, { pitch: 0, zoom: 1, duration: 0.6, ease: 'power3.inOut' }, 0.06)
+        .set(fx, { side: 0, steam: 0 }, 0).to(fx, { steam: 1.1, duration: 0.8, ease: 'power2.inOut' }, 0.4);
     });
   }
 
@@ -836,27 +850,6 @@ class Core {
     });
   }
 
-  /** Added to the basket: the lid closes on the pizza and the box leaves, dir 1 to the right, -1 to the left. */
-  pack(dir = 1) {
-    const a = this.actor;
-    if (!a || !a.box || a.s.boxVisible < 0.5 || this.reduced) return 0;
-    this.run++; this.wanted = null; this.actor = null; this.playing = null;
-    for (const c of ['main', 'rain', 'focus', 'explode', 'without']) this.director.stop(c);
-    this.leaving.add(a); this.#phase('exit', a);
-    const { s } = a; const off = dir * this.#offX(this.#reveal(a.box)); const t = { k: 0 };
-    this.director.play('steam', (tl) => tl.to(this.fx, { steam: 0, duration: 0.2 }));
-    this.director.play('exit' + a.uid, (tl) => {
-      tl.set(s, { rain: RAIN_END, explode: 0 }, 0)
-        .to(s, { y: 0, x: 0, z: 0, tiltX: 0, tiltZ: 0, squash: 0, boxX: 0, boxZ: 0, duration: 0.16, ease: 'power2.in' }, 0)
-        .to(s, { lid: 0, duration: 0.36, ease: 'power2.in' }, 0)
-        .to(s, { lidFlex: 0.035, duration: 0.06, ease: 'power1.out' }, 0.36).to(s, { lidFlex: 0, duration: 0.16, ease: 'power2.out' }, 0.42)
-        .set(s, { visible: 0 }, 0.37) // shut in: only the box still moves
-        .to(s, { boxX: -off * 0.05, duration: 0.18, ease: 'power2.out' }, 0.44)
-        .to(s, { boxX: off, duration: 0.42, ease: 'power2.in' }, 0.6)
-        .to(s, { boxYaw: s.boxYaw - dir * 0.5, duration: 0.42, ease: 'power1.in' }, 0.6).to(t, { k: 1, duration: 0.01 });
-    }).then(() => this.#gone(a));
-    return 1.0;
-  }
   /** Nothing left on stage, at once: the page that showed it is closed. */
   clear() {
     this.run++; this.wanted = null; this.playing = null;
@@ -914,6 +907,11 @@ class Core {
     next();
   }
 
+  /** Before the first pizza is asked for: every file on its way, so that it opens at once. */
+  prefetch(ids) {
+    if (navigator.connection?.saveData) return;
+    this.assets.fetchAhead(ids.map(pizzaById), () => !this.disposed);
+  }
   pause() { this.paused = true; }
   resume() { this.paused = false; this.last = 0; this.dirty = true; }
 

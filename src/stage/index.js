@@ -67,7 +67,7 @@ export function createPizzaStage(canvas, opts = {}) {
     resetView: call('resetView'),
     setLean: call('setLean'),
     setWithout: call('setWithout'),
-    pack: call('pack'),
+    prefetch: call('prefetch'),
     clear: call('clear'),
     setZoomLimit: call('setZoomLimit'),
     pause: call('pause'),

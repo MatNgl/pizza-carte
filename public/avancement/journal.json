@@ -2,6 +2,13 @@
  {
   "agent": "INTERFACE",
   "pct": 100,
+  "msg": "Commande : la pizza s'affiche tout de suite, sans carton ; pizza à gauche et + à droite partout ; dans Corso et Giro, le panier est un bouton de coin qui se déplie",
+  "at": "2026-12-24T13:49:11Z",
+  "img": null
+ },
+ {
+  "agent": "INTERFACE",
+  "pct": 100,
   "msg": "Nouvel onglet « La commande » : commander en ligne dans les quatre styles, en livraison ou à emporter, avec panier. Et Nerofumo retrouve son propre carton",
   "at": "2026-12-24T13:36:28Z",
   "img": "interface-133628.webp"
