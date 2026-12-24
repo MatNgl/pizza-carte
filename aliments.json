@@ -1,6 +1,378 @@
 {
  "banque": "MatNgl/blender-aliments",
  "dossier": "public",
+ "images": true,
+ "recettes": {
+  "burrata": {
+   "name": "Burrata e pomodorini",
+   "dish": "burrata",
+   "cold": true,
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Burrata des Pouilles",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Tomates cerises",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Basilic frais",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Huile d’olive vierge",
+     "model": null
+    },
+    {
+     "id": "i4",
+     "label": "Poivre noir",
+     "model": null
+    }
+   ]
+  },
+  "spaghetti": {
+   "name": "Spaghetti al pomodoro",
+   "dish": "spaghetti",
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Spaghetti de Gragnano",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Tomate San Marzano",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Basilic frais",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Parmesan 24 mois",
+     "model": null
+    }
+   ]
+  },
+  "lasagne": {
+   "name": "Lasagne al forno",
+   "dish": "lasagne",
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Ragù de bœuf",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Béchamel",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Tomate San Marzano",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Parmesan gratiné",
+     "model": null
+    }
+   ]
+  },
+  "margherita": {
+   "name": "Margherita",
+   "base": "margherita",
+   "ing": [
+    {
+     "id": "tomate",
+     "label": "Tomate San Marzano",
+     "model": null
+    },
+    {
+     "id": "fiordilatte",
+     "label": "Fior di latte",
+     "model": null
+    },
+    {
+     "id": "basilic",
+     "label": "Basilic frais",
+     "model": "basil"
+    },
+    {
+     "id": "huile",
+     "label": "Huile d’olive vierge",
+     "model": null
+    }
+   ]
+  },
+  "tonno": {
+   "name": "Tonno",
+   "base": "rosso",
+   "ing": [
+    {
+     "id": "tomate",
+     "label": "Tomate San Marzano",
+     "model": null
+    },
+    {
+     "id": "mozzarella",
+     "label": "Mozzarella",
+     "model": null
+    },
+    {
+     "id": "thon",
+     "label": "Thon à l’huile",
+     "model": "tuna"
+    },
+    {
+     "id": "oignon",
+     "label": "Oignon rouge",
+     "model": "red_onion"
+    },
+    {
+     "id": "olive",
+     "label": "Olives noires",
+     "model": "olive"
+    },
+    {
+     "id": "capre",
+     "label": "Câpres",
+     "model": "caper"
+    }
+   ]
+  },
+  "regina": {
+   "name": "Regina",
+   "base": "rosso",
+   "ing": [
+    {
+     "id": "tomate",
+     "label": "Tomate San Marzano",
+     "model": null
+    },
+    {
+     "id": "mozzarella",
+     "label": "Mozzarella",
+     "model": null
+    },
+    {
+     "id": "jambon",
+     "label": "Jambon cuit aux herbes",
+     "model": "ham"
+    },
+    {
+     "id": "champignon",
+     "label": "Champignons de Paris",
+     "model": "mushroom"
+    },
+    {
+     "id": "olive",
+     "label": "Olives noires",
+     "model": "olive"
+    }
+   ]
+  },
+  "quattro": {
+   "name": "Quattro Formaggi",
+   "base": "bianco",
+   "ing": [
+    {
+     "id": "creme",
+     "label": "Crème et mozzarella",
+     "model": null
+    },
+    {
+     "id": "gorgonzola",
+     "label": "Gorgonzola",
+     "model": "gorgonzola"
+    },
+    {
+     "id": "chevre",
+     "label": "Chèvre",
+     "model": "goat_cheese"
+    },
+    {
+     "id": "parmesan",
+     "label": "Parmesan 24 mois",
+     "model": "parmesan"
+    },
+    {
+     "id": "miel",
+     "label": "Miel de châtaignier",
+     "model": null
+    }
+   ]
+  },
+  "diavola": {
+   "name": "Diavola",
+   "base": "rosso",
+   "ing": [
+    {
+     "id": "tomate",
+     "label": "Tomate San Marzano",
+     "model": null
+    },
+    {
+     "id": "mozzarella",
+     "label": "Mozzarella",
+     "model": null
+    },
+    {
+     "id": "spianata",
+     "label": "Spianata piquante",
+     "model": "salami"
+    },
+    {
+     "id": "olive",
+     "label": "Olives noires",
+     "model": "olive"
+    },
+    {
+     "id": "piment",
+     "label": "Piment rouge rôti",
+     "model": "chili"
+    },
+    {
+     "id": "basilic",
+     "label": "Basilic frais",
+     "model": "basil"
+    }
+   ]
+  },
+  "ortolana": {
+   "name": "Ortolana",
+   "base": "rosso",
+   "ing": [
+    {
+     "id": "tomate",
+     "label": "Tomate San Marzano",
+     "model": null
+    },
+    {
+     "id": "mozzarella",
+     "label": "Mozzarella",
+     "model": null
+    },
+    {
+     "id": "courgette",
+     "label": "Courgettes grillées",
+     "model": "zucchini"
+    },
+    {
+     "id": "aubergine",
+     "label": "Aubergines grillées",
+     "model": "eggplant"
+    },
+    {
+     "id": "poivron",
+     "label": "Poivrons rôtis",
+     "model": "pepper"
+    },
+    {
+     "id": "cerise",
+     "label": "Tomates cerises",
+     "model": "cherry_tomato"
+    }
+   ]
+  },
+  "tartufo": {
+   "name": "Tartufo",
+   "base": "bianco",
+   "ing": [
+    {
+     "id": "creme",
+     "label": "Crème de truffe",
+     "model": null
+    },
+    {
+     "id": "champignon",
+     "label": "Champignons de Paris",
+     "model": "mushroom"
+    },
+    {
+     "id": "truffe",
+     "label": "Truffe noire râpée",
+     "model": "truffle"
+    },
+    {
+     "id": "parmesan",
+     "label": "Parmesan 24 mois",
+     "model": "parmesan"
+    }
+   ]
+  },
+  "parma": {
+   "name": "Parma",
+   "base": "margherita",
+   "ing": [
+    {
+     "id": "tomate",
+     "label": "Tomate San Marzano",
+     "model": null
+    },
+    {
+     "id": "mozzarella",
+     "label": "Mozzarella",
+     "model": null
+    },
+    {
+     "id": "prosciutto",
+     "label": "Jambon de Parme",
+     "model": "prosciutto"
+    },
+    {
+     "id": "cerise",
+     "label": "Tomates cerises",
+     "model": "cherry_tomato"
+    },
+    {
+     "id": "parmesan",
+     "label": "Copeaux de parmesan",
+     "model": "parmesan"
+    },
+    {
+     "id": "roquette",
+     "label": "Roquette",
+     "model": "arugula"
+    }
+   ]
+  },
+  "tiramisu": {
+   "name": "Tiramisù",
+   "dish": "tiramisu",
+   "cold": true,
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Mascarpone",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Biscuits au café",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Œufs frais",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Cacao amer",
+     "model": null
+    }
+   ]
+  }
+ },
  "version": "2.0.0",
  "prend": [
   "pizza:margherita",

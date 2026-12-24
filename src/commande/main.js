@@ -61,7 +61,7 @@ let step = 'panier', placed = null;
 const lines = h('ul', { class: 'lines', role: 'list' }), sums = h('dl', { class: 'sums' });
 const gauge = h('div', { class: 'gauge' }, h('p', {}), h('i', {}, h('b', {})));
 const go = h('button', { type: 'button', class: 'cta', onclick: () => setStep('coordonnees') });
-const empty = h('div', { class: 'empty' }, h('img', { src: `./img/cartons/${shopId}-ferme.webp`, alt: '', width: 420, height: 352, loading: 'lazy' }), h('p', { class: 'empty__t' }, 'Votre panier est vide'), h('p', {}, 'Touchez + à côté d’une pizza, ou ouvrez-la pour la composer.'));
+const empty = h('div', { class: 'empty' }, h('img', { src: fileUrl(`img/cartons/${shopId}-ferme.webp`), alt: '', width: 420, height: 352, loading: 'lazy' }), h('p', { class: 'empty__t' }, 'Votre panier est vide'), h('p', {}, 'Touchez + à côté d’une pizza, ou ouvrez-la pour la composer.'));
 const title = h('h2', { class: 'basket__title', tabindex: '-1' });
 const back = h('button', { type: 'button', class: 'round basket__back', 'aria-label': 'Revenir au panier', onclick: () => setStep('panier') }, svg('M15 5l-7 7 7 7'));
 const shut = h('button', { type: 'button', class: 'round basket__shut', 'aria-label': 'Fermer le panier', onclick: () => closeLayer() }, svg(CROSS));
@@ -154,7 +154,7 @@ function paintBasket() {
     const o = placed, d = o.service === 'livraison';
     const stages = ['Commande reçue', 'Au four', 'En carton', d ? 'En route' : 'Prête au comptoir'];
     body.replaceChildren(h('div', { class: 'done' },
-      h('img', { class: 'done__box', src: `./img/cartons/${shopId}-ferme.webp`, alt: '', width: 420, height: 352 }),
+      h('img', { class: 'done__box', src: fileUrl(`img/cartons/${shopId}-ferme.webp`), alt: '', width: 420, height: 352 }),
       h('p', { class: 'done__t' }, `Merci ${o.who} !`), h('p', {}, d ? `Livraison vers ${o.hour}, ${o.address}` : `À retirer vers ${o.hour}, ${shop.address}`),
       h('ol', { class: 'track', role: 'list' }, ...stages.map((t, i) => h('li', { class: i ? '' : 'is-on', 'aria-current': i ? null : 'step' }, t))),
       h('ul', { class: 'done__lines', role: 'list' }, ...o.lines.map((l) => h('li', {}, `${l.qty} × ${pizzaById(l.id).name}`))),

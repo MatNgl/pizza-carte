@@ -16,7 +16,7 @@ Chaque envoi sur `main` met le site en ligne (GitHub Actions).
 
 ## Modifier la carte
 
-Noms, prix, ingrédients et couleurs : `src/data/pizzas.js`.
+Prix, textes et couleurs : `src/data/pizzas.js` et `src/data/carte.js`. La recette (nom, pâte, ingrédients) vient de la banque, par `aliments.json` : elle ne se corrige que là-bas.
 
 ## Les modèles 3D
 
@@ -27,7 +27,7 @@ node ../blender-aliments/outils/prendre.mjs . --verifie   # ce qui a changé dan
 node ../blender-aliments/outils/prendre.mjs .             # mettre à jour
 ```
 
-Un modèle mis à jour change d'adresse tout seul. Pour une image fixe remplacée, augmenter son numéro dans `src/data/files.js`.
+Un modèle ou une image remplacés changent d'adresse tout seuls. La construction s'arrête si un fichier attendu par une recette manque. Après une mise à jour, `scripts/decors.sh` refait les images propres au site (cartons, table de Corso).
 
 Chaque pizza a une référence et cinq alternatives. Le visiteur en voit une, tirée à son arrivée (`src/data/versions.js`) ; les images fixes et la commande montrent la référence.
 

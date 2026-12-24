@@ -2,6 +2,13 @@
  {
   "agent": "INTERFACE",
   "pct": 100,
+  "msg": "Les recettes viennent maintenant de la banque : le site ne garde que ses prix, ses textes et ses couleurs",
+  "at": "2026-12-24T18:17:58Z",
+  "img": null
+ },
+ {
+  "agent": "INTERFACE",
+  "pct": 100,
   "msg": "Les familles de la carte arrivent dans Nerofumo, Corso et Giro, chacune avec sa mise en scène",
   "at": "2026-12-24T18:09:53Z",
   "img": "interface-180953.webp"

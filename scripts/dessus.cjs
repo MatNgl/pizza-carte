@@ -12,7 +12,8 @@ const { chromium } = require('playwright');
       document.documentElement.style.background = document.body.style.background = 'transparent';
       await __stage.show(i, { mode: 'table' }); const c = __stage.core; c.advance(6, 12);
       c.scene.traverse((o) => { if (o === c.ground?.mesh || o === c.ground) o.visible = false; }); c.fx.steam = 0; c.idleAmount = 0;
-      c.rig.cine.pitch = location.search.includes('incline') ? 0 : 90 - c.rig.goal.pitch * 180 / Math.PI; // incline : l'image fixe des appareils sans 3D if (location.search.includes('table-nue')) c.actor.s.visible = 0; // la table seule
+      c.rig.cine.pitch = location.search.includes('incline') ? 0 : 90 - c.rig.goal.pitch * 180 / Math.PI;
+      if (location.search.includes('table-nue')) c.actor.s.visible = 0; // la table seule
       c.dirty = true; c.advance(0.02);
     }, id);
     await p.screenshot({ path: `${out}/${id}.png`, omitBackground: true }); console.log(id);
