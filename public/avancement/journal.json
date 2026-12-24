@@ -2,6 +2,13 @@
  {
   "agent": "INTERFACE",
   "pct": 100,
+  "msg": "Page d'accueil en catalogue de styles, et nouveau style noir et sobre : Nerofumo. La pelle y apporte chaque pizza, puis son nom apparaît",
+  "at": "2026-12-24T12:54:30Z",
+  "img": "interface-125430.webp"
+ },
+ {
+  "agent": "INTERFACE",
+  "pct": 100,
   "msg": "Plein écran, vue classique, liste : le panneau avance d'une étape à la fois, sans jamais en sauter une",
   "at": "2026-12-24T12:45:06Z",
   "img": null

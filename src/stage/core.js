@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { PIZZAS, pizzaById } from '../data/pizzas.js';
 import { Assets } from './assets.js';
 import { PizzaActor } from './actor.js';
+import { Table } from './table.js';
 import { Director } from './director.js';
 import { Lighting } from './light.js';
 import { Peel, BLADE, PEEL_ANGLE } from './peel.js';
@@ -23,6 +24,7 @@ import { TAU, clamp, damp, idle, nextFrame, smooth } from './util.js';
 const DEG = Math.PI / 180;
 const LID_OPEN = 112 * DEG;
 const BOX_FRONT = 0.24; // the box rests slightly turned, three-quarter view
+const SWING = 0.92; // seconds for one step of the tray
 const DPR_STEPS = [1, 0.85, 0.72, 0.6];
 
 export async function createCore(canvas, opts, emit) {
@@ -34,6 +36,10 @@ export async function createCore(canvas, opts, emit) {
 class Core {
   constructor(canvas, opts, emit) {
     this.canvas = canvas; this.emit = emit;
+    // change: how one pizza replaces another. drop: the peel takes it, the next falls from above ;
+    // serve: the peel takes it and comes back with the next ; swing: both ride a big turning tray.
+    this.change = opts.change ?? 'drop'; this.look = opts.look ?? {}; this.names = { peel: 'peel', ...opts.props };
+    this.garnished = this.change !== 'drop'; // toppings already in place on arrival
     this.manual = !!opts.manual;
     this.reduced = !!opts.reducedMotion;
     const coarse = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
@@ -49,7 +55,7 @@ class Core {
     r.setClearColor(0x000000, 0);
     // Khronos Neutral keeps tomato red and basil green where ACES shifts and AgX greys them.
     r.toneMapping = THREE.NeutralToneMapping;
-    r.toneMappingExposure = 0.9;
+    r.toneMappingExposure = this.look.exposure ?? 0.9;
     r.shadowMap.enabled = true;
     r.shadowMap.type = THREE.PCFShadowMap;
 
@@ -62,9 +68,10 @@ class Core {
       limits: coarse || this.low
         ? { base: { color: 2048, data: 1024 }, prop: { color: 1024, data: 1024 }, topping: { color: 1024, data: 1024 } }
         : { base: { color: 4096, data: 4096 }, prop: { color: 4096, data: 4096 }, topping: { color: 4096, data: 4096 } },
+      box: this.names.box,
       anisotropy: Math.min(8, r.capabilities.getMaxAnisotropy()),
     });
-    this.light = new Lighting(r, this.scene, { shadowSize: this.low ? 1024 : coarse ? 1536 : 2048 });
+    this.light = new Lighting(r, this.scene, { shadowSize: this.low ? 1024 : coarse ? 1536 : 2048, look: this.look });
     this.noise = noiseTexture();
     this.ground = new Ground(); this.steam = new Steam(this.noise, this.low ? 4 : 7);
     this.flour = new Flour(this.noise); this.fade = new Fade();
@@ -72,7 +79,8 @@ class Core {
 
     // Stage-wide animated values
     this.fx = { steam: 0, flour: -1, side: 0, fade: 1 };
-    this.tint = new THREE.Color('#b8321f');
+    this.tint = new THREE.Color(this.look.tint ?? '#b8321f');
+    this.lean = 0; this.leanTo = 0; // the visitor's finger on the tray
     this.actor = null; this.leaving = new Set();
     this.mode = 'table'; this.exploded = false; this.focused = null;
     this.insets = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -113,14 +121,15 @@ class Core {
     canvas.addEventListener('webglcontextrestored', this.onBack);
     document.addEventListener('visibilitychange', this.onVis);
     this.peelReady = this.#fetchPeel();
+    if (this.names.table) this.tableReady = this.#fetchTable();
     if (!this.manual) this.renderer.setAnimationLoop((t) => this.loop(t));
   }
 
   /** Kept for the whole visit. Without it, pizzas slide away on their own. */
   async #fetchPeel() {
-    if (this.reduced) return;
+    if (this.reduced || this.change === 'swing') return;
     try {
-      const prop = await this.assets.take('prop:peel');
+      const prop = await this.assets.take('prop:' + this.names.peel);
       if (prop.missing || this.disposed) return;
       const peel = new Peel(prop);
       this.scene.add(peel.group);
@@ -128,6 +137,16 @@ class Core {
       for (const t of peel.textures) { if (!this.manual) await nextFrame(); if (this.disposed) return; this.renderer.initTexture(t); }
       this.peel = peel;
     } catch { /* same as missing */ }
+  }
+
+  async #fetchTable() {
+    try {
+      const prop = await this.assets.take('prop:' + this.names.table);
+      if (prop.missing || this.disposed) return;
+      this.table = new Table(prop); this.scene.add(this.table.group);
+      this.ground.u.uEdge.value = this.table.radius;
+      this.dirty = true;
+    } catch { /* the pizza rests on the page */ }
   }
 
   // ---------------------------------------------------------------- clock
@@ -145,6 +164,7 @@ class Core {
   }
 
   awake() {
+    if (Math.abs(this.leanTo - this.lean) > 0.0005) return true;
     if (this.dirty || this.director.busy() || this.controls.dragging || this.hoverDirty) return true;
     const d = this.rig.drift;
     if (this.rig.moving || this.rig.lens.moving || this.untilt || Math.abs(this.pitchVel) > 0.002) return true;
@@ -207,6 +227,8 @@ class Core {
     this.director.tick(dt);
     const { rig, fx } = this;
     rig.follow(dt); rig.lens.follow(dt);
+    this.lean += (this.leanTo - this.lean) * damp(16, dt);
+    if (!this.leanTo && Math.abs(this.lean) < 0.0008) this.lean = 0;
     this.idleAmount += (this.idleTarget() - this.idleAmount) * damp(this.zoomed ? 3.5 : 1.2, dt);
     if (!this.controls?.dragging) {
       if (!this.director.busy('yaw')) {
@@ -240,6 +262,7 @@ class Core {
     const { renderer: r, scene, rig, fx, light } = this;
     this.dirty = false;
     const actors = [this.actor, ...this.leaving].filter(Boolean);
+    if (this.change === 'swing') { const R = this.#tray().R; for (const a of actors) a.place(R, a === this.actor && this.mode === 'table' ? this.lean : 0); }
     for (const a of actors) a.update(this.time);
     light.setSide(fx.side, Math.round((1.5 + 0.95 * (this.peel?.s.visible ? 1 : Math.min(1, fx.side * 4))) * 20) / 20); // the open lid needs a wider shadow map
     light.bounce.groundColor.copy(this.tint);
@@ -283,7 +306,7 @@ class Core {
   frameFor(mode = this.mode, exploded = this.exploded) {
     return solveFrame(this.rig.view, this.insets, this.#subject(mode, exploded));
   }
-  #subject(mode, exploded) { return { mode, exploded, layers: this.actor?.layers ?? 3, box: this.actor?.box, radius: this.actor?.radius ?? 1 }; }
+  #subject(mode, exploded) { return { mode, exploded, layers: this.actor?.layers ?? 3, box: this.actor?.box, radius: this.actor?.radius ?? 1, fill: this.look.fill }; }
   /** Correction of the framing for a tilt of `pitch` from the resting one: distance factor and shift. */
   #fit(pitch) {
     if (Math.abs(pitch) < 1e-4 || !this.rig.goal.fw) return null;
@@ -319,7 +342,8 @@ class Core {
 
   // ---------------------------------------------------------------- show
 
-  show(id, { mode = this.mode } = {}) {
+  show(id, { mode = this.mode, dir = 1 } = {}) {
+    this.dir = dir;
     const pizza = pizzaById(id);
     if (!pizza) throw new Error('unknown pizza: ' + id);
     if (this.wanted?.id === id) {
@@ -352,16 +376,23 @@ class Core {
     this.#clearFocus();
 
     const leave = () => { if (this.actor) this.clearAt = this.time + this.#retire(); };
-    if (!this.reduced) this.#recolour(pizza, 0.6); // shadows follow the page, which changes now
-    if (!this.reduced) leave(); // the peel comes at once and covers the loading of the next one
+    const swing = this.change === 'swing' && !box;
+    if (!this.reduced && !this.look.tint) this.#recolour(pizza, 0.6); // shadows follow the page, which changes now
+    if (!this.reduced && !swing) leave(); // the peel comes at once and covers the loading of the next one
     const loading = this.assets.bundle(pizza, box, (value) => { if (!stale()) this.emit('progress', { id: pizza.id, value }); });
+    if (swing && !this.reduced && this.actor) {
+      // Both pizzas ride the same tray: wait for the next one, unless it is long to come.
+      const slow = Symbol('slow');
+      const first = await Promise.race([loading.catch(() => null), new Promise((r) => setTimeout(r, 420, slow))]);
+      if (first === slow && !stale()) leave();
+    }
     const bundle = await loading;
     if (stale()) { bundle.release(); return 'interrupted'; }
 
     const actor = new PizzaActor(bundle, { maxInstances: this.low ? 24 : Infinity });
     actor.s.visible = 0;
     actor.addTo(this.scene);
-    try { await this.#warm(actor); } catch (e) { actor.dispose(); throw e; }
+    try { await this.#warm(actor); if (this.change === 'serve') await this.peelReady; if (this.tableReady) await this.tableReady; } catch (e) { actor.dispose(); throw e; }
     if (stale()) { actor.dispose(); return 'interrupted'; }
 
     if (this.reduced) return this.#crossfade(actor, mode);
@@ -371,7 +402,9 @@ class Core {
     const wait = Math.max(0, this.clearAt - this.time); // the previous pizza is still in the way
     const follows = this.clearAt > 0;
     this.reframe(follows ? 0.8 : 0);
-    const end = box ? this.#enterBox(actor, wait) : this.#enterTable(actor, wait, follows);
+    const end = box ? this.#enterBox(actor, wait)
+      : this.change === 'serve' && this.peel ? this.#enterServed(actor, wait)
+        : swing && follows ? this.#enterSwing(actor) : this.#enterTable(actor, wait, follows);
     return this.#finish(end, actor, run);
   }
 
@@ -443,6 +476,58 @@ class Core {
     });
   }
 
+  /** The peel brings the pizza, straight from the oven and fully garnished, sets it down and leaves. */
+  #enterServed(actor, wait) {
+    const { s } = actor; const { cine } = this.rig; const { fx, director, peel } = this; const p = peel.s;
+    const far = this.#offRight() + 1.5; const ux = Math.cos(PEEL_ANGLE); const uz = Math.sin(PEEL_ANGLE);
+    const come = 0.74; const down = 0.3; const go = come + down + 0.06; const pull = 0.52;
+    Object.assign(s, { x: far * ux, y: 0.17 + BLADE, z: far * uz, yaw: 0, tiltX: 0, tiltZ: 0, scale: 1, squash: 0, visible: 0, ground: 0.2, inBox: 0, rain: RAIN_END, explode: 0 });
+    return director.play('main', (tl) => {
+      tl.addLabel('in', wait)
+        .call(() => { peel.owner = actor; Object.assign(p, { visible: 1, away: far, y: 0.17, tilt: 0 }); s.visible = 1; this.#phase('base', actor); }, null, 'in')
+        .to(cine, { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0, duration: 0.6, ease: 'power2.inOut' }, 'in')
+        .to(fx, { side: 0, duration: 0.6 }, 0).to(fx, { steam: 0, duration: 0.3 }, 0)
+        .fromTo(p, { away: far }, { away: 0, duration: come, ease: 'power3.out', immediateRender: false }, 'in')
+        .to(s, { x: 0, z: 0, duration: come, ease: 'power3.out' }, 'in')
+        .fromTo(p, { y: 0.17 }, { y: 0, duration: down, ease: 'power2.inOut', immediateRender: false }, `in+=${come - 0.06}`)
+        .to(s, { y: BLADE, duration: down, ease: 'power2.inOut' }, `in+=${come - 0.06}`)
+        // the blade is drawn from under the pizza: a short tug, then it lies flat, far side first
+        .to(p, { away: far, duration: pull, ease: 'power2.in' }, `in+=${go}`)
+        .to(s, { x: 0.05 * ux, z: 0.05 * uz, duration: 0.16, ease: 'power2.out' }, `in+=${go}`)
+        .to(s, { tiltZ: 0.045, y: 0.03, duration: 0.16, ease: 'power1.in' }, `in+=${go + 0.14}`)
+        .to(s, { x: 0, z: 0, duration: 0.4, ease: 'power2.inOut' }, `in+=${go + 0.2}`)
+        .to(s, { tiltZ: 0, y: 0, duration: 0.12, ease: 'power2.in' }, `in+=${go + 0.3}`)
+        .to(s, { ground: 1, duration: 0.24 }, `in+=${go + 0.2}`)
+        .to(s, { squash: 0.045, duration: 0.05 }, `in+=${go + 0.42}`).to(s, { squash: 0, duration: 0.45, ease: 'elastic.out(1,0.45)' }, `in+=${go + 0.47}`)
+        .call(() => this.#phase('served', actor), null, `in+=${go + 0.26}`)
+        .call(() => { p.visible = 0; peel.owner = null; }, null, `in+=${go + pull + 0.01}`)
+        .call(() => this.#phase('steam', actor), null, `in+=${go + 0.3}`)
+        .to(fx, { steam: 1.25, duration: 1.2, ease: 'power2.inOut' }, `in+=${go + 0.3}`);
+    });
+  }
+
+  /** The tray: its radius, and the angle at which a pizza is out of the frame. */
+  #tray() {
+    const { view, goal } = this.rig; const out = 62 * DEG;
+    if (this.trayFor !== goal || !this.trayMemo) { this.trayFor = goal; this.trayMemo = { R: goal?.fw ? (offscreen(view, goal) + 1.3) / Math.sin(out) : 4, out }; }
+    return this.trayMemo;
+  }
+  #enterSwing(actor) {
+    const { s } = actor; const { cine } = this.rig; const { fx, director } = this;
+    // same start and same curve as the one that leaves: they are on the same tray
+    Object.assign(s, { y: 0, tiltX: 0, tiltZ: 0, scale: 1, squash: 0, visible: 1, ground: 1, inBox: 0, rain: RAIN_END, explode: 0, yaw: 0, turn: this.dir * this.#tray().out });
+    return director.play('main', (tl) => {
+      tl.call(() => this.#phase('base', actor), null, 0)
+        .to(cine, { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0, duration: 0.6, ease: 'power2.inOut' }, 0)
+        .to(fx, { side: 0, duration: 0.4 }, 0).to(fx, { steam: 0, duration: 0.2 }, 0)
+        .to(s, { turn: 0, duration: SWING, ease: 'back.out(1.15)' }, 0)
+        .call(() => this.#phase('served', actor), null, SWING * 0.42)
+        .to(fx, { steam: 1.1, duration: 1.1, ease: 'power2.inOut' }, SWING);
+    });
+  }
+  /** The visitor holds the tray: f = share of a step, negative or positive. */
+  setLean(f) { this.leanTo = this.reduced ? 0 : clamp(f, -1, 1) * 0.3; this.calm = 0; }
+
   #steamDown() {
     this.director.play('steam', (tl) => tl.to(this.fx, { steam: 0.6, duration: 3.5, ease: 'sine.inOut' }));
   }
@@ -463,7 +548,7 @@ class Core {
     const reveal = this.#reveal(actor.box);
     Object.assign(s, {
       boxVisible: 1, boxX: this.#offX(reveal), boxY: 0, boxZ: 0.2, boxYaw: 2.5, lid: 0, lidFlex: 0,
-      visible: 0, x: 0, y: 3.6, z: 0, yaw: -4.6, tiltX: 0.3, tiltZ: 0.1, scale: 0.97, squash: 0, ground: 1, inBox: 1, rain: RAIN_START, explode: 0,
+      visible: 0, x: 0, y: 3.6, z: 0, yaw: -4.6, tiltX: 0.3, tiltZ: 0.1, scale: 0.97, squash: 0, ground: 1, inBox: 1, rain: this.garnished ? RAIN_END : RAIN_START, explode: 0,
     });
     this.#rain(actor, wait + hit - 0.5);
     return director.play('main', (tl) => {
@@ -522,13 +607,16 @@ class Core {
     // Never more pizzas in flight than the ground shader can shade.
     for (const old of this.leaving) { if (this.leaving.size < Ground.MAX) break; this.#gone(old); }
     this.#phase('exit', a);
-    const peel = !boxed && s.y <= 0.25 && this.peel && !this.peel.owner ? this.peel : null;
+    const peel = !boxed && s.y <= 0.25 && this.peel && (!this.peel.owner || this.peel.owner === a) ? this.peel : null;
     if (peel) peel.owner = a;
+    const swing = this.change === 'swing' && !boxed; const { dir } = this;
     this.director.play('steam', (tl) => tl.to(this.fx, { steam: 0, duration: 0.22 }));
     this.director.play('exit' + a.uid, (tl) => {
       if (s.rain < RAIN_END) tl.to(s, { rain: Math.min(RAIN_END, s.rain + 0.7), duration: 0.45, ease: 'none' }, 0);
       if (s.explode) tl.to(s, { explode: 0, duration: 0.2, ease: 'power2.in' }, 0);
-      if (!boxed && s.y > 0.25) {
+      if (swing) {
+        tl.to(s, { turn: -dir * this.#tray().out, duration: SWING * 0.86, ease: 'power3.out' }, 0);
+      } else if (!boxed && s.y > 0.25) {
         // caught in mid-air by the next choice: it goes back where it came from
         tl.to(s, { y: 3.2, z: -2.2, duration: 0.34, ease: 'power2.in' }, 0)
           .to(s, { tiltX: 0.5, squash: 0, duration: 0.34, ease: 'power1.in' }, 0);
@@ -550,7 +638,7 @@ class Core {
           .to(s, { boxYaw: s.boxYaw + 0.5, yaw: s.yaw + 0.5, duration: 0.42, ease: 'power1.in' }, 0.18);
       }
     }).then(() => this.#gone(a));
-    return boxed ? 0.42 : peel ? 0.74 : 0.3; // when the next one may enter
+    return boxed ? 0.42 : swing ? 0 : peel ? (this.change === 'serve' ? peel.left : 0.74) : 0.3; // when the next one may enter
   }
 
   /** The peel slides under the pizza, takes its weight, then pulls it out to the right. */
@@ -558,7 +646,14 @@ class Core {
     const far = this.#offRight() + 1.5; // blade and pizza out of the frame
     const under = 0.48; const pull = 0.5; const go = 0.54;
     const p = peel.s; const ux = Math.cos(PEEL_ANGLE); const uz = Math.sin(PEEL_ANGLE);
-    Object.assign(p, { visible: 1, away: far, y: 0, tilt: 0 });
+    if (p.visible && Math.abs(s.y - p.y - BLADE) < 0.02 && Math.hypot(s.x - peel.x, s.z - peel.z) < 0.2) {
+      // still on the blade that was bringing it: it simply goes back
+      const back = 0.42; peel.left = back + 0.02;
+      tl.to(p, { away: far, duration: back, ease: 'power2.in' }, 0).to(s, { x: far * ux, z: far * uz, duration: back, ease: 'power2.in' }, 0);
+      return;
+    }
+    if (!p.visible) Object.assign(p, { visible: 1, away: far, y: 0, tilt: 0 });
+    peel.left = go + pull + 0.02;
     tl.to(p, { away: 0, duration: under, ease: 'power1.out' }, 0)
       // the edge catches the crust, pushes it a little and lifts it, near side first
       .to(s, { x: -0.07 * ux, z: -0.07 * uz, duration: 0.2, ease: 'power2.out' }, under - 0.22)
@@ -602,10 +697,10 @@ class Core {
 
   async #transfer(actor, mode, run) {
     if (mode === 'box' && !actor.box) {
-      const prop = await this.assets.take('prop:box');
+      const prop = await this.assets.take(this.assets.boxKey);
       const release = actor.bundle.release;
-      actor.bundle.release = () => { release(); this.assets.drop('prop:box'); };
-      if (actor.disposed) { this.assets.drop('prop:box'); return 'interrupted'; }
+      actor.bundle.release = () => { release(); this.assets.drop(this.assets.boxKey); };
+      if (actor.disposed) { this.assets.drop(this.assets.boxKey); return 'interrupted'; }
       actor.attachBox(prop);
       if (actor.box.group.parent !== this.scene) this.scene.add(actor.box.group);
       if (run !== this.run) return 'interrupted';
@@ -613,6 +708,12 @@ class Core {
     this.mode = mode; this.calm = 0;
     this.resetView();
     this.director.stop('main');
+    if (this.peel?.owner === actor) { // it was still being served: the empty peel leaves
+      const { peel } = this;
+      this.director.play('peel', (tl) => tl.to(peel.s, { away: this.#offRight() + 1.5, duration: 0.4, ease: 'power2.in' }))
+        .then(() => { if (peel.owner === actor) { peel.owner = null; peel.s.visible = 0; } });
+    }
+    if (actor.s.turn) this.director.play('turn', (tl) => tl.to(actor.s, { turn: 0, duration: 0.4, ease: 'power2.out' }));
     const front = Math.round(this.yaw / TAU) * TAU + (mode === 'box' ? BOX_FRONT : 0);
     this.director.play('yaw', (tl) => tl.to(this, { yaw: front, duration: 0.9, ease: 'power2.inOut' }));
     this.yawVel = 0;
@@ -693,7 +794,7 @@ class Core {
     this.fx.fade = 0; this.actor = actor;
     Object.assign(actor.s, { visible: 1, y: 0, rain: RAIN_END, inBox: box ? 1 : 0, boxVisible: box ? 1 : 0, lid: LID_OPEN, explode: this.exploded ? 1 : 0 });
     this.yaw = box ? BOX_FRONT : 0; this.fx.side = box ? 1 : 0;
-    this.tint.set(actor.pizza.colors.stage);
+    this.tint.set(this.look.tint ?? actor.pizza.colors.stage);
     this.reframe(0);
     const how = await this.director.play('fade', (tl) => tl.to(this.fx, { fade: 1, duration: 0.35, ease: 'none' }));
     if (run !== this.run) return 'interrupted';
@@ -796,7 +897,7 @@ class Core {
     for (const a of [this.actor, ...this.leaving]) a?.dispose();
     this.actor = null; this.leaving.clear();
     this.assets.dispose();
-    this.peel?.dispose();
+    this.peel?.dispose(); this.table?.dispose();
     for (const f of [this.ground, this.steam, this.flour, this.fade, this.light]) f.dispose();
     this.noise.dispose();
     this.renderer.dispose();

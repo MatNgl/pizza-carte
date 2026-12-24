@@ -22,7 +22,7 @@ import { PIZZAS, pizzaById } from './src/data/pizzas.js';
 const q = new URLSearchParams(location.search);
 const manual = q.has('manual');
 if (q.has('bare')) document.body.classList.add('bare');
-const stage = createPizzaStage(document.getElementById('c'), { quality: q.get('quality') ?? 'auto', reducedMotion: q.has('reduced'), manual });
+const stage = createPizzaStage(document.getElementById('c'), { quality: q.get('quality') ?? 'auto', reducedMotion: q.has('reduced'), manual, change: q.get('change') ?? undefined, props: JSON.parse(q.get('props') ?? '{}'), look: JSON.parse(q.get('look') ?? '{}') });
 const log = [];
 for (const e of ['progress', 'phase', 'settled', 'hover', 'error', 'restored']) stage.on(e, (p) => { log.push([e, p]); if (e !== 'progress') document.getElementById('hud').textContent = e + ' ' + JSON.stringify(p); });
 const ins = q.get('insets')?.split(',').map(Number);

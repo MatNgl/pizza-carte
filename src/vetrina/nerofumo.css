@@ -1,0 +1,42 @@
+/* Nerofumo : le noir de fumée. Une seule source de lumière, une seule encre ; toute la couleur vient de la pizza. */
+:root { --ground: #0b0a09; --ink: #e9e3d8; --dim: #a29b90; --hair: #37332e; --display: 'Forum', 'Times New Roman', serif; --text: 'Hanken Grotesk Variable', system-ui, sans-serif; }
+.ground { background: radial-gradient(ellipse 62% 40% at var(--free-x, 50%) calc(var(--free-y, 38%) + 3vh), #35302a 0, #231f1b 38%, #14110f 68%, transparent 100%); opacity: 0; transition: opacity 1.4s; }
+.is-open .ground { opacity: 1; } .is-serving .ground { opacity: .45; transition-duration: .5s; }
+.brand__name { font: 400 19px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; }
+.back { font-size: 13px; color: var(--dim); } .back:hover { color: var(--ink); }
+.grip i { height: 1px; width: 52px; background: var(--dim); }
+.sheet { background: linear-gradient(transparent, rgb(11 10 9 / .86) 46px); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); -webkit-mask: linear-gradient(transparent, #000 46px); mask: linear-gradient(transparent, #000 46px); }
+.sheet::after { content: ''; position: absolute; inset: 0; background: var(--ground); opacity: var(--up); }
+
+.dish { text-align: center; }
+.dish__name { font: 400 clamp(33px, 9.6vw, 44px)/1.1 var(--display); text-transform: uppercase; } .dish__fit { letter-spacing: .09em; margin-right: -.09em; }
+.ltr { opacity: 0; filter: blur(6px); transition: opacity .2s, filter .2s; }
+.is-on .ltr { opacity: 1; filter: none; transition: opacity .9s calc(var(--n) * 45ms), filter .9s calc(var(--n) * 45ms); }
+.dish__rule { display: block; width: 64px; height: 1px; margin: 9px auto 10px; background: var(--dim); transform: scaleX(0); transition: transform .2s; } .is-on .dish__rule { transform: none; transition: transform .9s .45s cubic-bezier(.2,.8,.2,1); }
+.dish__price { font: 400 23px/1.2 var(--display); margin-top: 3px; opacity: 0; transition: opacity .2s; } .is-on .dish__price { opacity: 1; transition: opacity .8s .5s; }
+.dish .ings { font-size: 15px; line-height: 1.45; color: #c9c2b6; } .dish .ings li { opacity: 0; transition: opacity .2s; } .is-on .ings li { opacity: 1; transition: opacity .7s calc(.65s + var(--n) * 90ms); }
+
+html:not(.is-wide) .dish__rule { display: none; } html:not(.is-wide) .dish__price { margin: 4px 0 9px; } html:not(.is-wide) .strip { justify-content: center; }
+.tool { font-size: 14px; color: var(--dim); text-underline-offset: .35em; text-decoration: underline; text-decoration-color: var(--hair); text-decoration-thickness: 1px; } .tool:hover { color: var(--ink); }
+.mode__btn { font-size: 15px; color: var(--dim); transition: color .3s; } .mode__btn span { padding: 6px 2px; border-bottom: 1px solid transparent; transition: border-color .3s; } .mode__btn[aria-checked="true"] { color: var(--ink); } .mode__btn[aria-checked="true"] span { border-color: currentColor; }
+.step { color: var(--dim); }
+
+.row { border-top: 1px solid var(--hair); } .row:first-child { border: 0; }
+.row__btn { padding: 11px 0 12px; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 1px 16px; align-items: baseline; color: var(--dim); transition: color .3s; }
+.row__name { font: 400 22px/1.15 var(--display); letter-spacing: .07em; text-transform: uppercase; } .row__lead { display: none; } .row__price { font: 400 19px/1.15 var(--display); }
+.row__line { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.35; } .row.is-on .row__btn, .row__btn:hover { color: var(--ink); }
+.menu__foot { padding-top: 14px; font-size: 13px; color: var(--dim); border-top: 1px solid var(--hair); }
+
+/* grand écran : la carte à gauche, la pizza au centre, sa présentation à droite */
+.is-wide { --side: clamp(210px, 23vw, 380px); --gut: clamp(20px, 2.8vw, 52px); }
+.is-wide .brand { padding-top: clamp(10px, 2.4vh, 26px); }
+.is-wide .brand__name { font-size: clamp(19px, 1.9vw, 28px); }
+.is-wide .menu { position: fixed; z-index: 2; left: 0; top: 0; bottom: 0; width: var(--side); padding: clamp(64px, 11vh, 110px) 0 clamp(14px, 3vh, 30px) var(--gut); display: grid; align-items: center; }
+.is-wide .menu__scroll { max-height: 100%; } .is-wide .row { border: 0; } .is-wide .row__btn { display: block; padding: clamp(6px, 1.25vh, 14px) 0; } .is-wide .row__line, .is-wide .menu .row__price { display: none; }
+.is-wide .row__name { font-size: clamp(15px, 1.5vw, 22px); } .is-wide .row.is-on .row__name { border-bottom: 1px solid var(--dim); padding-bottom: 4px; } .is-wide .menu__foot { border: 0; font-size: 12.5px; max-width: 24ch; }
+.is-wide .info { position: fixed; z-index: 2; right: 0; top: 50%; width: var(--side); padding-right: var(--gut); transform: translateY(-58%); }
+.is-wide .dish { text-align: left; } .is-wide .dish__name { font-size: clamp(26px, 3vw, 52px); } .is-wide .dish__fit { white-space: normal; } .is-wide .dish__price { font-size: clamp(24px, 2.2vw, 36px); margin-top: 8px; display: block; }
+.is-wide .dish__rule { margin: 20px 0; transform-origin: 0 50%; } .is-wide .ings li { display: block; } .is-wide .dish .ings { font-size: clamp(14px, 1.15vw, 18px); line-height: 1.75; }
+.is-wide .com { display: none; } .is-wide .tool { padding: 0; }
+.is-wide .strip { position: fixed; z-index: 2; right: var(--gut); bottom: clamp(56px, 9vh, 84px); width: calc(var(--side) - var(--gut)); }
+.is-wide .card { position: fixed; z-index: 2; right: var(--gut); bottom: clamp(12px, 3vh, 30px); width: calc(var(--side) - var(--gut)); } .is-wide .card .step { display: none; } .is-wide .mode { gap: 22px; } .is-wide .mode__btn { flex: none; }

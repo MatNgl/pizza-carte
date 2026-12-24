@@ -1,11 +1,12 @@
 """Wooden pizza peel (props/peel.glb): laminated maple blade with two cherry strips, thin rounded front, long flat handle.
 Blade centred on the origin (a pizza of radius 1 sits there), handle along +X, underside on the ground at 0.
-/home/user/bl/venv/bin/python blender/peel.py"""
+/home/user/bl/venv/bin/python blender/peel.py [noir]   (noir: smoked walnut for the style « Nerofumo » -> props/peel_noir.glb)"""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from deli_lib import *
 
 W, H = 2048, 1024
+NOIR = 'noir' in sys.argv[1:]
 D = H / 2.36                                   # texels per unit on the blade
 X0, XB = -1.27, 1.72                           # texture start, end of the blade part
 XE = 5.35                                      # end of the handle
@@ -86,8 +87,8 @@ def paint(poly):
     late = sstep(.15, .90, f) * sstep(1., .93, f)                     # soft early wood, crisp late-wood line
     amp = .55 + .45 * np.sin(np.floor(ph) * 12.9898) ** 2
     pores = sstep(.30, .52, fbm(X * 5 + off, Y * 170, 0, 1, 2, 31))
-    A = mix(rgb('#e3c08c'), rgb('#c9985f'), np.clip(.42 + .30 * hue + .55 * lo + .35 * md, 0, 1))
-    B = mix(rgb('#a4623f'), rgb('#7d4227'), np.clip(.45 + .8 * lo + .4 * md, 0, 1))
+    A = mix(rgb('#7b5b43' if NOIR else '#e3c08c'), rgb('#4d3526' if NOIR else '#c9985f'), np.clip(.42 + .30 * hue + .55 * lo + .35 * md, 0, 1))
+    B = mix(rgb('#33241b' if NOIR else '#a4623f'), rgb('#1f1511' if NOIR else '#7d4227'), np.clip(.45 + .8 * lo + .4 * md, 0, 1))
     c = lin(mix(A, B, red.astype(float)))
     c = mix(c, c * lin(rgb('#c08a5e')) * 1.35, late * amp * .62)
     c = c * (1 + .20 * fib + .12 * fib2)[..., None]; c = mix(c, c * .45, pores * .32)
@@ -112,9 +113,9 @@ def paint(poly):
     R = np.hypot(X, Y); zone = sstep(1.25, .75, R) * .6 + sstep(.2, .9, fbm(X * 1.2, Y * 3.5, 0, 1, 4, 61) * 2 + .15) * sstep(1.35, .95, R)
     film = zone * np.clip(.25 + 1.4 * fbm(X * 9, Y * 34, 0, 1, 3, 63) + .5 * pores + .8 * cut, 0, 1)
     gr = sstep(.40, .56, fbm(X * 60, Y * 60, 0, 1, 2, 67) + .13 * zone) * sstep(1.4, 1., R)
-    fl = np.clip(film * .42 + gr * .75, 0, .85); c = mix(c, lin(rgb('#f1e6d2')), fl); hgt += .0012 * gr
+    fl = np.clip(film * .42 + gr * .75, 0, .85) * (.30 if NOIR else 1); c = mix(c, lin(rgb('#f1e6d2')), fl); hgt += .0012 * gr
     # worn, paler arris
-    ar = sstep(.030, .006, d) * (1 - np.clip(burn * 1.4, 0, 1)); c = mix(c, lin(rgb('#d9b07c')), ar * .35)
+    ar = sstep(.030, .006, d) * (1 - np.clip(burn * 1.4, 0, 1)); c = mix(c, lin(rgb('#8a6a50' if NOIR else '#d9b07c')), ar * .35)
     rough = np.clip(.56 - .08 * late + .10 * fib + .24 * fl - .08 * pat + .15 * burn, .34, 1)
     # x pitch differs on the handle: convert slopes texel by texel
     gy, gx = np.gradient(hgt); sx = np.where(px < (XB - X0) * D, D, DH)[None]
@@ -127,7 +128,8 @@ def paint(poly):
 if __name__ == '__main__':
     poly, rim = outline()
     m = mesh(poly, rim); tex = paint(poly)
-    reset(); mat = make_material('peel', tex, specular=.4)
-    export_glb('peel', [to_obj('peel', m, mat)])
-    compress('peel', f'{REPO}/public/models/props/peel.glb', 330, 2048, 80)
+    name = 'peel_noir' if NOIR else 'peel'
+    reset(); mat = make_material(name, tex, specular=.4)
+    export_glb(name, [to_obj(name, m, mat)])
+    compress(name, f'{REPO}/public/models/props/{name}.glb', 330, 2048, 80)
     print('tris', len(m.F), 'z', m.V[:, 2].min(), m.V[:, 2].max(), 'x', m.V[:, 0].min(), m.V[:, 0].max())

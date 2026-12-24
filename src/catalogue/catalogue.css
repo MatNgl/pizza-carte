@@ -1,0 +1,19 @@
+/* Le catalogue : une bande par style, chacune déjà dans ses couleurs et sa typographie. */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #0b0a09; -webkit-text-size-adjust: 100%; } body { -webkit-tap-highlight-color: transparent; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+main { height: 100%; }
+nav { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.band { --d: clamp(230px, 62vw, 78vh); position: relative; flex: 1 1 0; min-height: 128px; overflow: hidden; display: flex; align-items: center; padding: 0 clamp(20px, 5vw, 88px); text-decoration: none; isolation: isolate;
+  transition: flex-grow .56s cubic-bezier(.6,0,.2,1), min-height .56s cubic-bezier(.6,0,.2,1), opacity .4s; }
+.band b { position: relative; z-index: 1; font-weight: 400; white-space: nowrap; }
+.band img { position: absolute; z-index: 0; width: var(--d); height: var(--d); top: calc(50% - var(--d) / 2); right: calc(var(--d) * -.19); filter: drop-shadow(-6px 12px 14px rgb(0 0 0 / .34)); transition: transform 1s cubic-bezier(.2,.8,.2,1); transform: translateX(46%) rotate(70deg); }
+.is-on .band img { transform: none; } .is-on .band:nth-child(2) img { transition-delay: .07s; } .is-on .band:nth-child(3) img { transition-delay: .14s; } .is-on .band:nth-child(4) img { transition-delay: .21s; }
+@media (hover: hover) { .is-on .band:hover img { transform: rotate(-14deg) scale(1.03); transition-delay: 0s; } }
+.band:focus-visible { outline: 3px solid #fff; outline-offset: -7px; }
+.is-leaving .band { flex-grow: .0001; min-height: 0; } .is-leaving .band.is-chosen { flex-grow: 1; } .is-leaving .is-chosen b { opacity: 0; transition: opacity .3s .1s; }
+.is-on .is-leaving .is-chosen img { transform: translateX(-12%) rotate(-40deg) scale(1.12); transition-duration: .7s; transition-delay: 0s; }
+
+.brace { background: #B8321F; color: #F2E0C6; } .brace b { font: 800 clamp(34px, 11vw, 132px)/.86 'Anybody Variable', sans-serif; font-stretch: 112%; letter-spacing: -.02em; }
+.nero { background: radial-gradient(ellipse 60% 120% at 82% 55%, #3a342e, #16130f 55%, #0b0a09 80%); color: #e9e3d8; } .nero b { font: 400 clamp(23px, 7.1vw, 78px)/1 'Forum', serif; letter-spacing: .09em; text-transform: uppercase; }
+@media (prefers-reduced-motion: reduce) { .band, .band img { transition: none; } .band img { transform: none; } }

@@ -71,7 +71,8 @@ ol, ul { list-style: none; }
 .front > * { pointer-events: auto; }
 .front-old, .front-old * { pointer-events: none !important; }
 
-.brand { display: flex; align-items: center; }
+.brand { display: flex; align-items: center; justify-content: space-between; }
+.brand__back { order: 2; font-size: 14px; font-weight: 600; line-height: 44px; padding-left: 16px; text-underline-offset: .28em; }
 .brand::after { content: ''; height: 44px; }
 .brand__name { font: 800 24px/1 var(--display); font-stretch: 116%; letter-spacing: -.01em; white-space: nowrap; }
 

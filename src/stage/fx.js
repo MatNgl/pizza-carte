@@ -35,12 +35,13 @@ export class Ground {
       uHalf: { value: new THREE.Vector3(1.1, 1.1, 0.3) },
       uPeel: { value: new THREE.Vector4(0, 0, 0, 0) },     // x z yaw strength
       uPeelY: { value: 0 },
+      uEdge: { value: 99 },                                // radius of the table: nothing is cast beyond
     };
     this.material = new THREE.ShaderMaterial({
       ...PREMUL, transparent: false, uniforms: this.u, // drawn first: a tilted pizza dipping under the table must not be shaded
       vertexShader: 'varying vec2 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xz; gl_Position=projectionMatrix*viewMatrix*p; }',
       fragmentShader: /* glsl */`
-        uniform vec3 uTint; uniform vec2 uL; uniform vec4 uDisc[${M}]; uniform float uRad[${M}]; uniform vec4 uBox[${M}]; uniform vec3 uHalf; uniform vec4 uPeel; uniform float uPeelY; varying vec2 w;
+        uniform vec3 uTint; uniform vec2 uL; uniform vec4 uDisc[${M}]; uniform float uRad[${M}]; uniform vec4 uBox[${M}]; uniform vec3 uHalf; uniform vec4 uPeel; uniform float uPeelY; uniform float uEdge; varying vec2 w;
         float soft(float d,float r){ return 1.-smoothstep(-r,r,d); }
         float boxd(vec2 p){ vec2 q=abs(p)-uHalf.xy+.03; return length(max(q,0.))+min(max(q.x,q.y),0.)-.03; }
         float peeld(vec2 q){ vec2 a=abs(q-vec2(-.12,0.))-vec2(1.1,1.12)+.55; vec2 h=abs(q-vec2(3.3,0.))-vec2(2.03,.17);
@@ -71,7 +72,7 @@ export class Ground {
               keep*=1.-b.w*(1.-(1.-direct*.5)*(1.-exp(-max(e,0.)*11.)*.5)*(1.-soft(e,.6)*.24));
             }
           }
-          float a=(1.-keep)*(1.-smoothstep(3.,5.5,length(w)));
+          float a=(1.-keep)*(1.-smoothstep(3.,5.5,length(w)))*(1.-smoothstep(uEdge-.012,uEdge,length(w)));
           a+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.007*step(.002,a); // no banding on flat colours
           a=max(a,0.); gl_FragColor=vec4(uTint*a,a);
         }`,

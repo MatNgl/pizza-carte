@@ -8,6 +8,7 @@ import { clamp, h, lerp, priceOf } from './format.js';
 import { emWidth, fitWdth, stretch, WMIN } from './dough.js';
 import { createIngredients } from './controls.js';
 import { createPrice } from './price.js';
+import { around, loop } from './loop.js';
 
 const FAT = 800;
 const arrow = (dir) => {
@@ -17,9 +18,6 @@ const arrow = (dir) => {
   return s;
 };
 
-const N = PIZZAS.length;
-export const loop = (i) => ((i % N) + N) % N;
-const around = (d) => { const v = loop(d); return v > N / 2 ? v - N : v; };
 
 export function createCard({ onStep, reduced }) {
   const prev = h('button', { type: 'button', class: 'step', 'aria-label': 'Pizza précédente', onclick: () => onStep(-1) }, arrow(-1));

@@ -9,7 +9,13 @@
   },
   "dependencies": {
     "@fontsource-variable/anybody": "^5.3.1",
+    "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/josefin-sans": "^5.3.1",
+    "@fontsource/bagel-fat-one": "^5.3.1",
+    "@fontsource/forum": "^5.3.1",
+    "@fontsource/limelight": "^5.3.1",
     "gsap": "^3.15.1",
     "lenis": "^1.3.32",
     "three": "^0.188.0"

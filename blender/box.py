@@ -1,5 +1,5 @@
 """Takeaway pizza box -> public/models/props/box.glb, nodes box_base and box_lid.
-python box.py   (artwork from box_art.mjs). Blender: front = -Y, so the front is +Z in glTF."""
+python box.py [nerofumo|corso|giro]   (artwork from box_art.mjs, or box_art_styles.mjs -> box_<style>.glb). Blender: front = -Y, so the front is +Z in glTF."""
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from deli_lib import *
@@ -9,6 +9,12 @@ W = 1.075           # inner half width
 H = .300 + 2 * T    # top of the walls: lid underside is .300 above the floor board
 RC = .16            # front corner radius (plan)
 RES = 2048
+STYLE = next((a for a in sys.argv[1:] if not a.startswith('-')), None)
+# per style: outside board, inside board (base, dark, light), worn edge, ink (two tones), print height of ink over board
+LOOK = {None: dict(out=('#b07f4b', '#92642f', '#c9995f'), ins=('#bd9160', '#a57743', '#d3ab78'), edge='#d3ae7e', ink=('#7c1d10', '#6a150b')),
+        'nerofumo': dict(out=('#1d1b1a', '#151313', '#292624'), ins=('#242120', '#1a1817', '#302c2a'), edge='#4b443e', ink=('#d8cbb2', '#c7b99e')),
+        'corso': dict(out=('#ece4d2', '#e0d6c0', '#f5efe1'), ins=('#e6dcc8', '#d8ccb4', '#efe7d6'), edge='#f7f1e4', ink=('#154636', '#103a2c')),
+        'giro': dict(out=('#b9a2ea', '#a98fe0', '#c8b5f1'), ins=('#c9b8f0', '#b8a3e6', '#d6c8f5'), edge='#ddd0f8', ink=('#3d0f22', '#310a1a'))}[STYLE]
 PXT = 1024          # px of the lid artwork zone per 2.2 units, see zones
 YH = W + T * .5     # hinge line (Blender y), at height ZH
 ZH = H - T * .5
@@ -174,12 +180,12 @@ def kraft(w, h, seed, base, dark, light, f=1.):
 TAU_F = 2 * math.pi * 560 / 24
 
 def textures():
-    art = f'{WORK}/box_art.png'; subprocess.run(['node', REPO + '/blender/box_art.mjs', art, '2360'], check=True, cwd=REPO)
+    art = f'{WORK}/box_art.png'; subprocess.run(['node', REPO + '/blender/box_art.mjs', art, '2360'] if not STYLE else ['node', REPO + '/blender/box_art_styles.mjs', STYLE, art, '2360'], check=True, cwd=REPO)
     C = np.zeros((RES, RES, 3)) + rgb('#a87846'); Hm = np.zeros((RES, RES)); R = np.full((RES, RES), .82)
     def put(z, c, h, r):
         x, y, w, hh = Z[z]; p = 6; c = np.pad(c, ((p, p), (p, p), (0, 0)), 'edge'); h = np.pad(h, p, 'edge'); h = h if h.shape == (hh + 2 * p, w + 2 * p) else np.pad(np.broadcast_to(h[p:-p, p:-p], (hh, w)), p, 'edge'); r = np.pad(np.broadcast_to(r, (hh, w)), p, 'edge')
         C[y - p:y + hh + p, x - p:x + w + p] = c; Hm[y - p:y + hh + p, x - p:x + w + p] = h; R[y - p:y + hh + p, x - p:x + w + p] = r
-    out, ins = ('#b07f4b', '#92642f', '#c9995f'), ('#bd9160', '#a57743', '#d3ab78')
+    out, ins = LOOK['out'], LOOK['ins']
     # lid + print
     x, y, w, h = Z['lid']; c, hm = kraft(w, h, 11, *out); a = np.asarray(Image.open(art).convert('L').resize((int(w * .915),) * 2, Image.LANCZOS)).astype(float)[::-1] / 255
     ink = np.zeros((h, w)); m = (w - a.shape[0]) // 2; ink[m:m + a.shape[0], m:m + a.shape[1]] = 1 - a
@@ -189,12 +195,12 @@ def textures():
     edge = np.clip(ink - ndi.gaussian_filter(ink, 3.0), 0, 1); mot = fbm(X, Y, 0, 9, 4, 21); r = np.random.default_rng(4); salt = ndi.gaussian_filter(r.random((h, w)), .8); salt = (salt - salt.mean()) / salt.std()
     fluteband = .5 + .5 * np.sin(X / 2.2 * w / 24 * 2 * math.pi)
     cov = np.clip(.90 + .10 * mot - .30 * sstep(1.5, 2.9, salt + 1.3 * mot) - .05 * fluteband + .10 * edge, 0, .97)
-    inkc = mix(rgb('#7c1d10'), rgb('#6a150b'), np.clip(.5 + mot, 0, 1)); c = mix(c, c * inkc * 1.15 * .35 + inkc * .72, ink * cov); hm = hm - .0012 * ndi.gaussian_filter(ink, 1.2)
-    er = np.minimum(np.minimum(X, 2.2 - X), np.minimum(Y, 2.2 - Y)); scuff = sstep(.055, .0, er - .025 + .05 * fbm(X, Y, 0, 12, 3, 23)); c = mix(c, rgb('#d3ae7e'), .5 * scuff)
+    inkc = mix(rgb(LOOK['ink'][0]), rgb(LOOK['ink'][1]), np.clip(.5 + mot, 0, 1)); c = mix(c, c * inkc * 1.15 * .35 + inkc * .72, ink * cov); hm = hm - .0012 * ndi.gaussian_filter(ink, 1.2)
+    er = np.minimum(np.minimum(X, 2.2 - X), np.minimum(Y, 2.2 - Y)); scuff = sstep(.055, .0, er - .025 + .05 * fbm(X, Y, 0, 12, 3, 23)); c = mix(c, rgb(LOOK['edge']), .5 * scuff)
     grease = sstep(.33, .5, fbm(X, Y, 0, 2.6, 2, 27)); c = c * (1 - .10 * grease[..., None]); put('lid', c, hm, np.clip(.86 - .16 * ink * cov, 0, 1))
     for z, sd, pal in (('inlid', 31, ins), ('floor', 32, out), ('wall', 33, out), ('inwall', 34, ins), ('flap', 35, out)):
         x, y, w, h = Z[z]; c, hm = kraft(w, h, sd, *pal)
-        if z in ('wall', 'flap'): v = np.linspace(0, 1, h)[:, None]; e = sstep(.10, 0, np.minimum(v, 1 - v) + .06 * fbm(np.arange(w) / 90, np.arange(h)[:, None] / 90, 0, 1, 3, sd + 9)); c = mix(c, rgb('#d3ae7e'), .5 * e)
+        if z in ('wall', 'flap'): v = np.linspace(0, 1, h)[:, None]; e = sstep(.10, 0, np.minimum(v, 1 - v) + .06 * fbm(np.arange(w) / 90, np.arange(h)[:, None] / 90, 0, 1, 3, sd + 9)); c = mix(c, rgb(LOOK['edge']), .5 * e)
         put(z, c, hm, .85)
     # grease-proof paper
     x, y, w, h = Z['paper']; X, Y = np.meshgrid(np.arange(w) / w * 2.1, np.arange(h) / h * 2.1); g = fbm(X, Y, 0, 4, 4, 41); np.ones_like(g)
@@ -217,10 +223,10 @@ def obj(name, V, F, U, N, mat, z=None):
     o = to_obj(name, M(V, F, U[F]), mat); o.data.normals_split_custom_set(N[F].reshape(-1, 3).tolist()); return o
 
 def main():
-    t0 = time.time(); reset(); base, lid = build_base(), build_lid(); tex = textures(); m = make_material('box', tex, specular=.35)
+    t0 = time.time(); reset(); base, lid = build_base(), build_lid(); tex = textures(); n = 'box' + (f'_{STYLE}' if STYLE else ''); m = make_material(n, tex, specular=.35)
     a = obj('box_base', *base, m); b = obj('box_lid', *lid, m); b.location = (0, YH, ZH)
     for o in (a, b): V = np.array([v.co for v in o.data.vertices]); print(' ', o.name, len(o.data.polygons), 'tris', V.min(0).round(3), V.max(0).round(3))
-    export_glb('box', [a, b]); dst = REPO + '/public/models/props/box.glb'; os.makedirs(os.path.dirname(dst), exist_ok=True)
-    compress('box', dst, 495, RES, 84); print(f'box done in {time.time() - t0:.0f}s')
+    export_glb(n, [a, b]); dst = REPO + f'/public/models/props/{n}.glb'; os.makedirs(os.path.dirname(dst), exist_ok=True)
+    compress(n, dst, 495, RES, 84); print(f'box done in {time.time() - t0:.0f}s')
 
 if __name__ == '__main__': main()

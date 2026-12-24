@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { existsSync } from 'node:fs';
 
 const page = (f) => resolve(import.meta.dirname, f);
-const pages = { carte: 'index.html', restaurant: 'restaurant.html', avancement: 'avancement.html' };
+const pages = { carte: 'index.html', restaurant: 'restaurant.html', avancement: 'avancement.html', brace: 'brace-viva.html', nerofumo: 'nerofumo.html', corso: 'corso.html', giro: 'giro.html' };
 
 // base relative : le site fonctionne sous https://<user>.github.io/<repo>/
 export default defineConfig({

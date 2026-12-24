@@ -289,7 +289,7 @@ def make_material(name, tex, clearcoat=0., cc_rough=.1, sheen=None, specular=.5,
     ims = {}
     ims['base'] = np_image(name + '_color', tex['base'])
     ims['normal'] = np_image(name + '_normal', tex['normal'] * .5 + .5, False)
-    r = np.clip(tex['rough'], .02, 1); orm = np.stack([np.ones_like(r), r, np.zeros_like(r)], -1)
+    r = np.clip(tex['rough'], .02, 1); orm = np.stack([np.ones_like(r), r, tex.get('metal', np.zeros_like(r))], -1)
     ims['orm'] = np_image(name + '_orm', orm, False)
     for k, im in ims.items():
         im.filepath_raw = f'{WORK}/{name}_{k}.png'; im.file_format = 'PNG'; im.save()

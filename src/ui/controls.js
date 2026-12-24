@@ -4,7 +4,8 @@ import { RESTAURANT } from '../data/pizzas.js';
 
 export function createBrand() {
   return h('header', { class: 'brand' },
-    h('h1', { class: 'brand__name' }, RESTAURANT.name, h('span', { class: 'vh' }, ', la carte')));
+    h('h1', { class: 'brand__name' }, RESTAURANT.name, h('span', { class: 'vh' }, ', la carte')),
+    h('a', { class: 'brand__back', href: './index.html', 'aria-label': 'Tous les styles' }, 'Styles'));
 }
 
 // lien provisoire, à retirer quand le chantier sera fini

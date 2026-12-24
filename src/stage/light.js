@@ -3,17 +3,17 @@
 import * as THREE from 'three';
 
 export class Lighting {
-  constructor(renderer, scene, { shadowSize }) {
-    this.renderer = renderer; this.scene = scene;
-    this.key = new THREE.DirectionalLight('#fff7ee', 3.1);
+  constructor(renderer, scene, { shadowSize, look = {} }) {
+    this.renderer = renderer; this.scene = scene; this.look = look;
+    this.key = new THREE.DirectionalLight(look.keyColor ?? '#fff7ee', look.key ?? 3.1);
     this.key.castShadow = true;
     this.key.shadow.mapSize.set(shadowSize, shadowSize);
     this.key.shadow.radius = 2.2;
     this.key.shadow.bias = -0.0004;
     this.key.shadow.normalBias = 0.005;
-    this.rim = new THREE.DirectionalLight('#ffe4c8', 0.8);
+    this.rim = new THREE.DirectionalLight(look.rimColor ?? '#ffe4c8', look.rim ?? 0.8);
     this.rim.position.set(2.6, 1.5, -3);
-    this.bounce = new THREE.HemisphereLight('#000000', '#b8321f', 0.6);
+    this.bounce = new THREE.HemisphereLight('#000000', '#b8321f', look.bounce ?? 0.6);
     scene.add(this.key, this.key.target, this.rim, this.bounce);
     this.setSide(0, 1.45);
   }
@@ -63,7 +63,7 @@ export class Lighting {
     this.env?.dispose();
     this.env = rt;
     this.scene.environment = rt.texture;
-    this.scene.environmentIntensity = 0.5;
+    this.scene.environmentIntensity = this.look.env ?? 0.5;
     pmrem.dispose(); tex.dispose();
     room.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); });
   }

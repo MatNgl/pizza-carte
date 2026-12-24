@@ -18,6 +18,7 @@ export class PizzaActor {
     this.s = {
       x: 0, y: 0, z: 0, yaw: 0, tiltX: 0, tiltZ: 0, scale: 1, squash: 0, visible: 1,
       rain: RAIN_START, explode: 0, inBox: 0, ground: 1,
+      turn: 0,              // angle on the big tray (style « swing »), see place()
       boxX: 0, boxY: 0, boxZ: 0, boxYaw: 0, boxVisible: 0, lid: 0, lidFlex: 0,
     };
     this.focus = new Map(); // ingredient -> { lift, dim, glow }
@@ -162,6 +163,13 @@ export class PizzaActor {
 
   get instanceTotal() { return this.items.length; }
 
+  /** On the tray: a circle of radius R whose centre is in front of the pizza, towards the viewer. */
+  place(R, lean) {
+    const { s } = this; const a = s.turn + lean;
+    if (!a && !this.tray) return; // off the tray: x and z belong to the other moves
+    s.x = R * Math.sin(a); s.z = R - R * Math.cos(a); this.tray = -a;
+  }
+
   update(time) {
     const { s } = this;
     this.root.visible = s.visible > 0.001;
@@ -202,7 +210,7 @@ export class PizzaActor {
       this.splat.dirty = true;
     }
     this.spin.rotation.set(kx * 0.004, 0, kz * 0.004);
-    this.spin.rotation.y = s.yaw + this.yaw;
+    this.spin.rotation.y = s.yaw + this.yaw + (this.tray ?? 0);
     this.spin.position.y = -Math.max(-0.006, kick * 0.004);
     const sq = s.squash;
     this.spin.scale.set(s.scale * (1 + sq * 0.35), s.scale * (1 - sq), s.scale * (1 + sq * 0.35));

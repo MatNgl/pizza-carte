@@ -35,7 +35,8 @@ export function solveFrame(view, insets, what, at) {
   if (what.exploded) pitch = lerp(34, 24, wide) * DEG;
   if (at) pitch = at.pitch;
   // The box is only a setting: the pizza keeps the size it has on the table, the cardboard bleeds.
-  const fillW = lerp(0.95, 0.965, wide); const fillH = 0.92;
+  const fill = what.fill ?? 1;
+  const fillW = lerp(0.95, 0.965, wide) * lerp(1, fill, wide); const fillH = 0.92 * lerp(1, fill, wide);
   const { points, lookAt } = subject(what);
   const F = h / 2 / Math.tan((FOV * DEG) / 2);
   const sp = Math.sin(pitch); const cp = Math.cos(pitch);

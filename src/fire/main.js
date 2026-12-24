@@ -19,7 +19,7 @@ $('[data-hours]').innerHTML = RESTAURANT.hours.map(([d, h]) => `<dt>${d}</dt><dd
 const veil = $('.veil');
 const arrive = () => { if (root.classList.contains('arrived')) return; root.classList.add('arrived'); gsap.fromTo(veil, { opacity: 1, scale: 1 }, { opacity: 0, scale: reduced ? 1 : 1.25, duration: reduced ? .3 : 1.1, ease: 'power2.out' }); };
 document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href$="index.html"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  const a = e.target.closest('a[href$="brace-viva.html"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   e.preventDefault(); root.classList.add('leaving'); gsap.killTweensOf(veil);
   gsap.fromTo(veil, { opacity: 0, scale: reduced ? 1 : .8 }, { opacity: 1, scale: 1, duration: reduced ? .2 : .55, ease: 'power2.in', onComplete: () => { location.href = a.href; } });
 });

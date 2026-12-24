@@ -1,26 +1,29 @@
 <!doctype html>
-<html lang="fr" style="background:#B8321F">
+<html lang="fr" style="background:#0b0a09">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Brace Viva | La carte des pizzas au feu de bois</title>
-<meta name="description" content="La carte de Brace Viva en trois dimensions : huit pizzas au feu de bois, leurs ingrédients couche par couche, sur place ou à emporter.">
-<meta name="theme-color" content="#B8321F">
+<script>/* les anciens liens directs vers une pizza menaient ici */if(/^#[a-z]+(\/emporter)?$/.test(location.hash))location.replace('./brace-viva.html'+location.hash)</script>
+<title>Pizza Carte | Plusieurs styles pour une même carte</title>
+<meta name="description" content="La même carte de pizzas en trois dimensions, présentée dans plusieurs styles : choisissez une ambiance, entrez.">
+<meta name="theme-color" content="#0b0a09">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:site_name" content="Brace Viva">
-<meta property="og:title" content="Brace Viva | La carte des pizzas au feu de bois">
-<meta property="og:description" content="Huit pizzas à regarder sous toutes les coutures, sur place ou à emporter. Restaurant fictif, projet de démonstration.">
+<meta property="og:title" content="Pizza Carte | Plusieurs styles pour une même carte">
+<meta property="og:description" content="Huit pizzas au feu de bois en trois dimensions, plusieurs façons de les présenter. Projet de démonstration.">
 <meta property="og:url" content="https://matngl.github.io/pizza-carte/">
 <meta property="og:image" content="https://matngl.github.io/pizza-carte/og.jpg">
-<meta property="og:image:alt" content="Une pizza de la carte Brace Viva sur fond de couleur.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<script type="module" src="/src/main.js"></script>
+<script type="module" src="/src/catalogue/main.js"></script>
 </head>
-<!-- l’image vide empêche Brave et les WebKit anciens de figer la barre d’état sur la couleur de la première pizza -->
-<body style="background-image:linear-gradient(transparent,transparent)">
-<canvas id="scene" aria-hidden="true"></canvas>
-<div id="app"><noscript><p style="font:18px/1.5 sans-serif;color:#fff;padding:24px;max-width:34em">Cette carte s’affiche avec JavaScript. Brace Viva, 14 rue des Forgerons, Vieille-Ville. Restaurant fictif, projet de démonstration.</p></noscript></div>
+<body>
+<main>
+<h1 class="vh">Choisir un style de carte</h1>
+<nav aria-label="Les styles">
+<a class="band brace" href="./brace-viva.html"><b>Brace<br>Viva</b><img src="./img/dessus/margherita.webp" alt="" width="720" height="720"></a>
+<a class="band nero" href="./nerofumo.html"><b>Nerofumo</b><img src="./img/dessus/tartufo.webp" alt="" width="720" height="720"></a>
+</nav>
+</main>
 </body>
 </html>

@@ -53,7 +53,8 @@ async function withRetry(fn) {
 
 export class Assets {
   entries = new Map();
-  constructor({ budgetMB, limits, anisotropy }) {
+  constructor({ budgetMB, limits, anisotropy, box = 'box' }) {
+    this.boxKey = 'prop:' + box; // each style has its own printed box
     this.budget = budgetMB * 1048576;
     this.limits = limits;
     this.anisotropy = anisotropy;
@@ -206,7 +207,7 @@ export class Assets {
     let scene; let placeholder = false;
     try { scene = await this.#gltf(`models/props/${name}.glb`); } catch (e) {
       if (!(e instanceof Missing)) throw e;
-      if (name !== 'box') return { missing: true };
+      if ('prop:' + name !== this.boxKey) return { missing: true };
       scene = placeholderBox().scene; placeholder = true;
       scene.updateMatrixWorld(true);
     }
@@ -230,7 +231,7 @@ export class Assets {
 
   keysFor(pizza, withBox) {
     const keys = ['base:' + pizza.base, 'layout:' + pizza.id, ...new Set(pizza.ing.filter((i) => i.model).map((i) => 'topping:' + i.model))];
-    if (withBox) keys.push('prop:box');
+    if (withBox) keys.push(this.boxKey);
     return keys;
   }
 
@@ -259,6 +260,6 @@ export class Assets {
     if (layout.contact) contact = (await get('tex:' + layout.contact).catch(() => null))?.texture ?? null;
     onProgress?.(1);
     const textures = [...base.textures, ...[...toppings.values()].flatMap((t) => t.textures)];
-    return { pizza, base, toppings, layout, contact, box: by.get('prop:box') ?? null, textures, release };
+    return { pizza, base, toppings, layout, contact, box: by.get(this.boxKey) ?? null, textures, release };
   }
 }
