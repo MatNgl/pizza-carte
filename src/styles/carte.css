@@ -250,3 +250,21 @@ html:not(.is-wide) .menu__foot { padding: 14px 0 calc(18px + var(--safe-b)); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
 }
+
+/* ---------- les familles ---------- */
+.fams { position: fixed; inset: 0; z-index: 30; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #3a110a; } .fams[hidden] { display: none; }
+.fams__top { display: grid; grid-template-columns: 1fr auto; align-items: center; min-height: calc(48px + var(--safe-t)); padding: var(--safe-t) clamp(16px, 4.6vw, 44px) 0; background: #F2E0C6; color: #3a110a; } .fams__title:focus-visible { outline: 0; } .fams__top .brand__back { justify-self: end; }
+.fams__list { display: flex; flex-direction: column; min-height: 0; overflow: hidden auto; }
+.fam { --d: clamp(190px, 54vw, 74vh); position: relative; flex: 1 1 0; min-height: 108px; overflow: hidden; display: flex; align-items: center; padding: 0 clamp(16px, 4.6vw, 88px); background: var(--bg); color: var(--fg); isolation: isolate; transition: flex-grow .52s cubic-bezier(.6,0,.2,1), min-height .52s cubic-bezier(.6,0,.2,1); }
+.fam__t { position: relative; z-index: 1; display: grid; gap: 6px; } .fam__name { font: 800 var(--fam, 48px)/.9 var(--display); font-stretch: 100%; letter-spacing: -.015em; } .fam__n { font-size: clamp(15px, 1.3vw, 20px); font-weight: 600; line-height: 1.2; }
+.fam img { position: absolute; z-index: 0; width: var(--d); height: var(--d); top: calc(50% - var(--d) / 2); right: calc(var(--d) * -.16); filter: drop-shadow(-6px 12px 13px rgb(0 0 0 / .32)); transform: translateX(60%) rotate(80deg); transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+.is-on .fam img { transform: none; } .is-on .fam:nth-child(2) img { transition-delay: .05s; } .is-on .fam:nth-child(3) img { transition-delay: .1s; } .is-on .fam:nth-child(4) img { transition-delay: .15s; } .is-on .fam:nth-child(5) img { transition-delay: .2s; }
+@media (hover: hover) { .is-on .fam:hover img { transform: rotate(-14deg) scale(1.03); transition-delay: 0s; } } .fam:focus-visible { outline-offset: -8px; }
+.is-leaving .fam { flex-grow: .0001; min-height: 0; } .is-leaving .fam.is-chosen { flex-grow: 1; } .is-leaving .fam__t { opacity: 0; transition: opacity .25s; } .is-on.is-leaving .is-chosen img { transform: translateX(calc(var(--d) * .1 - 50vw + 50%)) rotate(-30deg) scale(1.1); transition: transform .55s cubic-bezier(.5,0,.2,1); }
+
+/* changer de famille : un bouton au-dessus du panneau, une rangée en tête de liste */
+.tools { display: flex; gap: 8px; flex: 1; } .tool[hidden], .mode[hidden], .card__all[hidden] { display: none; } html:not(.is-wide) .tool--family { margin-left: auto; } .tool--family { padding-right: 32px; } .tool--family::after { content: ''; position: absolute; right: 13px; top: 50%; width: 8px; height: 8px; margin-top: -2px; border: solid currentColor; border-width: 2.4px 0 0 2.4px; transform: rotate(45deg); } .is-wide .tool--family { display: none; } .is-flat .tools { visibility: visible; } .is-flat .tool--layers { display: none; }
+.chips { display: flex; gap: 6px; overflow: auto hidden; scrollbar-width: none; } .chips::-webkit-scrollbar { display: none; } .chip { flex: none; min-height: 44px; padding: 0 13px; font: 700 17px/1 var(--display); font-stretch: 78%; border: 2px solid transparent; } .chip[aria-pressed="true"] { border-color: currentColor; } .chip:focus-visible { outline-offset: -5px; }
+html:not(.is-wide) .chips { padding: 0 var(--gut) 6px; touch-action: pan-x; } html:not(.is-wide) .menu:has(.chips) { grid-template-rows: auto minmax(0, 1fr); }
+.is-wide .menu:has(.chips) { grid-template-rows: auto auto minmax(0, 1fr) auto; } .is-wide .chips { margin: 0 -13px; flex-wrap: wrap; gap: 0 2px; padding-bottom: 8px; } .is-dish.is-wide .menu__list { justify-content: flex-start; gap: clamp(6px, 1.6dvh, 18px); }
+.card__mode { display: grid; } .card__all { min-height: 48px; border: 2px solid currentColor; text-align: center; font: 700 17px/1.1 var(--display); font-stretch: 84%; } .card.is-single { grid-template-columns: minmax(0, 1fr); } .card.is-single .step { display: none; }

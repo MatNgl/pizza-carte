@@ -1,7 +1,7 @@
 import { TAKEAWAY_DISCOUNT } from '../data/pizzas.js';
 
 export const NB = '\u00a0';
-export const priceOf = (pizza, mode) => pizza.price - (mode === 'box' ? TAKEAWAY_DISCOUNT : 0);
+export const priceOf = (pizza, mode) => pizza.price - (mode === 'box' && !pizza.dish ? TAKEAWAY_DISCOUNT : 0);
 export const euros = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + NB + '€';
 const lower = (s) => s[0].toLowerCase() + s.slice(1);
 export const ingredientLabels = (pizza) => pizza.ing.map((i, n) => (n ? lower(i.label) : i.label).replace(/(\d) /g, '$1\u00a0'));

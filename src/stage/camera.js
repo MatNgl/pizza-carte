@@ -10,13 +10,15 @@ export const ZOOM_MIN = 0.85; export const ZOOM_MAX = 2.6;
 
 const ring = (r, y, n = 20) => Array.from({ length: n }, (_, i) => [Math.cos((i / n) * TAU) * r, y, Math.sin((i / n) * TAU) * r]);
 
-function subject({ mode, exploded, layers, box, radius = 1 }) {
+function subject({ mode, exploded, layers, box, radius = 1, height = 0 }) {
   const floor = mode === 'box' ? box?.floor ?? 0.03 : 0;
   if (exploded) return { points: [...ring(radius, floor), ...ring(0.8, 0.34 + 0.33 * layers + floor)], lookAt: 0.15 + 0.17 * layers };
   if (mode === 'closed-box') { // the reveal of the printed lid
     const w = (box?.width ?? 2.25) / 2; const h = box?.height ?? 0.3; const d = (box?.depth ?? 2.25) / 2;
     return { points: [[-w, 0, d], [w, 0, d], [-w, h, -d], [w, h, -d], [-w, h, d], [w, h, d]], lookAt: 0.06 };
   }
+  // a dish on its plate, or a tall glass: what is framed is its real volume
+  if (height) return { points: [...ring(radius, Math.min(height, 0.14)), ...ring(radius * 0.8, 0), ...ring(radius * (height > 0.6 ? 0.9 : 0.45), height)], lookAt: height * 0.42 };
   return { points: [...ring(radius, 0.06 + floor), ...ring(radius - 0.06, floor), ...ring(radius - 0.05, 0.17 + floor)], lookAt: 0.06 + floor };
 }
 

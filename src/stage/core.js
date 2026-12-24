@@ -8,7 +8,7 @@
 //  - a pizza that leaves becomes its own actor with its own 'exit' channel, and
 //    frees everything it holds when that channel ends.
 import * as THREE from 'three';
-import { PIZZAS, pizzaById } from '../data/pizzas.js';
+import { familyOf, itemById } from '../data/carte.js';
 import { Assets } from './assets.js';
 import { PizzaActor } from './actor.js';
 import { Table } from './table.js';
@@ -309,7 +309,7 @@ class Core {
   frameFor(mode = this.mode, exploded = this.exploded) {
     return solveFrame(this.rig.view, this.insets, this.#subject(mode, exploded));
   }
-  #subject(mode, exploded) { return { mode, exploded, layers: this.actor?.layers ?? 3, box: this.actor?.box, radius: this.actor?.radius ?? 1, fill: this.look.fill }; }
+  #subject(mode, exploded) { return { mode, exploded, layers: this.actor?.layers ?? 3, box: this.actor?.box, radius: this.actor?.radius ?? 1, height: this.actor?.bundle.base.height, fill: this.look.fill }; }
   /** Correction of the framing for a tilt of `pitch` from the resting one: distance factor and shift. */
   #fit(pitch) {
     if (Math.abs(pitch) < 1e-4 || !this.rig.goal.fw) return null;
@@ -347,8 +347,9 @@ class Core {
 
   show(id, { mode = this.mode, dir = 1, from = 0 } = {}) {
     this.dir = dir; this.from = from; // quick: width in px of the picture this pizza takes over from
-    const pizza = pizzaById(id);
+    const pizza = itemById(id);
     if (!pizza) throw new Error('unknown pizza: ' + id);
+    if (pizza.dish) mode = 'table'; // no box for a plate
     if (this.wanted?.id === id) {
       if (this.wanted.mode === mode) return this.playing;
       if (this.actor?.pizza === pizza) return this.setMode(mode);
@@ -357,7 +358,7 @@ class Core {
   }
   replay() {
     if (!this.wanted) return 'idle';
-    return this.#start(pizzaById(this.wanted.id), this.wanted.mode);
+    return this.#start(itemById(this.wanted.id), this.wanted.mode);
   }
 
   #start(pizza, mode) {
@@ -406,7 +407,7 @@ class Core {
     const wait = Math.max(0, this.clearAt - this.time); // the previous pizza is still in the way
     const follows = this.clearAt > 0;
     this.reframe(follows ? 0.8 : 0);
-    const end = this.change === 'quick' ? this.#enterQuick(actor) : box ? this.#enterBox(actor, wait)
+    const end = pizza.dish && this.change !== 'quick' && !(swing && follows) ? this.#enterDish(actor, wait) : this.change === 'quick' ? this.#enterQuick(actor) : box ? this.#enterBox(actor, wait)
       : this.change === 'serve' && this.peel ? this.#enterServed(actor, wait)
         : swing && follows ? this.#enterSwing(actor) : this.#enterTable(actor, wait, follows);
     return this.#finish(end, actor, run);
@@ -493,6 +494,25 @@ class Core {
     });
   }
 
+  /** A plate is not thrown: it comes in at arm's height, is set down, and gives the table a tiny knock. */
+  #enterDish(actor, wait) {
+    const { s } = actor; const { cine } = this.rig; const { fx, director, dir } = this;
+    const far = this.#offRight() + 1.2; const come = 0.72; const down = 0.3;
+    Object.assign(s, { x: far * dir, y: 0.42, z: 0.12, yaw: -1.5 * dir, tiltX: 0.05, tiltZ: -0.07 * dir, scale: 1, squash: 0, visible: 1, ground: 1, inBox: 0, rain: RAIN_END, explode: 0 });
+    const steam = actor.pizza.cold ? 0 : 1.1;
+    return director.play('main', (tl) => {
+      tl.addLabel('in', wait ? wait + 0.12 : 0).call(() => this.#phase('base', actor), null, 'in')
+        .to(cine, { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0, duration: 0.6, ease: 'power2.inOut' }, 'in')
+        .to(fx, { side: 0, duration: 0.4 }, 0).to(fx, { steam: 0, duration: 0.2 }, 0)
+        .to(s, { x: 0, z: 0, tiltZ: 0.02 * dir, duration: come, ease: 'power3.out' }, 'in')
+        .to(s, { yaw: 0, duration: come + 0.75, ease: 'power3.out' }, 'in')
+        .to(s, { y: 0, duration: down, ease: 'power2.in' }, `in+=${come - 0.12}`)
+        .to(s, { tiltX: 0, tiltZ: 0, duration: 0.42, ease: 'back.out(3)' }, `in+=${come + down - 0.16}`)
+        .call(() => this.#phase('served', actor), null, `in+=${come + down - 0.14}`)
+        .to(fx, { steam, duration: 1.1, ease: 'power2.inOut' }, `in+=${come + down + 0.1}`);
+    });
+  }
+
   /** The peel brings the pizza, straight from the oven and fully garnished, sets it down and leaves. */
   #enterServed(actor, wait) {
     const { s } = actor; const { cine } = this.rig; const { fx, director, peel } = this; const p = peel.s;
@@ -546,7 +566,7 @@ class Core {
   setLean(f) { this.leanTo = this.reduced ? 0 : clamp(f, -1, 1) * 0.3; this.calm = 0; }
 
   #steamDown() {
-    this.director.play('steam', (tl) => tl.to(this.fx, { steam: 0.6, duration: 3.5, ease: 'sine.inOut' }));
+    this.director.play('steam', (tl) => tl.to(this.fx, { steam: this.actor?.pizza.cold ? 0 : 0.6, duration: 3.5, ease: 'sine.inOut' }));
   }
 
   // ---------------------------------------------------------------- box
@@ -624,14 +644,18 @@ class Core {
     // Never more pizzas in flight than the ground shader can shade.
     for (const old of this.leaving) { if (this.leaving.size < Ground.MAX) break; this.#gone(old); }
     this.#phase('exit', a);
-    const peel = !boxed && s.y <= 0.25 && this.peel && (!this.peel.owner || this.peel.owner === a) ? this.peel : null;
+    const dish = a.pizza.dish; const peel = !dish && !boxed && s.y <= 0.25 && this.peel && (!this.peel.owner || this.peel.owner === a) ? this.peel : null;
     if (peel) peel.owner = a;
     const swing = this.change === 'swing' && !boxed; const { dir } = this;
     this.director.play('steam', (tl) => tl.to(this.fx, { steam: 0, duration: 0.22 }));
     this.director.play('exit' + a.uid, (tl) => {
       if (s.rain < RAIN_END) tl.to(s, { rain: Math.min(RAIN_END, s.rain + 0.7), duration: 0.45, ease: 'none' }, 0);
       if (s.explode) tl.to(s, { explode: 0, duration: 0.2, ease: 'power2.in' }, 0);
-      if (swing) {
+      if (dish && !swing) { // picked up and carried off, the way the page moves
+        tl.to(s, { y: 0.4, duration: 0.3, ease: 'power2.out' }, 0)
+          .to(s, { tiltZ: 0.08 * dir, tiltX: 0, squash: 0, duration: 0.3, ease: 'power2.inOut' }, 0)
+          .to(s, { x: -dir * (this.#offRight() + 1.4), yaw: s.yaw - 0.9 * dir, duration: 0.5, ease: 'power2.in' }, 0.06);
+      } else if (swing) {
         tl.to(s, { turn: -dir * this.#tray().out, duration: SWING * 0.86, ease: 'power3.out' }, 0);
       } else if (!boxed && s.y > 0.25) {
         // caught in mid-air by the next choice: it goes back where it came from
@@ -655,7 +679,7 @@ class Core {
           .to(s, { boxYaw: s.boxYaw + 0.5, yaw: s.yaw + 0.5, duration: 0.42, ease: 'power1.in' }, 0.18);
       }
     }).then(() => this.#gone(a));
-    return boxed ? 0.42 : swing ? 0 : peel ? (this.change === 'serve' ? peel.left : 0.74) : 0.3; // when the next one may enter
+    return boxed ? 0.42 : swing ? 0 : dish ? 0.34 : peel ? (this.change === 'serve' ? peel.left : 0.74) : 0.3; // when the next one may enter
   }
 
   /** The peel slides under the pizza, takes its weight, then pulls it out to the right. */
@@ -702,7 +726,8 @@ class Core {
     if (mode !== 'box' && mode !== 'table') throw new Error('unknown mode: ' + mode);
     if (!this.wanted) { this.mode = mode; return 'idle'; }
     if (this.wanted.mode === mode) return this.playing;
-    const pizza = pizzaById(this.wanted.id);
+    const pizza = itemById(this.wanted.id);
+    if (pizza.dish) return this.playing;
     if (this.actor?.pizza !== pizza || this.reduced) return this.#start(pizza, mode); // still loading, or no motion wanted
     this.wanted = { id: pizza.id, mode };
     this.playing = this.#transfer(this.actor, mode, ++this.run).catch((e) => {
@@ -890,15 +915,15 @@ class Core {
   /** Neighbours in the menu, one file at a time, when the browser has nothing better to do. */
   #preload(pizza) {
     if (this.manual || navigator.connection?.saveData) return;
-    const run = this.run; const i = PIZZAS.indexOf(pizza); const n = PIZZAS.length;
+    const run = this.run; const list = familyOf(pizza).items; const i = list.indexOf(pizza); const n = list.length;
     const box = this.mode === 'box';
-    const keys = [PIZZAS[(i + 1) % n], PIZZAS[(i + n - 1) % n]].flatMap((p) => this.assets.keysFor(p, box)).filter((k) => !this.assets.has(k));
+    const keys = [list[(i + 1) % n], list[(i + n - 1) % n]].flatMap((p) => this.assets.keysFor(p, box)).filter((k) => !this.assets.has(k));
     const next = () => idle(async () => {
       const k = keys.shift();
       if (run !== this.run || this.disposed) return;
       if (!k) { // then the files of all the others, nearest first
-        const near = (p) => { const d = Math.abs(PIZZAS.indexOf(p) - i); return Math.min(d, n - d); };
-        this.assets.fetchAhead([...PIZZAS].sort((a, b) => near(a) - near(b)), () => run === this.run && !this.disposed);
+        const near = (p) => { const d = Math.abs(list.indexOf(p) - i); return Math.min(d, n - d); };
+        this.assets.fetchAhead([...list].sort((a, b) => near(a) - near(b)), () => run === this.run && !this.disposed);
         return;
       }
       let v; try { v = await this.assets.take(k); } catch { return; }
@@ -917,7 +942,7 @@ class Core {
   /** Before the first pizza is asked for: every file on its way, so that it opens at once. */
   prefetch(ids) {
     if (navigator.connection?.saveData) return;
-    this.assets.fetchAhead(ids.map(pizzaById), () => !this.disposed);
+    this.assets.fetchAhead(ids.map(itemById), () => !this.disposed);
   }
   pause() { this.paused = true; }
   resume() { this.paused = false; this.last = 0; this.dirty = true; }

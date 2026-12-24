@@ -1,6 +1,7 @@
 import { PIZZAS } from '../data/pizzas.js';
-const N = PIZZAS.length;
-/** la carte est une boucle : n’importe quel entier donne une pizza */
-export const loop = (i) => ((i % N) + N) % N;
+/** Ce que l’on parcourt : les huit pizzas, ou les produits de la famille ouverte. */
+export const deck = { items: PIZZAS };
+/** la carte est une boucle : n’importe quel entier donne un produit */
+export const loop = (i) => { const n = deck.items.length; return ((i % n) + n) % n; };
 /** écart au plus court entre deux rangs */
-export const around = (d) => { const v = loop(d); return v > N / 2 ? v - N : v; };
+export const around = (d) => { const n = deck.items.length, v = loop(d); return v > n / 2 ? v - n : v; };

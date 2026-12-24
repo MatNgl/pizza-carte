@@ -37,6 +37,13 @@ export class PizzaActor {
     this.base.castShadow = this.base.receiveShadow = true;
     this.base.frustumCulled = false;
     this.spin.add(this.base);
+    this.parts = []; // the other pieces of a dish: plate, glass...
+    for (const { geometry, material, matrix } of (bundle.base.parts ?? []).slice(1)) {
+      const mesh = new THREE.Mesh(geometry, material); // shared, never altered
+      mesh.matrixAutoUpdate = false; mesh.matrix.copy(matrix); mesh.frustumCulled = false;
+      mesh.castShadow = !material.transparent; mesh.receiveShadow = true;
+      this.spin.add(mesh); this.parts.push(mesh);
+    }
     this.focus.set('base', { lift: 0, dim: 0, glow: 0, off: 0 });
     this.box = null;
     if (bundle.box) this.attachBox(bundle.box);

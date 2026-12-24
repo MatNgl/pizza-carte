@@ -85,7 +85,7 @@ export class Assets {
   async fetchAhead(pizzas, alive) {
     const seen = this.ahead ??= new Set();
     const get = (path) => fetch(fileUrl(path), { priority: 'low' });
-    const folder = { base: 'base', topping: 'toppings', prop: 'props' };
+    const folder = { base: 'base', topping: 'toppings', prop: 'props', dish: 'plats' };
     for (const p of pizzas) for (const key of this.keysFor(p, false)) {
       if (seen.has(key) || this.entries.has(key)) continue;
       if (!alive()) return;
@@ -121,6 +121,7 @@ export class Assets {
     const [kind, name] = key.split(':');
     if (kind === 'topping') return this.#topping(name);
     if (kind === 'base') return this.#base(name);
+    if (kind === 'dish') return this.#dish(name);
     if (kind === 'prop') return this.#prop(name);
     if (kind === 'layout') return withRetry(() => fetchFile(`models/layouts/${name}.json`, 'json')).catch((e) => { if (e instanceof Missing) return { missing: true }; throw e; });
     if (kind === 'tex') return this.#texture(name);
@@ -169,6 +170,20 @@ export class Assets {
       const p = placeholderBase(name);
       return this.#finish(p, [p.geometry], [p.material]);
     }
+  }
+
+  /** A dish on its plate, or a drink: every mesh of the file, kept as it is. */
+  async #dish(name) {
+    const scene = await this.#gltf(`models/plats/${name}.glb`);
+    const parts = []; const box = new THREE.Box3(); const v = new THREE.Vector3(); let r = 0;
+    scene.traverse((o) => { if (o.isMesh) parts.push({ geometry: o.geometry, material: o.material, matrix: o.matrixWorld.clone() }); });
+    if (!parts.length) throw new Error(`${name}.glb is empty`);
+    parts.sort((a, b) => a.material.transparent - b.material.transparent); // food and plate first, glass last
+    for (const { geometry: g, matrix } of parts) {
+      const p = g.attributes.position;
+      for (let i = 0; i < p.count; i += 3) { v.fromBufferAttribute(p, i).applyMatrix4(matrix); box.expandByPoint(v); r = Math.max(r, Math.hypot(v.x, v.z)); }
+    }
+    return this.#finish({ ...parts[0], parts, reach: r, height: box.max.y }, parts.map((p) => p.geometry), [...new Set(parts.map((p) => p.material))], this.limits.base);
   }
 
   async #topping(name) {
@@ -230,6 +245,7 @@ export class Assets {
   }
 
   keysFor(pizza, withBox) {
+    if (pizza.dish) return ['dish:' + pizza.dish]; // a plated dish is one model
     const keys = ['base:' + pizza.base, 'layout:' + pizza.id, ...new Set(pizza.ing.filter((i) => i.model).map((i) => 'topping:' + i.model))];
     if (withBox) keys.push(this.boxKey);
     return keys;
@@ -251,7 +267,8 @@ export class Assets {
     const bad = results.find((r) => r.status === 'rejected');
     if (bad) { release(); throw bad.reason; }
     const by = new Map(keys.map((k, i) => [k, results[i].value]));
-    const base = by.get('base:' + pizza.base);
+    const base = by.get(pizza.dish ? 'dish:' + pizza.dish : 'base:' + pizza.base);
+    if (pizza.dish) { onProgress?.(1); return { pizza, base, toppings: new Map(), layout: { items: [] }, contact: null, box: null, textures: base.textures, release }; }
     const toppings = new Map(pizza.ing.filter((i) => i.model).map((i) => [i.model, by.get('topping:' + i.model)]));
     const layoutEntry = by.get('layout:' + pizza.id);
     let layout = layoutEntry;

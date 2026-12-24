@@ -18,7 +18,7 @@
 <canvas id="c"></canvas><nav id="nav"></nav><div id="hud"></div>
 <script type="module">
 import { createPizzaStage } from './src/stage/index.js';
-import { PIZZAS, pizzaById } from './src/data/pizzas.js';
+import { ITEMS as PIZZAS, itemById as pizzaById } from './src/data/carte.js';
 const q = new URLSearchParams(location.search);
 const manual = q.has('manual');
 if (q.has('bare')) document.body.classList.add('bare');

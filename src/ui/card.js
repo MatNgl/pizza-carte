@@ -3,12 +3,12 @@
 // bord de la feuille et ne change que de couleur. `el` porte les commandes, que le plein écran escamote.
 // La carte est une boucle : la position `t` n’a pas de bornes, seul l’écart au plus court compte.
 import { gsap } from 'gsap';
-import { PIZZAS } from '../data/pizzas.js';
+import { ITEMS } from '../data/carte.js';
 import { clamp, h, lerp, priceOf } from './format.js';
 import { emWidth, fitWdth, stretch, WMIN } from './dough.js';
 import { createIngredients } from './controls.js';
 import { createPrice } from './price.js';
-import { around, loop } from './loop.js';
+import { around, deck, loop } from './loop.js';
 
 const FAT = 800;
 const arrow = (dir) => {
@@ -19,28 +19,30 @@ const arrow = (dir) => {
 };
 
 
-export function createCard({ onStep, reduced }) {
-  const prev = h('button', { type: 'button', class: 'step', 'aria-label': 'Pizza précédente', onclick: () => onStep(-1) }, arrow(-1));
-  const next = h('button', { type: 'button', class: 'step', 'aria-label': 'Pizza suivante', onclick: () => onStep(1) }, arrow(1));
-  const slot = h('div', { class: 'card__mode' });
+export function createCard({ onStep, onList, reduced }) {
+  const prev = h('button', { type: 'button', class: 'step', 'aria-label': 'Produit précédent', onclick: () => onStep(-1) }, arrow(-1));
+  const next = h('button', { type: 'button', class: 'step', 'aria-label': 'Produit suivant', onclick: () => onStep(1) }, arrow(1));
+  const all = h('button', { type: 'button', class: 'card__all', onclick: onList });
+  const slot = h('div', { class: 'card__mode' }, all);
   const el = h('div', { class: 'card' }, prev, slot, next);
 
   // vit dans l’avant-plan : le lavage de couleur le traite comme le reste
-  const prices = PIZZAS.map((p) => ({ p, view: createPrice('info__price') }));
+  const prices = ITEMS.map((p) => ({ p, view: createPrice('info__price') }));
   const title = h('h2', { class: 'vh' });
-  const names = h('div', { class: 'names', 'aria-hidden': 'true' }, ...PIZZAS.map((p) => h('span', {}, p.name)));
-  const ings = h('div', { class: 'stack info__ings' }, ...PIZZAS.map((p) => createIngredients(p)));
-  const info = h('section', { class: 'info', 'aria-label': 'Pizza choisie' }, title,
+  const names = h('div', { class: 'names', 'aria-hidden': 'true' }, ...ITEMS.map((p) => h('span', {}, p.name)));
+  const ings = h('div', { class: 'stack info__ings' }, ...ITEMS.map((p) => createIngredients(p)));
+  const info = h('section', { class: 'info', 'aria-label': 'Produit choisi' }, title,
     h('div', { class: 'info__head' }, names, h('div', { class: 'stack' }, ...prices.map(({ view }) => h('div', {}, view.el)))), ings);
 
   const s = { t: 0 };
-  let least = PIZZAS.map(() => 1); // largeur de chaque nom à sa chasse la plus étroite, sur sa largeur au repos
+  let ranks = []; // rang de chaque produit dans la famille ouverte, -1 pour les autres
+  let least = ITEMS.map(() => 1); // largeur de chaque nom à sa chasse la plus étroite, sur sa largeur au repos
   /** un seul nom au repos ; sous le doigt, l’un part tassé pendant que l’autre s’étire */
   function paint() {
     const { t } = s, W = window.innerWidth, near = loop(Math.round(t));
     // les clones du lavage suivent aussi le doigt
     document.querySelectorAll('.info .names').forEach((box) => [...box.children].forEach((n, i) => {
-      const d = around(i - t), a = clamp(1 - Math.abs(d), 0, 1);
+      const d = around(ranks[i] - t), a = ranks[i] < 0 ? 0 : clamp(1 - Math.abs(d), 0, 1);
       n.style.visibility = a > 0.02 ? 'visible' : 'hidden';
       if (a <= 0.02) return;
       n.style.opacity = clamp(a * 2 - 0.5, 0, 1);
@@ -48,7 +50,7 @@ export function createCard({ onStep, reduced }) {
       n.style.transform = Math.abs(d) > 0.001 ? `translate3d(${(d * W * 0.6).toFixed(1)}px,0,0) scaleX(${lerp(least[i], 1, a).toFixed(4)})` : '';
     }));
     document.querySelectorAll('.info .stack').forEach((st) => [...st.children].forEach((g, i) => {
-      const d = around(i - t), on = i === near;
+      const d = around(ranks[i] - t), on = ranks[i] === near;
       g.classList.toggle('is-on', on);
       g.style.opacity = on ? clamp(1 - Math.abs(d) * 2.2, 0, 1) : 0;
       g.style.transform = on && Math.abs(d) > 0.001 ? `translate3d(${(d * W * 0.18).toFixed(1)}px,0,0)` : '';
@@ -67,10 +69,12 @@ export function createCard({ onStep, reduced }) {
 
   return {
     el, info, slot,
+    /** la famille ouverte ; `label` : ce que dit le bouton du milieu quand il n’y a pas de vente à emporter */
+    family(label) { ranks = ITEMS.map((p) => deck.items.indexOf(p)); all.textContent = label ?? ''; all.hidden = !label; el.classList.toggle('is-single', deck.items.length < 2); },
     get t() { return s.t; },
     set(t) { gsap.killTweensOf(s); s.t = t; paint(); },
     go(i, animate = true) {
-      title.textContent = PIZZAS[i].name;
+      title.textContent = deck.items[i].name;
       gsap.killTweensOf(s);
       if (!animate || reduced()) { s.t = i; return paint(); }
       let d = around(i - s.t);
@@ -83,7 +87,7 @@ export function createCard({ onStep, reduced }) {
       const room = names.clientWidth - 2;
       if (room < 1) return;
       const size = px(names);
-      least = PIZZAS.map((p, i) => {
+      least = ITEMS.map((p, i) => {
         const n = names.children[i], tight = emWidth(p.name, WMIN, FAT);
         const k = Math.min(1, room / (tight * size)); // nom trop long même tassé : un corps plus petit
         n.style.fontSize = k < 1 ? (size * k).toFixed(1) + 'px' : '';

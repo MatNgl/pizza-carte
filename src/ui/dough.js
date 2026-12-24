@@ -82,7 +82,7 @@ const SPLIT = {
   diavola: 'Dia vola', ortolana: 'Orto lana', tartufo: 'Tar tufo', parma: 'Par ma',
 };
 const SPLIT_NARROW = { margherita: 'Mar ghe rita', quattro: 'Quat tro For maggi' };
-export const splitName = (p, wide) => ((!wide && SPLIT_NARROW[p.id]) || SPLIT[p.id] || p.name).toUpperCase().split(' ');
+export const splitName = (p, wide) => p.big?.[wide ? 'wide' : 'narrow'] ?? ((!wide && SPLIT_NARROW[p.id]) || SPLIT[p.id] || p.name).toUpperCase().split(' ');
 
 export const stretch = (el, wdth, wght) => {
   el.style.fontStretch = clamp(wdth, WMIN, WMAX).toFixed(1) + '%';

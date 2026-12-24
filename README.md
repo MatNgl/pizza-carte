@@ -54,3 +54,11 @@ L'onglet « La commande » de l'accueil ouvre `commande.html#<style>` : même pa
 - Prix, frais et délais : `src/commande/cart.js` (`DELIVERY`, `PICKUP`) et `TAKEAWAY_DISCOUNT` dans `src/data/pizzas.js`.
 - Prototype : rien n'est envoyé. Le panier est gardé sur l'appareil, les coordonnées jamais.
 - Images des cartons : `scripts/cartons.cjs` puis `blender/cartons_webp.py`.
+
+## Les familles de la carte (Brace Viva)
+
+`src/data/carte.js` range les produits par famille. Une famille vide ne s'affiche pas ; une carte d'une seule famille n'a ni écran de familles ni bouton pour en changer.
+
+- **Pizza** : une pâte et des garnitures, dans `pizzas.js`.
+- **Plat** : un seul modèle, `public/models/plats/<dish>.glb` (Y vers le haut, dessous à y = 0, centré, 1 unité = 16 cm). Il est servi à l'assiette : ni pelle, ni carton, ni couches.
+- Images d'un plat : `scripts/dessus.cjs` puis `blender/dessus_webp.py` (vues du dessus), et avec `'&incline'` puis `blender/fixe_webp.py` (appareils sans 3D).

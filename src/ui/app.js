@@ -1,12 +1,13 @@
 import { gsap } from 'gsap';
-import { PIZZAS, pizzaById } from '../data/pizzas.js';
+import { FAMILIES, familyOf, itemById } from '../data/carte.js';
 import { fileUrl } from '../data/files.js';
 import { clamp, euros, h, lerp, priceOf } from './format.js';
 import { setTokens, TOKENS } from './palette.js';
 import { createWash } from './wash.js';
 import { createMenu } from './menu.js';
 import { createCard } from './card.js';
-import { loop } from './loop.js';
+import { around, deck, loop } from './loop.js';
+import { createFamilies } from './families.js';
 import { createPanel } from './panel.js';
 import { createLoader } from './loader.js';
 import { createPrice } from './price.js';
@@ -18,16 +19,20 @@ const CALM = window.matchMedia('(prefers-reduced-motion: reduce)');
 const root = document.documentElement;
 const isWide = () => WIDE.matches;
 const reduced = () => CALM.matches;
-const index = (id) => PIZZAS.findIndex((p) => p.id === id);
+const index = (id) => deck.items.findIndex((p) => p.id === id); // rang dans la famille ouverte
 
 /* ---------- état et adresse ---------- */
 function readHash() {
   const [id, mode] = decodeURIComponent(location.hash.slice(1)).split('/');
-  return { id: pizzaById(id) ? id : null, mode: mode === 'emporter' ? 'box' : 'table' };
+  return { id: itemById(id) ? id : null, mode: mode === 'emporter' ? 'box' : 'table' };
 }
 const first = readHash();
-const state = { id: first.id ?? PIZZAS[0].id, mode: first.mode, exploded: false };
-const writeHash = () => history.replaceState(null, '', `#${state.id}${state.mode === 'box' ? '/emporter' : ''}`);
+const state = { id: first.id ?? FAMILIES.at(-1).items[0].id, mode: first.mode, exploded: false };
+let family = familyOf(itemById(state.id)); deck.items = family.items;
+const lastOf = new Map(); // dans chaque famille, le produit où l’on s’était arrêté
+const many = FAMILIES.length > 1;
+let choosing = false; // l’écran des familles attend un choix
+const writeHash = () => history.replaceState(null, '', `#${state.id}${state.mode === 'box' && !itemById(state.id).dish ? '/emporter' : ''}`);
 
 /* ---------- structure ---------- */
 const canvas = document.getElementById('scene');
@@ -38,7 +43,7 @@ const live = h('p', { class: 'vh', 'aria-live': 'polite' });
 
 const brand = createBrand();
 const mode = createMode((m) => setMode(m));
-const tools = createTools({ onLayers: () => setExploded(!state.exploded) });
+const tools = createTools({ onLayers: () => setExploded(!state.exploded), onFamily: many ? () => openFamilies() : null });
 const price = createPrice('strip__price');
 const strip = h('div', { class: 'strip' });
 const front = h('div', { class: 'front' }, h('i', { class: 'pane pane--main tint' }), h('i', { class: 'pane pane--edge tint' }), strip);
@@ -46,8 +51,9 @@ const front = h('div', { class: 'front' }, h('i', { class: 'pane pane--main tint
 const glass = ['main', 'edge'].map((n) => h('i', { class: `pane pane--${n} glass`, 'aria-hidden': 'true' }));
 const frontRoot = h('div', { class: 'fronts' }, front);
 
-const menu = createMenu({ onPick: pick, reduced });
-const card = createCard({ onStep: step, reduced });
+const menu = createMenu({ onPick: pick, onFamily: (f) => enterFamily(f), reduced });
+const card = createCard({ onStep: step, onList: () => panel.snap('menu'), reduced });
+const families = createFamilies({ families: FAMILIES, brand: 'Brace Viva', onPick: (f) => enterFamily(f, { under: true }), reduced });
 const panel = createPanel({ root, card, menu, strip, brand, isWide, reduced,
   onPlace: (t) => followPanel(t),
   onAt: (at) => {
@@ -60,7 +66,7 @@ const main = h('main', {}, ...glass, frontRoot, card.el, panel.grip);
 
 canvas.before(sheets);
 canvas.before(under);
-document.getElementById('app').replaceWith(main, menu.el, live);
+document.getElementById('app').replaceWith(main, menu.el, families.el, live);
 
 /* ---------- géométrie réelle ---------- */
 // un peu d’air autour de la pizza : les lettres géantes doivent rester lisibles derrière elle
@@ -115,7 +121,7 @@ function layout() {
   geos = null; geometry(); centre();
   if (wide) { stage?.setInsets(geometry().insets); }
   else panel.settle();
-  if (turned && wash.current) { wash.settle(); wash.set(pizzaById(state.id)); } else wash.refit();
+  if (turned && wash.current) { wash.settle(); wash.set(itemById(state.id)); } else wash.refit();
   paintTheme(); limitZoom();
   sizeKey = keyOf();
 }
@@ -132,13 +138,14 @@ const limitZoom = () => stage?.setZoomLimit?.(isWide() || panel.at === 'full' ? 
 
 /* ---------- peinture ---------- */
 function paintFront() {
-  const p = pizzaById(state.id);
+  const p = itemById(state.id);
   setTokens(front, p.id);
   price.set(priceOf(p, state.mode));
 }
 function paintPage() {
-  const p = pizzaById(state.id);
+  const p = itemById(state.id);
   for (const el of [menu.el, card.el, root]) setTokens(el, p.id);
+  if (choosing) return void (document.title = 'La carte | Brace Viva');
   paintTheme();
   document.title = `${p.name}, ${euros(priceOf(p, state.mode))} | Brace Viva`;
 }
@@ -154,13 +161,13 @@ function tintPage(c) {
 }
 const nudge = (c) => '#' + (parseInt(c.slice(1), 16) ^ 1).toString(16).padStart(6, '0').toUpperCase();
 function paintTheme() {
-  const t = TOKENS[state.id], c = isWide() || panel.at === 'full' ? t.stage : t.panel;
+  const t = TOKENS[state.id], c = choosing ? FAMILIES[0].colors.bg : isWide() || panel.at === 'full' ? t.stage : t.panel;
   themeTimers.forEach(clearTimeout);
   tintPage(c);
   themeTimers = [120, 420, 1300].map((ms, i) => setTimeout(tintPage, ms, i % 2 ? c : nudge(c)));
 }
 function announce() {
-  const p = pizzaById(state.id);
+  const p = itemById(state.id);
   live.textContent = `${p.name}, ${euros(priceOf(p, state.mode))}, ${state.mode === 'box' ? 'à emporter' : 'sur place'}`;
 }
 
@@ -168,29 +175,58 @@ function announce() {
 const mid = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 const visible = () => panel.height;
 let lastShow = 0, showTimer = 0;
-function showOnStage() {
+function showOnStage(dir = 1) {
   if (standIn) { standIn = false; still.hidden = true; }
   still3d();
   if (!stageOn) return;
   clearTimeout(showTimer);
-  const now = performance.now(), go = () => { stage.show(state.id, { mode: state.mode }); };
+  const now = performance.now(), go = () => { stage.show(state.id, { mode: state.mode, dir }); };
   if (now - lastShow < 160) showTimer = setTimeout(go, 160); else go();
   lastShow = now;
 }
 
-function select(id, { origin, handle } = {}) {
+function select(id, { origin, handle, dir } = {}) {
   if (id === state.id) return;
-  state.id = id;
+  if (!deck.items.includes(itemById(id))) return enterFamily(familyOf(itemById(id)), { id });
+  dir ??= Math.sign(around(index(id) - index(state.id))) || 1;
+  state.id = id; lastOf.set(family, id);
   if (state.exploded) { state.exploded = false; setLayers(); stage?.setExploded(false); }
-  const p = pizzaById(id);
+  const p = itemById(id);
   if (handle) handle.commit();
   else wash.run(p, origin ?? (isWide() ? mid(menu.row(id).btn) : centre()), paintFront, { enter: !booting });
   paintPage(); writeHash(); announce();
   menu.select(id); menu.reveal(id);
   card.go(index(id));
-  showOnStage();
+  showOnStage(dir);
 }
 
+/* ---------- les familles ---------- */
+/** habille la carte pour la famille ouverte : ce qui se vend à emporter, ce qui a des couches, ce qu’on parcourt */
+function dress() {
+  const pizzas = !family.items[0].dish;
+  deck.items = family.items; menu.family(family); card.family(pizzas ? null : `Voir ${family.items.length > 1 ? `les ${family.many}` : 'la carte'}`);
+  mode.el.hidden = !pizzas; tools.family(family, pizzas); root.classList.toggle('is-dish', !pizzas);
+}
+/** under : l’écran des familles couvre encore la page, on change sans lavage */
+function enterFamily(f, { id = lastOf.get(f) ?? f.items[0].id, under = false } = {}) {
+  if (under) { choosing = false; main.inert = menu.el.inert = false; }
+  if (f === family && !under) { if (id !== state.id) select(id); return; }
+  if (state.exploded) setExploded(false);
+  family = f; state.id = id; lastOf.set(f, id); wash.settle();
+  dress();
+  if (under) { panel.snap('card'); paintFront(); wash.set(itemById(id)); history.pushState(null, '', `#${id}`); }
+  else wash.run(itemById(id), isWide() ? mid(menu.el.querySelector('.chip[aria-pressed="true"]') ?? menu.el) : centre(), paintFront);
+  paintPage(); writeHash(); announce();
+  menu.select(id, false); card.go(index(id), false); layout();
+  if (under) { stage?.resume(); (isWide() ? menu.row(id).btn : panel.grip).focus({ preventScroll: true }); }
+  showOnStage();
+}
+function openFamilies({ push = true } = {}) {
+  if (!many || families.open) return;
+  choosing = true; families.show(push ? family : null); main.inert = menu.el.inert = true; stage?.pause();
+  if (push) history.pushState(null, '', location.pathname + location.search);
+  document.title = 'La carte | Brace Viva'; paintTheme();
+}
 function pick(id, e) {
   const wasOpen = !isWide();
   const btn = menu.row(id).btn;
@@ -202,9 +238,9 @@ function pick(id, e) {
 }
 
 function step(dir, { focus = false } = {}) {
-  const { id } = PIZZAS[loop(index(state.id) + dir)];
+  const { id } = deck.items[loop(index(state.id) + dir)];
   const origin = isWide() ? mid(menu.row(id).btn) : { x: dir > 0 ? window.innerWidth : 0, y: window.innerHeight - visible() * 0.45 };
-  select(id, { origin });
+  select(id, { origin, dir });
   if (focus) menu.row(id).btn.focus({ preventScroll: true });
 }
 
@@ -215,9 +251,9 @@ function setMode(m, { roll = true } = {}) {
   mode.set(m); writeHash(); announce();
   roll = roll && !reduced();
   menu.prices(m, roll); card.prices(m, roll);
-  price.set(priceOf(pizzaById(state.id), m), { roll });
+  price.set(priceOf(itemById(state.id), m), { roll });
   if (roll) price.el.animate([{ fontStretch: '78%' }, { fontStretch: m === 'box' ? '56%' : '110%', offset: 0.3 }, { fontStretch: '78%' }], { duration: 700, easing: 'ease-out' });
-  document.title = document.title.replace(/, [^|]+ \|/, `, ${euros(priceOf(pizzaById(state.id), m))} |`);
+  document.title = document.title.replace(/, [^|]+ \|/, `, ${euros(priceOf(itemById(state.id), m))} |`);
   if (stageOn) stage.setMode(m);
 }
 
@@ -237,8 +273,8 @@ function bindSwipe(el) {
   const begin = (dir) => {
     const i = index(state.id), n = loop(i + dir);
     const keep = state.id;
-    const handle = wash.grab(PIZZAS[n], { x: dir > 0 ? window.innerWidth + 10 : -10, y: window.innerHeight - visible() * 0.62 },
-      () => setTokens(front, PIZZAS[n].id));
+    const handle = wash.grab(deck.items[n], { x: dir > 0 ? window.innerWidth + 10 : -10, y: window.innerHeight - visible() * 0.62 },
+      () => setTokens(front, deck.items[n].id));
     return { dir, i, n, handle, back: () => { if (state.id === keep) setTokens(front, keep); } };
   };
   el.addEventListener('pointerdown', (e) => {
@@ -279,7 +315,7 @@ function bindSwipe(el) {
     if (axis !== 'x' || !s) return;
     const flick = Math.abs(vx) > 0.35 && Math.sign(-vx) === s.dir;
     if (e.type === 'pointerup' && (f > 0.4 || flick)) {
-      select(PIZZAS[s.n].id, { handle: s.handle }); price.set(priceOf(PIZZAS[s.n], state.mode));
+      select(deck.items[s.n].id, { handle: s.handle, dir: s.dir }); price.set(priceOf(deck.items[s.n], state.mode));
     } else { s.handle.cancel(s.back); card.go(s.i); }
   };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
@@ -330,11 +366,17 @@ document.addEventListener('keydown', (e) => {
   }
   if (d) { e.preventDefault(); step(d, { focus: isWide() && inMenu }); }
   else if ((e.key === 'Home' || e.key === 'End') && isWide()) {
-    e.preventDefault(); const p = PIZZAS.at(e.key === 'Home' ? 0 : -1);
+    e.preventDefault(); const p = deck.items.at(e.key === 'Home' ? 0 : -1);
     select(p.id, { origin: mid(menu.row(p.id).btn) }); if (inMenu) menu.row(p.id).btn.focus({ preventScroll: true });
   }
 });
-window.addEventListener('hashchange', () => { const n = readHash(); if (n.id) { setMode(n.mode); select(n.id); } });
+window.addEventListener('popstate', () => {
+  const n = readHash();
+  if (!n.id) return openFamilies({ push: false });
+  if (families.open) { choosing = main.inert = menu.el.inert = false; families.close(); if (!isWide()) panel.settle(); stage?.resume(); if (!stage?.debug?.wanted) showOnStage(); }
+  if (!itemById(n.id).dish) setMode(n.mode);
+  if (n.id !== state.id) select(n.id); else paintPage();
+});
 
 /* ---------- scène 3D, ou image fixe à défaut ---------- */
 let stage = null, stageOn = false, loader = null, flat = false;
@@ -343,7 +385,7 @@ let standIn = false; // image fixe provisoire, scène encore vivante
 function still3d(again) {
   if (!flat && !standIn) return;
   const src = fileUrl(`img/${state.id}.webp`);
-  still.alt = `Pizza ${pizzaById(state.id).name}`;
+  still.alt = itemById(state.id).name;
   still.onerror = () => { still.hidden = true; };
   still.onload = () => { still.hidden = !(flat || standIn); };
   if (still.getAttribute('src') !== src) still.src = src; else if (!again) return;
@@ -397,7 +439,8 @@ async function startStage() {
     await stage.ready;
     if (flat) return;
     loader?.progress(0.12);
-    stageOn = true; showOnStage();
+    stageOn = true;
+    if (choosing) stage.prefetch(FAMILIES.map((f) => f.items[0].id)); else showOnStage();
   } catch (err) { console.warn('Scène 3D indisponible, image fixe affichée.', err?.message ?? err); goFlat(); }
 }
 
@@ -406,12 +449,12 @@ export async function start() {
   const fonts = Promise.all([document.fonts.load("800 60px 'Anybody Variable'"), document.fonts.load("400 16px 'Instrument Sans Variable'")]);
   await Promise.race([fonts, new Promise((ok) => setTimeout(ok, 2500))]).catch(() => {});
   mode.set(state.mode); setLayers();
-  menu.prices(state.mode); card.prices(state.mode);
+  menu.prices(state.mode); card.prices(state.mode); dress();
   paintFront(); paintPage();
   menu.select(state.id, false); card.go(index(state.id), false);
   layout();
-  wash.set(pizzaById(state.id));
-  if (location.hash) writeHash();
+  wash.set(itemById(state.id));
+  if (first.id || !many) { if (location.hash) writeHash(); } else openFamilies({ push: false });
   bindSwipe(card.el); bindSwipe(card.info); bindSwipe(panel.grip);
   loader = createLoader({ reduced, onStretch: (p) => wash.pull(p) });
   under.append(loader.el);
@@ -420,7 +463,7 @@ export async function start() {
     gsap.from(menu.rows.map((r) => r.el), { y: 26, opacity: 0, duration: 0.7, ease: 'power3.out', stagger: 0.035, clearProps: 'transform,opacity' });
   }
   let queued = 0;
-  const again = () => { cancelAnimationFrame(queued); queued = requestAnimationFrame(layout); };
+  const again = () => { cancelAnimationFrame(queued); queued = requestAnimationFrame(() => { layout(); families.measure(); }); };
   const ro = new ResizeObserver(() => { if (keyOf() !== sizeKey) again(); });
   [menu.el, strip, card.el, card.info].forEach((el) => ro.observe(el));
   window.addEventListener('resize', again); WIDE.addEventListener('change', again);

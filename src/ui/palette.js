@@ -1,6 +1,6 @@
 // Jetons de couleur dérivés de la carte. Chaque texte garde au moins AA (4,5:1),
 // y compris pendant le lavage, où l’encre d’une pizza peut passer sur le panneau d’une autre.
-import { PIZZAS } from '../data/pizzas.js';
+import { FAMILIES, familyOf, ITEMS } from '../data/carte.js';
 
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hex = (c) => '#' + c.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('');
@@ -38,10 +38,11 @@ const melt = (glassHex, dim) => {
 };
 
 const AIM = 4.75;
-const panels = PIZZAS.map((p) => p.colors.panel);
+const panelsOf = new Map(FAMILIES.map((f) => [f, f.items.map((p) => p.colors.panel)])); // on ne passe d’un panneau à l’autre qu’au sein d’une famille
 
-export const TOKENS = Object.fromEntries(PIZZAS.map(({ id, colors: { stage, panel, ink, accent } }) => {
-  // encre : lisible sur les 8 panneaux
+export const TOKENS = Object.fromEntries(ITEMS.map((item) => {
+  const { id, colors: { stage, panel, ink, accent } } = item, panels = panelsOf.get(familyOf(item));
+  // encre : lisible sur tous les panneaux de la famille
   const pInk = push(ink, '#000000', (c) => panels.every((p) => contrast(c, p) >= AIM));
   const pAccent = push(accent, '#000000', (c) => contrast(c, panel) >= AIM);
   // texte sur scène : clair teinté du panneau, ou encre, selon ce qui tient le mieux

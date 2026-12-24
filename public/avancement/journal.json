@@ -2,6 +2,13 @@
  {
   "agent": "INTERFACE",
   "pct": 100,
+  "msg": "Brace Viva s'ouvre sur les familles de la carte. Première nouvelle famille : Pasta, avec spaghetti al pomodoro et lasagne al forno en 3D",
+  "at": "2026-12-24T14:24:45Z",
+  "img": "interface-142445.webp"
+ },
+ {
+  "agent": "INTERFACE",
+  "pct": 100,
   "msg": "Brace Viva : le changement de couleur est bien plus léger, pour un passage fluide d'une pizza à l'autre",
   "at": "2026-12-24T14:03:15Z",
   "img": null

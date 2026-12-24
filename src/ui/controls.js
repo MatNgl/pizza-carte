@@ -29,10 +29,13 @@ export function createMode(onPick) {
   };
 }
 
-export function createTools({ onLayers }) {
-  const layers = h('button', { type: 'button', class: 'tool', onclick: onLayers });
+/** onFamily : bouton qui dit la famille ouverte et ramène à toutes les autres */
+export function createTools({ onLayers, onFamily }) {
+  const layers = h('button', { type: 'button', class: 'tool tool--layers', onclick: onLayers });
+  const family = onFamily ? h('button', { type: 'button', class: 'tool tool--family', onclick: onFamily }) : null;
   return {
-    el: h('div', { class: 'tools' }, layers),
+    el: h('div', { class: 'tools' }, layers, family),
+    family(f, layered) { layers.hidden = !layered; if (family) { family.textContent = f.name; family.setAttribute('aria-label', `${f.name}, changer de famille`); } },
     set(exploded) { layers.textContent = exploded ? 'Rassembler' : 'Voir les couches'; },
   };
 }

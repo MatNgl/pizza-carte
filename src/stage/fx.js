@@ -92,7 +92,7 @@ export class Ground {
       const a = actors[i]; const s = a?.s;
       const on = a && s.visible > 0.001;
       uDisc.value[i].set(s?.x ?? 0, s?.z ?? 0, Math.max(0, s?.y ?? 0), on ? s.ground * Math.min(1, s.visible) * (1 - s.inBox) : 0);
-      uRad.value[i] = 1.0 * (s?.scale ?? 1);
+      uRad.value[i] = (a?.pizza.dish ? a.radius : 1) * (s?.scale ?? 1);
       const box = a?.box; const bon = box && s.boxVisible > 0.001;
       uBox.value[i].set(s?.boxX ?? 0, s?.boxZ ?? 0, bon ? box.group.rotation.y : 0, bon ? s.boxVisible : 0);
       if (bon) uHalf.value.set(box.width / 2, box.depth / 2, box.height);
