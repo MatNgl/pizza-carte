@@ -1,6 +1,7 @@
 // Le panneau mobile : une seule feuille, trois hauteurs.
 //   menu : toute la carte ; card : la pizza choisie ; full : la pizza en plein écran, trois lignes de texte.
-// Son bord supérieur (le trait) suit le doigt sur tout le trajet, dans les deux sens ; le contenu se fond
+// Une étape à la fois : un geste ne saute jamais de « full » à « menu », ni l’inverse ; il bute sur « card ».
+// Son bord supérieur (le trait) suit le doigt, dans les deux sens ; le contenu se fond
 // d’un état à l’autre. La couleur du panneau est peinte sous le canvas (feuilles du lavage) ; devant lui, un
 // verre dépoli : agrandie, la pizza passe derrière le texte, floue, et rien d’autre ne bouge.
 import { gsap } from 'gsap';
@@ -9,11 +10,11 @@ import { clamp, h as make } from './format.js';
 export const ramp = (t, a, b) => { const k = clamp((t - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 const ORDER = ['full', 'card', 'menu'];
 const LABEL = {
-  card: 'Voir toute la carte', menu: 'Voir la pizza en plein écran', full: 'Rouvrir le panneau de la pizza',
+  card: 'Voir toute la carte', menu: 'Revenir à la pizza', full: 'Rouvrir le panneau de la pizza',
 };
 
 export function createPanel({ root, card, menu, strip, brand, isWide, reduced, onPlace, onAt }) {
-  const grip = make('button', { type: 'button', class: 'grip', 'aria-expanded': 'false', onclick: () => snap({ card: 'menu', menu: 'full', full: 'card' }[at]) }, make('i', {}));
+  const grip = make('button', { type: 'button', class: 'grip', 'aria-expanded': 'false', onclick: () => snap({ card: 'menu', menu: 'card', full: 'card' }[at]) }, make('i', {}));
   const H = { full: 1, card: 2, menu: 3 };
   const s = { h: 0 };
   let at = 'card', from = 0;
@@ -39,7 +40,7 @@ export function createPanel({ root, card, menu, strip, brand, isWide, reduced, o
     strip.style.opacity = u ? 1 - ramp(u, 0, 0.25) : '';
     root.style.setProperty('--up', u.toFixed(3));
     brand.classList.toggle('is-bare', t > 0.55);
-    onPlace(t);
+    onPlace(t, u);
   }
   /** un seul état reçoit les gestes et le focus */
   function hold() {
@@ -60,6 +61,10 @@ export function createPanel({ root, card, menu, strip, brand, isWide, reduced, o
     const dur = Math.abs(v) > 0.35 ? clamp((gap / Math.abs(v)) * 0.0026, 0.26, 0.55) : clamp(0.3 + gap / 1900, 0.34, 0.6);
     gsap.to(s, { h, duration: dur, ease: 'power3.out', onUpdate: () => place(s.h) });
   }
+  /** hauteurs permises pendant un geste : l’état tenu et ses voisins directs */
+  const reach = () => ({ full: [H.full, H.card], card: [H.full, H.menu], menu: [H.card, H.menu] }[at]);
+  const soft = (d) => 34 * (1 - Math.exp(-d / 160));
+
   return {
     grip, snap, place,
     get at() { return at; },
@@ -82,12 +87,13 @@ export function createPanel({ root, card, menu, strip, brand, isWide, reduced, o
     /* le doigt tient le bord */
     grab() { gsap.killTweensOf(s); from = s.h; if (at !== 'menu') menu.reveal(null, true); },
     drag(dy) {
-      const h = from - dy;
-      place(h > H.menu ? H.menu : h < H.full ? H.full - (H.full - h) * 0.18 : h);
+      const h = from - dy, [lo, hi] = reach();
+      // au-delà de l’étape voisine, le bord résiste : le doigt sent qu’il y a un cran
+      place(h > hi ? (hi === H.menu ? hi : hi + soft(h - hi)) : h < lo ? lo - soft(lo - h) : h);
     },
     drop(v) { // v en px/ms, positif vers le bas
       const list = ORDER.map((k) => H[k]);
-      const i = s.h >= list[1] ? 1 : 0, a = list[i], b = list[i + 1], f = clamp((s.h - a) / (b - a), 0, 1);
+      const i = at === 'full' ? 0 : at === 'menu' ? 1 : +(s.h >= list[1]), a = list[i], b = list[i + 1], f = clamp((s.h - a) / (b - a), 0, 1);
       const up = Math.abs(v) > 0.35 ? v < 0 : f > (from <= a + 1 ? 0.26 : 0.74);
       snap(ORDER[up ? i + 1 : i], v);
     },

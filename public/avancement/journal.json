@@ -1,5 +1,12 @@
 [
  {
+  "agent": "INTERFACE",
+  "pct": 100,
+  "msg": "Plein écran, vue classique, liste : le panneau avance d'une étape à la fois, sans jamais en sauter une",
+  "at": "2026-12-24T12:45:06Z",
+  "img": null
+ },
+ {
   "agent": "SCENE",
   "pct": 100,
   "msg": "Changement de pizza : une pelle en bois emporte la pizza, la suivante tombe directement, sans écran de chargement ; lien « Le four » retiré",
