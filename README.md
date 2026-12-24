@@ -45,3 +45,12 @@ scripts/atelier/installer.sh                                  # installe Blender
 - Nouveau style « à la pelle » : une feuille CSS et quelques lignes dans `src/vetrina/` (modèle : `nerofumo.js`), une page HTML, une entrée dans `vite.config.js`, une bande dans `index.html`.
 - La scène accepte `change` (`drop`, `serve`, `swing`), `look` (lumière, ombre) et `props` (pelle, carton, table).
 - Accessoires Blender : `blender/peel.py noir`, `blender/table.py`, `blender/box.py nerofumo|corso|giro`. Vues du dessus : `scripts/dessus.cjs` puis `blender/dessus_webp.py`.
+
+## La commande en ligne
+
+L'onglet « La commande » de l'accueil ouvre `commande.html#<style>` : même parcours dans les quatre styles (`src/commande/`).
+
+- Carte, fiche en 3D (retirer un ingrédient l'enlève de la pizza), panier, livraison ou à emporter, coordonnées, confirmation.
+- Prix, frais et délais : `src/commande/cart.js` (`DELIVERY`, `PICKUP`) et `TAKEAWAY_DISCOUNT` dans `src/data/pizzas.js`.
+- Prototype : rien n'est envoyé. Le panier est gardé sur l'appareil, les coordonnées jamais.
+- Images des cartons : `scripts/cartons.cjs` puis `blender/cartons_webp.py`.

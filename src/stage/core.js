@@ -39,7 +39,7 @@ class Core {
     // change: how one pizza replaces another. drop: the peel takes it, the next falls from above ;
     // serve: the peel takes it and comes back with the next ; swing: both ride a big turning tray.
     this.change = opts.change ?? 'drop'; this.look = opts.look ?? {}; this.names = { peel: 'peel', ...opts.props };
-    this.garnished = this.change !== 'drop'; // toppings already in place on arrival
+    this.without = []; this.garnished = opts.garnished ?? this.change !== 'drop'; // toppings already in place on arrival
     this.manual = !!opts.manual;
     this.reduced = !!opts.reducedMotion;
     const coarse = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
@@ -393,6 +393,7 @@ class Core {
 
     const actor = new PizzaActor(bundle, { maxInstances: this.low ? 24 : Infinity });
     actor.s.visible = 0;
+    for (const ing of this.without) { const f = actor.focus.get(ing); if (f) f.off = 1; }
     actor.addTo(this.scene);
     try { await this.#warm(actor); if (this.change === 'serve') await this.peelReady; if (this.tableReady) await this.tableReady; } catch (e) { actor.dispose(); throw e; }
     if (stale()) { actor.dispose(); return 'interrupted'; }
@@ -822,6 +823,46 @@ class Core {
           .to(f, { dim: !target || on ? 0 : 1, glow: on ? 0.1 : 0, duration: 0.4 * quick, ease: 'power2.out' }, 0);
       }
     });
+  }
+  /** Ingredients the visitor does not want: they leave the pizza, or come back. */
+  setWithout(list) {
+    this.without = [...list]; this.calm = 0;
+    const a = this.actor; if (!a) return;
+    return this.director.play('without', (tl) => {
+      for (const [key, f] of a.focus) {
+        const off = this.without.includes(key) ? 1 : 0;
+        if (f.off !== off) tl.to(f, { off, duration: this.reduced ? 0.01 : off ? 0.55 : 0.5, ease: off ? 'power2.in' : 'power2.out', onUpdate: () => { a.dirty = true; this.dirty = true; } }, 0);
+      }
+    });
+  }
+
+  /** Added to the basket: the lid closes on the pizza and the box leaves, dir 1 to the right, -1 to the left. */
+  pack(dir = 1) {
+    const a = this.actor;
+    if (!a || !a.box || a.s.boxVisible < 0.5 || this.reduced) return 0;
+    this.run++; this.wanted = null; this.actor = null; this.playing = null;
+    for (const c of ['main', 'rain', 'focus', 'explode', 'without']) this.director.stop(c);
+    this.leaving.add(a); this.#phase('exit', a);
+    const { s } = a; const off = dir * this.#offX(this.#reveal(a.box)); const t = { k: 0 };
+    this.director.play('steam', (tl) => tl.to(this.fx, { steam: 0, duration: 0.2 }));
+    this.director.play('exit' + a.uid, (tl) => {
+      tl.set(s, { rain: RAIN_END, explode: 0 }, 0)
+        .to(s, { y: 0, x: 0, z: 0, tiltX: 0, tiltZ: 0, squash: 0, boxX: 0, boxZ: 0, duration: 0.16, ease: 'power2.in' }, 0)
+        .to(s, { lid: 0, duration: 0.36, ease: 'power2.in' }, 0)
+        .to(s, { lidFlex: 0.035, duration: 0.06, ease: 'power1.out' }, 0.36).to(s, { lidFlex: 0, duration: 0.16, ease: 'power2.out' }, 0.42)
+        .set(s, { visible: 0 }, 0.37) // shut in: only the box still moves
+        .to(s, { boxX: -off * 0.05, duration: 0.18, ease: 'power2.out' }, 0.44)
+        .to(s, { boxX: off, duration: 0.42, ease: 'power2.in' }, 0.6)
+        .to(s, { boxYaw: s.boxYaw - dir * 0.5, duration: 0.42, ease: 'power1.in' }, 0.6).to(t, { k: 1, duration: 0.01 });
+    }).then(() => this.#gone(a));
+    return 1.0;
+  }
+  /** Nothing left on stage, at once: the page that showed it is closed. */
+  clear() {
+    this.run++; this.wanted = null; this.playing = null;
+    for (const c of ['main', 'rain', 'focus', 'explode', 'without', 'yaw']) this.director.stop(c);
+    for (const a of [...this.leaving]) this.#gone(a);
+    this.actor?.dispose(); this.actor = null; this.without = []; this.clearAt = 0; this.fx.steam = 0; this.resetView(); this.dirty = true;
   }
   #clearFocus() { if (this.focused) this.highlight(null); this.focused = null; }
 

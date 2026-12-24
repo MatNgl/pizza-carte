@@ -21,7 +21,7 @@ export class PizzaActor {
       turn: 0,              // angle on the big tray (style « swing »), see place()
       boxX: 0, boxY: 0, boxZ: 0, boxYaw: 0, boxVisible: 0, lid: 0, lidFlex: 0,
     };
-    this.focus = new Map(); // ingredient -> { lift, dim, glow }
+    this.focus = new Map(); // ingredient -> { lift, dim, glow, off }; off: taken off the pizza by the visitor
     this.yaw = 0;           // turntable yaw, copied every frame while on stage
     this.fold = 0;          // 1 = lid lying flat behind the box
 
@@ -37,7 +37,7 @@ export class PizzaActor {
     this.base.castShadow = this.base.receiveShadow = true;
     this.base.frustumCulled = false;
     this.spin.add(this.base);
-    this.focus.set('base', { lift: 0, dim: 0, glow: 0 });
+    this.focus.set('base', { lift: 0, dim: 0, glow: 0, off: 0 });
     this.box = null;
     if (bundle.box) this.attachBox(bundle.box);
     this.dirty = true;
@@ -51,7 +51,7 @@ export class PizzaActor {
     for (const [layer, ing] of order.entries()) {
       const asset = toppings.get(ing.model);
       const mine = layout.items.filter((i) => i.ing === ing.id && i.p?.length === 3).slice(0, maxInstances);
-      this.focus.set(ing.id, { lift: 0, dim: 0, glow: 0 });
+      this.focus.set(ing.id, { lift: 0, dim: 0, glow: 0, off: 0 });
       if (!mine.length) continue;
       const materials = new Map(); // one per source material: some files hold several
       const materialFor = (source) => {
@@ -94,7 +94,22 @@ export class PizzaActor {
         });
       }
     }
+    this.#stack();
     this.lastLanding = this.items.reduce((a, i) => Math.max(a, i.m.land), 0);
+  }
+
+  /** What lies on what: when the ham is taken off, the mushrooms that were on it come down. */
+  #stack() {
+    const lowest = new Map();
+    for (const it of this.items) lowest.set(it.ing, Math.min(lowest.get(it.ing) ?? 9, it.p.y));
+    for (const it of this.items) {
+      it.on = new Set(); it.drop = (it.p.y - lowest.get(it.ing)) * 0.85;
+      if (it.drop < 0.004) continue;
+      for (const o of this.items) {
+        if (o.ing === it.ing || o.p.y >= it.p.y) continue;
+        if (Math.hypot(o.p.x - it.p.x, o.p.z - it.p.z) < Math.max(...o.variant.half) * o.sc) it.on.add(o.ing);
+      }
+    }
   }
 
   #fillSplat() {
@@ -190,15 +205,16 @@ export class PizzaActor {
         const ex = s.explode > 0 ? smooth(0, 1, clamp(s.explode * 1.5 - it.delay * 0.5)) : 0;
         const lift = f.lift * (0.1 + 0.05 * it.delay) + ex * (0.28 + it.layer * 0.33);
         const bob = (f.lift * 0.012 + ex * 0.014) * Math.sin(time * 1.5 + it.ph);
-        const up = o.y + lift + bob;
+        let down = 0; for (const ing of it.on) down = Math.max(down, this.focus.get(ing).off);
+        const up = o.y + lift + bob + f.off * (0.45 + 0.35 * it.delay) - down * it.drop;
         _p.set(it.p.x + o.dx, it.p.y + up, it.p.z + o.dz);
         _q.copy(it.q);
         if (o.ang) _q.premultiply(_qt.setFromAxisAngle(it.m.axis, o.ang));
-        const sc = it.sc * Math.max(o.seen, 0.0001) * (1 + f.lift * 0.05);
+        const sc = it.sc * Math.max(o.seen * (1 - smooth(0.35, 1, f.off)), 0.0001) * (1 + f.lift * 0.05);
         _s.set(sc * o.sx, sc * o.sy, sc * o.sx);
         _m.compose(_p, _q, _s);
         for (const part of it.parts) part.mesh.setMatrixAt(it.i, _d.multiplyMatrices(_m, part.matrix));
-        this.splat.b.setY(k, o.ao * Math.exp(-(up > 0.004 ? up : 0) * 9));
+        this.splat.b.setY(k, o.ao * (1 - smooth(0, 0.3, f.off)) * Math.exp(-(up > 0.004 ? up : 0) * 9));
         // heavy landings push the pizza a little
         const t = s.rain - it.m.land;
         if (it.m.f.hit && t > 0 && t < 0.5) {

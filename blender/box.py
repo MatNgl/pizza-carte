@@ -180,7 +180,7 @@ def kraft(w, h, seed, base, dark, light, f=1.):
 TAU_F = 2 * math.pi * 560 / 24
 
 def textures():
-    art = f'{WORK}/box_art.png'; subprocess.run(['node', REPO + '/blender/box_art.mjs', art, '2360'] if not STYLE else ['node', REPO + '/blender/box_art_styles.mjs', STYLE, art, '2360'], check=True, cwd=REPO)
+    art = f'{WORK}/box_art' + (f'_{STYLE}' if STYLE else '') + '.png'; subprocess.run(['node', REPO + '/blender/box_art.mjs', art, '2360'] if not STYLE else ['node', REPO + '/blender/box_art_styles.mjs', STYLE, art, '2360'], check=True, cwd=REPO)
     C = np.zeros((RES, RES, 3)) + rgb('#a87846'); Hm = np.zeros((RES, RES)); R = np.full((RES, RES), .82)
     def put(z, c, h, r):
         x, y, w, hh = Z[z]; p = 6; c = np.pad(c, ((p, p), (p, p), (0, 0)), 'edge'); h = np.pad(h, p, 'edge'); h = h if h.shape == (hh + 2 * p, w + 2 * p) else np.pad(np.broadcast_to(h[p:-p, p:-p], (hh, w)), p, 'edge'); r = np.pad(np.broadcast_to(r, (hh, w)), p, 'edge')

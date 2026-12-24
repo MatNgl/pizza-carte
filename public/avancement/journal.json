@@ -2,6 +2,13 @@
  {
   "agent": "INTERFACE",
   "pct": 100,
+  "msg": "Nouvel onglet « La commande » : commander en ligne dans les quatre styles, en livraison ou à emporter, avec panier. Et Nerofumo retrouve son propre carton",
+  "at": "2026-12-24T13:36:28Z",
+  "img": "interface-133628.webp"
+ },
+ {
+  "agent": "INTERFACE",
+  "pct": 100,
   "msg": "Brace Viva retrouve sa typographie au catalogue, le plateau de Corso tourne avec la pizza, et dans Giro on peut toucher le nom ou le prix",
   "at": "2026-12-24T13:27:47Z",
   "img": null
