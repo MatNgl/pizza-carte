@@ -1,17 +1,21 @@
 // Le lavage : la nouvelle couleur s’ouvre comme une pâte depuis le geste et recouvre l’écran.
 // - `sheets` (sous le canvas 3D) : fonds panneau + scène + nom géant, une feuille par pizza en cours.
-// - `front` (au-dessus) : les commandes posées sur la scène. L’ancien état est un clone figé, découpé
-//   par l’extérieur du contour ; le vrai est découpé par l’intérieur. Le texte change donc de couleur
-//   exactement au passage du bord, et chaque encre reste sur son propre fond.
+// - `front` (au-dessus) : les commandes posées sur la scène. L’ancien état est un clone figé qui s’efface à
+//   l’arrivée du bord, le vrai se montre juste après son passage.
+// Fluidité : la 3D emporte une pizza et prépare la suivante au même instant. Pendant un lavage, rien n’est donc
+// redessiné ni remesuré : le contour est un découpage fixe que l’on agrandit, les lettres sont étirées par une
+// transformation. La carte graphique ne fait que déplacer des calques déjà prêts.
 import { gsap } from 'gsap';
 import { clamp, h, lerp } from './format.js';
 import { doughPath, fitWdth, emWidth, fontMetrics, splitName, stretch, WMIN } from './dough.js';
 import { setTokens } from './palette.js';
 
 const BIG_W = 800;
+const root = document.documentElement;
+const ramp = (v, a, b) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 let seed = 1;
 
-export function createWash({ sheets, frontRoot, front, geometry, reduced }) {
+export function createWash({ sheets, frontRoot, front, geometry, reduced, plain = () => true }) {
   let current = null; // feuille en place (ou en train de s’ouvrir)
   let live = [];      // lavages en cours, du plus ancien au plus récent
 
@@ -20,9 +24,9 @@ export function createWash({ sheets, frontRoot, front, geometry, reduced }) {
     const lines = splitName(pizza, geometry().wide).map((t) => h('span', { class: 'big' }, h('b', {}, t)));
     const el = h('div', { class: 'sheet' },
       h('div', { class: 'sheet__rim' }),
-      h('div', { class: 'sheet__in' }, h('div', { class: 'sheet__panel' }), h('div', { class: 'sheet__panel sheet__panel--top' }), h('div', { class: 'sheet__stage' }, ...lines)));
+      h('div', { class: 'sheet__clip' }, h('div', { class: 'sheet__in' }, h('div', { class: 'sheet__panel' }), h('div', { class: 'sheet__panel sheet__panel--top' }), h('div', { class: 'sheet__stage' }, ...lines))));
     setTokens(el, pizza.id);
-    const s = { pizza, el, lines, rim: el.firstChild, inner: el.lastChild, k: 1, target: [] };
+    const s = { pizza, el, lines, rim: el.firstChild, clip: el.lastChild, inner: el.lastChild.firstChild, k: 1, target: [] };
     fit(s);
     return s;
   }
@@ -49,8 +53,9 @@ export function createWash({ sheets, frontRoot, front, geometry, reduced }) {
       el.style.fontSize = f.size.toFixed(1) + 'px';
       el.style.left = f.left.toFixed(1) + 'px';
       el.style.top = f.top.toFixed(1) + 'px';
-      el.firstChild.style.transform = `scale(${f.sx.toFixed(3)},${f.sy.toFixed(3)})`;
-      s.target[i] = f.wdth;
+      stretch(el, f.wdth, BIG_W);
+      // tassé : la largeur qu’aurait le mot à la chasse la plus étroite
+      s.target[i] = { sx: f.sx, sy: f.sy, least: emWidth(el.textContent, WMIN, 500) / emWidth(el.textContent, f.wdth, BIG_W) };
     });
     pull(s, s.k);
   }
@@ -58,7 +63,7 @@ export function createWash({ sheets, frontRoot, front, geometry, reduced }) {
   // k = 0 : pâte tassée ; k = 1 : étirée à fond
   function pull(s, k) {
     s.k = k;
-    s.lines.forEach((el, i) => stretch(el, lerp(WMIN, s.target[i], k), lerp(500, BIG_W, k)));
+    s.lines.forEach((el, i) => { const t = s.target[i]; el.firstChild.style.transform = `scale(${(t.sx * Math.min(1.12, lerp(t.least, 1, k))).toFixed(4)},${t.sy.toFixed(3)})`; });
   }
   function enter(s) {
     if (reduced()) return pull(s, 1);
@@ -68,8 +73,8 @@ export function createWash({ sheets, frontRoot, front, geometry, reduced }) {
   }
 
   /* ---------- contour ---------- */
+  const rest = () => { if (!live.length) root.classList.remove('is-washing'); };
   const clip = (d) => `path("${d}")`;
-  const anti = (d, W, H) => `path(evenodd,"M-9 -9H${W + 9}V${H + 9}H-9Z${d}")`;
 
   function start(pizza, { x, y }) {
     const W = window.innerWidth, H = window.innerHeight;
@@ -86,32 +91,40 @@ export function createWash({ sheets, frontRoot, front, geometry, reduced }) {
     live.forEach((w) => { const i = w.inside.indexOf(front); if (i >= 0) w.inside[i] = ghost; });
 
     const reach = Math.max(...[[0, 0], [W, 0], [0, H], [W, H]].map(([a, b]) => Math.hypot(a - x, b - y))) * 1.09;
+    const id = seed++, o = { seed: id, wobble: 0.06 }, R = reach * 1.1;
+    sheet.clip.style.clipPath = clip(doughPath(x, y, reach, o));
+    sheet.clip.style.transformOrigin = sheet.inner.style.transformOrigin = `${x}px ${y}px`;
+    // le bourrelet : un disque de pâte à part, qui dépasse un peu et tourne
+    Object.assign(sheet.rim.style, { inset: 'auto', left: x - R + 'px', top: y - R + 'px', width: 2 * R + 'px', height: 2 * R + 'px', clipPath: clip(doughPath(R, R, reach, o)) });
+    // les textes changent d’encre quand le bord arrive sur eux
+    const t = (front.querySelector('.info') ?? front.querySelector('.strip') ?? front).getBoundingClientRect();
+    const at = clamp(Math.hypot(t.left + t.width / 2 - x, t.top + t.height / 2 - y) / reach, 0.2, 0.8);
+    // sans pizza agrandie derrière lui, le verre dépoli ne se voit pas : on s’épargne le flou pendant le passage
+    if (plain()) root.classList.add('is-washing');
     const w = {
-      sheet, old, wrap, inside: [front], p: 0, seed: seed++, done: false,
+      sheet, old, wrap, inside: [front], p: 0, done: false,
       draw() {
         if (reduced()) {
           sheet.el.style.opacity = w.p; wrap.style.opacity = 1 - w.p;
           w.inside.forEach((el) => { el.style.opacity = w.p; });
           return;
         }
-        const wob = 0.085 * (1 - w.p * 0.45);
-        const o = { seed: w.seed, wobble: wob, turn: w.p * 1.4 };
-        const r = w.p * reach;
-        const lead = Math.min(r * 0.3, Math.max(W, H) * 0.045) * Math.sin(Math.min(1, w.p * 1.15) * Math.PI) ** 0.5 || 0;
-        const inner = doughPath(x, y, r, o);
-        const outer = doughPath(x, y, r + Math.max(0, lead), { ...o, seed: o.seed + 0.12 });
-        sheet.inner.style.clipPath = clip(inner);
-        sheet.rim.style.clipPath = clip(outer);
-        w.inside.forEach((el) => { el.style.clipPath = clip(inner); });
-        wrap.style.clipPath = anti(outer, W, H);
+        const k = Math.max(0.02, w.p);
+        const lead = 0.05 * Math.sin(Math.min(1, w.p * 1.15) * Math.PI) ** 0.5 || 0;
+        sheet.clip.style.transform = `scale(${k})`;
+        sheet.inner.style.transform = `scale(${1 / k})`; // le contenu, lui, ne bouge pas
+        sheet.rim.style.transform = `rotate(${0.12 + w.p * 0.5}rad) scale(${k + lead})`;
+        wrap.style.opacity = 1 - ramp(w.p, at - 0.17, at);
+        w.inside.forEach((el) => { el.style.opacity = ramp(w.p, at - 0.03, at + 0.15); });
       },
       finish() {
         if (w.done) return;
         w.done = true; w.tween?.kill();
         live = live.filter((v) => v !== w);
         wrap.remove();
-        w.inside.forEach((el) => { el.style.clipPath = ''; el.style.opacity = ''; });
-        sheet.inner.style.clipPath = ''; sheet.rim.remove(); sheet.el.style.opacity = '';
+        w.inside.forEach((el) => { el.style.opacity = ''; });
+        sheet.clip.removeAttribute('style'); sheet.inner.removeAttribute('style'); sheet.rim.remove(); sheet.el.style.opacity = '';
+        rest();
         // tout ce qui est dessous est désormais caché
         while (sheet.el.previousElementSibling) sheet.el.previousElementSibling.remove();
       },
@@ -122,8 +135,8 @@ export function createWash({ sheets, frontRoot, front, geometry, reduced }) {
         ghost.remove();
         frontRoot.prepend(...wrap.childNodes); wrap.remove();
         live.forEach((v) => { const i = v.inside.indexOf(ghost); if (i >= 0) v.inside[i] = front; });
-        front.style.clipPath = ''; front.style.opacity = '';
-        sheet.el.remove(); current = old;
+        front.style.opacity = '';
+        sheet.el.remove(); current = old; rest();
       },
     };
     live.push(w); current = sheet;

@@ -34,7 +34,7 @@ export function createCard({ onStep, reduced }) {
     h('div', { class: 'info__head' }, names, h('div', { class: 'stack' }, ...prices.map(({ view }) => h('div', {}, view.el)))), ings);
 
   const s = { t: 0 };
-  let wdths = PIZZAS.map(() => 100);
+  let least = PIZZAS.map(() => 1); // largeur de chaque nom à sa chasse la plus étroite, sur sa largeur au repos
   /** un seul nom au repos ; sous le doigt, l’un part tassé pendant que l’autre s’étire */
   function paint() {
     const { t } = s, W = window.innerWidth, near = loop(Math.round(t));
@@ -44,8 +44,8 @@ export function createCard({ onStep, reduced }) {
       n.style.visibility = a > 0.02 ? 'visible' : 'hidden';
       if (a <= 0.02) return;
       n.style.opacity = clamp(a * 2 - 0.5, 0, 1);
-      n.style.transform = Math.abs(d) > 0.001 ? `translate3d(${(d * W * 0.6).toFixed(1)}px,0,0)` : '';
-      stretch(n, lerp(WMIN, wdths[i], a), lerp(560, FAT, a));
+      // tassé par une transformation : changer la chasse à chaque image ferait tout remesurer
+      n.style.transform = Math.abs(d) > 0.001 ? `translate3d(${(d * W * 0.6).toFixed(1)}px,0,0) scaleX(${lerp(least[i], 1, a).toFixed(4)})` : '';
     }));
     document.querySelectorAll('.info .stack').forEach((st) => [...st.children].forEach((g, i) => {
       const d = around(i - t), on = i === near;
@@ -83,11 +83,13 @@ export function createCard({ onStep, reduced }) {
       const room = names.clientWidth - 2;
       if (room < 1) return;
       const size = px(names);
-      wdths = PIZZAS.map((p, i) => {
-        const n = names.children[i], least = emWidth(p.name, WMIN, FAT) * size;
-        const k = Math.min(1, room / least); // nom trop long même tassé : un corps plus petit
+      least = PIZZAS.map((p, i) => {
+        const n = names.children[i], tight = emWidth(p.name, WMIN, FAT);
+        const k = Math.min(1, room / (tight * size)); // nom trop long même tassé : un corps plus petit
         n.style.fontSize = k < 1 ? (size * k).toFixed(1) + 'px' : '';
-        return Math.min(118, fitWdth(p.name, size * k, FAT, room));
+        const wdth = Math.min(118, fitWdth(p.name, size * k, FAT, room));
+        stretch(n, wdth, FAT);
+        return tight / emWidth(p.name, wdth, FAT);
       });
       [...ings.children].forEach(fitIngredients);
       paint();

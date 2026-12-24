@@ -90,7 +90,8 @@ function centre(i = geometry().insets) {
   return free;
 }
 
-const wash = createWash({ sheets, frontRoot, front, geometry, reduced });
+let zoomed = false; // la pizza agrandie passe derrière le verre dépoli
+const wash = createWash({ sheets, frontRoot, front, geometry, reduced, plain: () => !zoomed });
 
 let wasWide = null, sizeKey = '';
 const keyOf = () => [menu.el.offsetWidth, strip.offsetHeight, card.el.offsetHeight, card.info.offsetHeight, brand.offsetHeight, window.innerWidth, window.innerHeight].join();
@@ -388,6 +389,7 @@ async function startStage() {
       if (!e?.code || e.code === 'webgl' || e.code === 'init') return goFlat();
       if (e.code === 'load' || e.code === 'context-lost') { opened(); standIn = true; still3d(); }
     });
+    stage.on('zoom', (e) => { zoomed = !!e?.zoomed; });
     stage.on('restored', () => { standIn = false; still.hidden = true; });
     stage.on('phase', (e) => { if ((e?.phase ?? e?.name ?? e) === 'base') { opened(); setTimeout(() => wash.thud(), 640); } });
     stage.on('settled', () => opened());

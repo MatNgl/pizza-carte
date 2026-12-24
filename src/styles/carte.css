@@ -31,10 +31,12 @@ ol, ul { list-style: none; }
 :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 2px; }
 
 /* ---------- feuilles de couleur, sous le canvas ---------- */
-.sheets, .sheet, .sheet__in, .sheet__rim, .fronts, .front, .front-old, .under, #scene { position: fixed; inset: 0; }
+.sheets, .sheet, .sheet__clip, .sheet__in, .sheet__rim, .fronts, .front, .front-old, .under, #scene { position: fixed; inset: 0; }
 #scene { width: 100%; height: 100%; display: block; touch-action: none !important; /* un doigt tourne, deux doigts zooment, la page ne bouge jamais */ }
 #scene[hidden] { display: none; }
 .sheets { contain: strict; }
+.is-washing .sheet__clip, .is-washing .sheet__in, .is-washing .sheet__rim, .is-washing .big b { will-change: transform; } .is-washing :is(.front, .front-old) { will-change: opacity; }
+.is-washing .pane { display: none; } .is-washing .tool::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
 .sheet__rim { background: var(--panel); }
 .sheet__panel { position: absolute; z-index: 1; opacity: calc(1 - clamp(0, (var(--open) - .42) / .3, 1)); background: var(--panel); left: 0; right: 0; bottom: 0; height: var(--card-h); }
 .sheet__panel--top { bottom: auto; top: 0; height: var(--edge-h, 48px); }
@@ -209,7 +211,7 @@ html:not(.is-wide) .pane--edge { left: 0; right: 0; top: 0; --dir: to top; --sof
 .info[inert] { pointer-events: none; }
 .info__head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 16px; }
 .names { display: grid; font: 800 clamp(28px, 8.2vw, 52px)/1.12 var(--display); }
-.names > span { grid-area: 1/1; align-self: baseline; justify-self: start; white-space: nowrap; will-change: transform; }
+.names > span { transform-origin: 0 50%; grid-area: 1/1; align-self: baseline; justify-self: start; white-space: nowrap; will-change: transform; }
 .stack { display: grid; }
 .stack > * { grid-area: 1/1; visibility: hidden; opacity: 0; }
 .stack > .is-on { visibility: visible; }

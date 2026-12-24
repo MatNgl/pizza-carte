@@ -901,8 +901,15 @@ class Core {
         this.assets.fetchAhead([...PIZZAS].sort((a, b) => near(a) - near(b)), () => run === this.run && !this.disposed);
         return;
       }
-      try { await this.assets.take(k); this.assets.drop(k); } catch { return; }
-      next();
+      let v; try { v = await this.assets.take(k); } catch { return; }
+      // On the graphics card already, one texture per quiet moment: nothing is left to send during the change itself.
+      const textures = this.low ? [] : [...(v.textures ?? (v.texture ? [v.texture] : []))];
+      const upload = () => {
+        if (run !== this.run || this.disposed || this.lost || !textures.length) { this.assets.drop(k); return next(); }
+        if (!this.director.busy('main')) this.renderer.initTexture(textures.shift());
+        idle(upload);
+      };
+      upload();
     });
     next();
   }
