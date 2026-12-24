@@ -2,6 +2,13 @@
  {
   "agent": "INTERFACE",
   "pct": 100,
+  "msg": "Le plat touché dans l'écran des familles s'envole et devient le plat en 3D ; Nerofumo éclairci",
+  "at": "2026-12-24T21:18:31Z",
+  "img": "interface-211831.webp"
+ },
+ {
+  "agent": "INTERFACE",
+  "pct": 100,
   "msg": "Aperçu des liens partagés : une image et un texte propres à chaque page",
   "at": "2026-12-24T20:59:14Z",
   "img": "interface-205914.webp"

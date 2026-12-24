@@ -99,6 +99,7 @@ export class Assets {
       } catch { seen.delete(key); return; }
     }
   }
+  get bytes() { let n = 0; for (const e of this.entries.values()) n += e.bytes; return n; }
   has(key) { return !!this.entries.get(key)?.value; }
 
   trim() {

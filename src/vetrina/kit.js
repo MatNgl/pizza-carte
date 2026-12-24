@@ -9,6 +9,7 @@ import { fileUrl } from '../data/files.js';
 import { versionOf } from '../data/versions.js';
 import { clamp, euros, h, priceOf } from '../ui/format.js';
 import { around, deck, loop } from '../ui/loop.js';
+import { hideScene, showScene, target } from '../ui/envol.js';
 
 const WIDE = window.matchMedia('(min-width: 640px) and (min-aspect-ratio: 1/1)');
 const CALM = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -57,6 +58,8 @@ export function createKit({ name, stage: options }) {
   }
 
   /* ---------- la scène ---------- */
+  let vol = null; // l’image d’une famille, en route vers la place du plat
+  function land() { if (!vol) return; vol.image.release(); vol = null; showScene(); }
   let stage = null, stageOn = false, flat = false, standIn = false, booting = true, zoomMax = 1.6, late = 0;
   function present() {
     clearTimeout(late);
@@ -76,6 +79,7 @@ export function createKit({ name, stage: options }) {
     still.onload = () => { still.hidden = !(flat || standIn); };
     still.onerror = () => { still.hidden = true; };
     if (still.getAttribute('src') !== src) still.src = src; else still.hidden = false;
+    if (vol) { const { posee } = vol; posee.then(() => { land(); present(); }); still.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 680, fill: 'backwards' }); return; }
     still.animate(reduced() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateX(34%) rotate(16deg)' }, { opacity: 1, transform: 'none' }], { duration: reduced() ? 250 : 800, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
     setTimeout(present, reduced() ? 0 : 420);
   }
@@ -92,7 +96,7 @@ export function createKit({ name, stage: options }) {
     if (flat || standIn) picture();
     if (!stageOn) return;
     clearTimeout(timer); clearTimeout(late);
-    const now = performance.now(), go = () => stage.show(state.id, { mode: state.mode, dir });
+    const now = performance.now(), go = () => { if (vol) stage.clear(); stage.show(state.id, vol ? { mode: 'table', quick: true, from: vol.d, at: vol.at, when: vol.posee } : { mode: state.mode, dir }); };
     if (now - last < 160) timer = setTimeout(go, 160); else go();
     last = now;
     late = setTimeout(present, 7000); // réseau très lent : le texte n’attend pas la pizza indéfiniment
@@ -112,19 +116,19 @@ export function createKit({ name, stage: options }) {
       stage.on('error', (e) => {
         console.warn('Scène 3D :', e?.code ?? '', e?.message ?? '');
         if (!e?.code || e.code === 'webgl' || e.code === 'init') return goFlat();
-        if (e.code === 'load' || e.code === 'context-lost') { opened(); standIn = true; picture(); }
+        if (e.code === 'load' || e.code === 'context-lost') { opened(); land(); standIn = true; picture(); }
       });
       stage.on('restored', () => { standIn = false; still.hidden = true; });
       stage.on('phase', (e) => {
         if (e.id !== state.id) return;
-        if (e.phase === 'base' || e.phase === 'lid') opened();
+        if (e.phase === 'base' || e.phase === 'lid') { opened(); land(); }
         if (e.phase === 'served' || (e.phase === 'base' && e.mode === 'box')) present();
       });
       stage.on('settled', (e) => { if (e.id === state.id) { opened(); present(); } });
       stage.setInsets(insets); stage.setZoomLimit(zoomMax);
       await stage.ready;
       if (flat) return;
-      stageOn = true; if (choosing) stage.prefetch(FAMILIES.map((f) => f.items[0].id)); else show();
+      stageOn = true; if (choosing) stage.prepare(FAMILIES.map((f) => f.hero)); else show();
       emit('ready');
     } catch (err) { console.warn('Scène 3D indisponible, image fixe affichée.', err?.message ?? err); goFlat(); }
   }
@@ -135,7 +139,7 @@ export function createKit({ name, stage: options }) {
     if (id === state.id || !itemById(id)) return false;
     if (!deck.items.includes(itemById(id))) return enter(familyOf(itemById(id)), { id });
     if (state.exploded) setExploded(false);
-    state.id = id; state.shown = null; lastOf.set(family, id);
+    land(); state.id = id; state.shown = null; lastOf.set(family, id);
     if (standIn) { standIn = false; still.hidden = true; }
     sync(); emit('leave', { pizza: pizza(), dir }); show(dir);
     return true;
@@ -144,21 +148,24 @@ export function createKit({ name, stage: options }) {
 
   /* ---------- les familles ---------- */
   /** ouvre une famille, sur le produit où l’on s’y était arrêté ; depuis l’écran des familles, le retour du téléphone y ramène */
-  function enter(f, { id = lastOf.get(f) ?? f.items[0].id } = {}) {
+  function enter(f, { id = lastOf.get(f) ?? f.items[0].id, image = null } = {}) {
     const push = choosing; choosing = false;
     if (push) emit('choose', { open: false, picked: true });
-    if (f === family && id === state.id) { sync(push); if (!asked) show(); return true; }
+    if (image && state.mode === 'box' && !itemById(id).dish) { image.cancel(); image = null; } // à emporter : c’est le carton qui arrive
+    if (!image && f === family && id === state.id) { sync(push); if (!asked) show(); return true; }
     if (state.exploded) setExploded(false);
     if (f !== family) { family = f; deck.items = f.items; emit('family', f); }
     state.id = id; state.shown = null; lastOf.set(f, id);
     if (standIn) { standIn = false; still.hidden = true; }
-    sync(push); emit('leave', { pizza: pizza(), dir: 1 }); show(1);
+    sync(push); emit('leave', { pizza: pizza(), dir: 1 });
+    if (image) { land(); hideScene(); const t = target(insets); vol = { image, d: t.d, at: t, posee: image.go(t) }; }
+    show(1);
     return true;
   }
   function choose({ push = true } = {}) {
     if (!many || choosing) return;
     if (state.exploded) setExploded(false);
-    choosing = true;
+    land(); choosing = true;
     if (push) history.pushState(null, '', location.pathname + location.search);
     sync(); emit('choose', { open: true });
   }

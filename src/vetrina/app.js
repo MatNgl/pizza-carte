@@ -64,7 +64,7 @@ export async function startStyle({ name, tagline, stage, fonts = [], ground = nu
       if (at !== 'full') kit.stage?.resetView();
     } });
   if (ground) document.body.prepend(ground); // sous l’image fixe comme sous la 3D
-  const families = createFamilies({ families: FAMILIES, onPick: (f) => kit.enter(f) });
+  const families = createFamilies({ families: FAMILIES, onPick: (f, image) => kit.enter(f, { id: f.hero, image }) });
   document.getElementById('app').replaceWith(h('main', {}, sheet, brand, strip, info, card, panel.grip), menuEl, families.el);
 
   /* ---------- présentation ---------- */
@@ -97,7 +97,7 @@ export async function startStyle({ name, tagline, stage, fonts = [], ground = nu
     for (const el of [strip, info, card, panel.grip, menuEl]) el.inert = on;
     if (on) { kit.stage?.pause(); families.show(kit.family); return; }
     kit.stage?.resume();
-    if (!isWide()) panel.snap('card');
+    if (!isWide()) { panel.snap('card'); panel.settle(); }
     if (!picked) families.close(); // sinon il s’efface de lui-même
   });
   function pick(id) { if (id !== state.id) kit.select(id, Math.sign(around(indexOf(id) - indexOf(state.id))) || 1); if (!isWide()) panel.snap('card'); }

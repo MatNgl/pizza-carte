@@ -9,6 +9,7 @@ import { createMenu } from './menu.js';
 import { createCard } from './card.js';
 import { around, deck, loop } from './loop.js';
 import { createFamilies } from './families.js';
+import { hideScene, showScene, target } from './envol.js';
 import { createPanel } from './panel.js';
 import { createLoader } from './loader.js';
 import { createPrice } from './price.js';
@@ -54,7 +55,7 @@ const frontRoot = h('div', { class: 'fronts' }, front);
 
 const menu = createMenu({ onPick: pick, onFamily: (f) => enterFamily(f), reduced });
 const card = createCard({ onStep: step, onList: () => panel.snap('menu'), reduced });
-const families = createFamilies({ families: FAMILIES, brand: 'Brace Viva', onPick: (f) => enterFamily(f, { under: true }), reduced });
+const families = createFamilies({ families: FAMILIES, brand: 'Brace Viva', onPick: (f, image) => enterFamily(f, { id: f.hero, under: true, image }), reduced });
 const panel = createPanel({ root, card, menu, strip, brand, isWide, reduced,
   onPlace: (t) => followPanel(t),
   onAt: (at) => {
@@ -176,12 +177,14 @@ function announce() {
 const mid = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
 const visible = () => panel.height;
 let lastShow = 0, showTimer = 0;
+let vol = null; // l’image d’une famille, en route vers la place du plat
+function land() { if (!vol) return; vol.image.release(); vol = null; showScene(); }
 function showOnStage(dir = 1) {
   if (standIn) { standIn = false; still.hidden = true; }
   still3d();
   if (!stageOn) return;
   clearTimeout(showTimer);
-  const now = performance.now(), go = () => { stage.show(state.id, { mode: state.mode, dir }); };
+  const now = performance.now(), go = () => { if (vol) stage.clear(); stage.show(state.id, vol ? { mode: 'table', quick: true, from: vol.d, at: vol.at, when: vol.posee } : { mode: state.mode, dir }); };
   if (now - lastShow < 160) showTimer = setTimeout(go, 160); else go();
   lastShow = now;
 }
@@ -190,7 +193,7 @@ function select(id, { origin, handle, dir } = {}) {
   if (id === state.id) return;
   if (!deck.items.includes(itemById(id))) return enterFamily(familyOf(itemById(id)), { id });
   dir ??= Math.sign(around(index(id) - index(state.id))) || 1;
-  state.id = id; lastOf.set(family, id);
+  land(); state.id = id; lastOf.set(family, id);
   if (state.exploded) { state.exploded = false; setLayers(); stage?.setExploded(false); }
   const p = itemById(id);
   if (handle) handle.commit();
@@ -209,7 +212,7 @@ function dress() {
   mode.el.hidden = !pizzas; tools.family(family, pizzas); root.classList.toggle('is-dish', !pizzas);
 }
 /** under : l’écran des familles couvre encore la page, on change sans lavage */
-function enterFamily(f, { id = lastOf.get(f) ?? f.items[0].id, under = false } = {}) {
+function enterFamily(f, { id = lastOf.get(f) ?? f.items[0].id, under = false, image = null } = {}) {
   if (under) { choosing = false; main.inert = menu.el.inert = false; }
   if (f === family && !under) { if (id !== state.id) select(id); return; }
   if (state.exploded) setExploded(false);
@@ -219,12 +222,14 @@ function enterFamily(f, { id = lastOf.get(f) ?? f.items[0].id, under = false } =
   else wash.run(itemById(id), isWide() ? mid(menu.el.querySelector('.chip[aria-pressed="true"]') ?? menu.el) : centre(), paintFront);
   paintPage(); writeHash(); announce();
   menu.select(id, false); card.go(index(id), false); layout();
+  if (image && state.mode === 'box' && !itemById(id).dish) { image.cancel(); image = null; } // à emporter : c’est le carton qui arrive
+  if (image) { land(); hideScene(); const t = target(geometry().insets); vol = { image, d: t.d, at: t, posee: image.go(t) }; if (flat) vol.posee.then(land); }
   if (under) { stage?.resume(); (isWide() ? menu.row(id).btn : panel.grip).focus({ preventScroll: true }); }
   showOnStage();
 }
 function openFamilies({ push = true } = {}) {
   if (!many || families.open) return;
-  choosing = true; families.show(push ? family : null); main.inert = menu.el.inert = true; stage?.pause();
+  land(); choosing = true; families.show(push ? family : null); main.inert = menu.el.inert = true; stage?.pause();
   if (push) history.pushState(null, '', location.pathname + location.search);
   document.title = 'La carte | Brace Viva'; paintTheme();
 }
@@ -430,18 +435,18 @@ async function startStage() {
     stage.on('error', (e) => {
       console.warn('Scène 3D :', e?.code ?? '', e?.message ?? '');
       if (!e?.code || e.code === 'webgl' || e.code === 'init') return goFlat();
-      if (e.code === 'load' || e.code === 'context-lost') { opened(); standIn = true; still3d(); }
+      if (e.code === 'load' || e.code === 'context-lost') { opened(); land(); standIn = true; still3d(); }
     });
     stage.on('zoom', (e) => { zoomed = !!e?.zoomed; });
     stage.on('restored', () => { standIn = false; still.hidden = true; });
-    stage.on('phase', (e) => { if ((e?.phase ?? e?.name ?? e) === 'base') { opened(); setTimeout(() => wash.thud(), 640); } });
+    stage.on('phase', (e) => { if ((e?.phase ?? e?.name ?? e) === 'base') { opened(); if (vol) land(); else setTimeout(() => wash.thud(), 640); } });
     stage.on('settled', () => opened());
     stage.setInsets(geometry().insets); limitZoom();
     await stage.ready;
     if (flat) return;
     loader?.progress(0.12);
     stageOn = true;
-    if (choosing) stage.prefetch(FAMILIES.map((f) => f.items[0].id)); else showOnStage();
+    if (choosing) stage.prepare(FAMILIES.map((f) => f.hero)); else showOnStage();
   } catch (err) { console.warn('Scène 3D indisponible, image fixe affichée.', err?.message ?? err); goFlat(); }
 }
 

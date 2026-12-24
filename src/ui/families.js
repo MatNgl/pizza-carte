@@ -1,8 +1,9 @@
 // L’écran des familles : une bande par famille, dans sa couleur, son nom en énorme, un plat qui dépasse du bord.
-// Celle qu’on touche prend tout l’écran, puis s’efface sur ses produits, déjà servis dessous.
+// Celle qu’on touche prend tout l’écran ; son plat, lui, s’envole vers sa place (envol.js) et devient le premier produit montré.
 import { h } from './format.js';
 import { emWidth } from './dough.js';
 import { fileUrl } from '../data/files.js';
+import { envol } from './envol.js';
 
 export function createFamilies({ families, brand, onPick, reduced }) {
   const bands = families.map((f) => {
@@ -17,23 +18,24 @@ export function createFamilies({ families, brand, onPick, reduced }) {
   const el = h('section', { class: 'fams', 'aria-label': 'Les familles de la carte', hidden: true },
     h('header', { class: 'fams__top' }, h('span', { class: 'brand__name' }, brand), title, h('a', { class: 'brand__back', href: './index.html' }, 'Styles')),
     h('div', { class: 'fams__list' }, ...bands.map((b) => b.el)));
-  let busy = false;
+  let busy = false, turn = 0; // turn : un retour en arrière pendant la sortie l’annule
   async function pick(f, band) {
     if (busy) return;
-    busy = true; onPick(f);
+    busy = true; const mine = ++turn; onPick(f, reduced() ? null : envol(band.querySelector('img')));
     if (!reduced()) {
       el.classList.add('is-leaving'); band.classList.add('is-chosen');
-      await new Promise((r) => setTimeout(r, 520));
-      await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease-in', fill: 'forwards' }).finished;
+      await new Promise((r) => setTimeout(r, 330));
+      if (mine !== turn) return;
+      await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
     }
-    close();
+    if (mine === turn) close();
   }
-  function close() { el.hidden = true; el.classList.remove('is-leaving', 'is-on'); el.getAnimations().forEach((a) => a.cancel()); bands.forEach((b) => b.el.classList.remove('is-chosen')); busy = false; }
+  function close() { turn++; el.hidden = true; el.classList.remove('is-leaving', 'is-on'); el.getAnimations().forEach((a) => a.cancel()); bands.forEach((b) => b.el.classList.remove('is-chosen')); busy = false; }
   return {
     el, close,
-    get open() { return !el.hidden; },
+    get open() { return !el.hidden && !busy; },
     show(current) {
-      if (!el.hidden) return;
+      if (busy) close(); else if (!el.hidden) return;
       busy = false; el.hidden = false; this.measure();
       bands.forEach((b) => { if (b.f === current) b.el.setAttribute('aria-current', 'true'); else b.el.removeAttribute('aria-current'); });
       el.getBoundingClientRect(); requestAnimationFrame(() => el.classList.add('is-on'));

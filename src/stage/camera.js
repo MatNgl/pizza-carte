@@ -150,7 +150,7 @@ export class Rig {
     this.goal = { ...this.frame };
     this.speed = { pitch: 0, dist: 0, lookAt: 0, ox: 0, oy: 0, fw: 0, fh: 0, cx: 0, cy: 0 };
     this.omega = 8; this.omegaGoal = 8;
-    this.cine = { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0 };       // camera moves of the entrances
+    this.cine = { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0, x: 0, y: 0 };       // camera moves of the entrances
     this.user = { pitch: 0 };
     this.lens = new Lens(this);
     this.drift = { x: 0, y: 0, tx: 0, ty: 0 };                        // pointer parallax
@@ -188,6 +188,6 @@ export class Rig {
     c.aspect = view.w / view.h;
     // Lens shift and zoom are done on the picture plane: the point under the fingers stays there.
     const z = this.lens.z;
-    c.setViewOffset(view.w, view.h, view.w / 2 - (view.w / 2 + ox + this.lens.x) / z, view.h / 2 - (view.h / 2 + oy + this.lens.y) / z, view.w / z, view.h / z); // also updates the projection
+    c.setViewOffset(view.w, view.h, view.w / 2 - (view.w / 2 + ox + cine.x + this.lens.x) / z, view.h / 2 - (view.h / 2 + oy + cine.y + this.lens.y) / z, view.w / z, view.h / z); // also updates the projection
   }
 }

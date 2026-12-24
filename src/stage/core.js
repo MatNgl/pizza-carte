@@ -345,8 +345,9 @@ class Core {
 
   // ---------------------------------------------------------------- show
 
-  show(id, { mode = this.mode, dir = 1, from = 0 } = {}) {
-    this.dir = dir; this.from = from; // quick: width in px of the picture this pizza takes over from
+  /** quick: take over from a picture seen from above, `from` px wide, centred on `at` in the canvas, once the promise `when` is kept. */
+  show(id, { mode = this.mode, dir = 1, from = 0, quick = this.change === 'quick', when = null, at = null } = {}) {
+    this.at = at; this.dir = dir; this.from = from;
     const pizza = itemById(id);
     if (!pizza) throw new Error('unknown pizza: ' + id);
     if (pizza.dish) mode = 'table'; // no box for a plate
@@ -354,16 +355,16 @@ class Core {
       if (this.wanted.mode === mode) return this.playing;
       if (this.actor?.pizza === pizza) return this.setMode(mode);
     }
-    return this.#start(pizza, mode);
+    return this.#start(pizza, mode, { quick, when });
   }
   replay() {
     if (!this.wanted) return 'idle';
     return this.#start(itemById(this.wanted.id), this.wanted.mode);
   }
 
-  #start(pizza, mode) {
+  #start(pizza, mode, opts = {}) {
     this.wanted = { id: pizza.id, mode };
-    this.playing = this.#show(pizza, mode, ++this.run).catch((e) => {
+    this.playing = this.#show(pizza, mode, ++this.run, opts).catch((e) => {
       this.emit('error', { code: 'load', message: String(e?.message ?? e), id: pizza.id });
       if (this.wanted?.id === pizza.id) this.wanted = null; // the same click can retry
       return 'error';
@@ -371,7 +372,7 @@ class Core {
     return this.playing;
   }
 
-  async #show(pizza, mode, run) {
+  async #show(pizza, mode, run, { quick = this.change === 'quick', when = null }) {
     const stale = () => run !== this.run || this.disposed;
     const box = mode === 'box';
     this.director.stop('main');
@@ -397,7 +398,7 @@ class Core {
     actor.s.visible = 0;
     for (const ing of this.without) { const f = actor.focus.get(ing); if (f) f.off = 1; }
     actor.addTo(this.scene);
-    try { await this.#warm(actor); if (this.change === 'serve') await this.peelReady; if (this.tableReady) await this.tableReady; } catch (e) { actor.dispose(); throw e; }
+    try { await this.#warm(actor); if (this.change === 'serve' && !quick) await this.peelReady; if (this.tableReady) await this.tableReady; if (when) await when; } catch (e) { actor.dispose(); throw e; }
     if (stale()) { actor.dispose(); return 'interrupted'; }
 
     if (this.reduced) return this.#crossfade(actor, mode);
@@ -407,7 +408,7 @@ class Core {
     const wait = Math.max(0, this.clearAt - this.time); // the previous pizza is still in the way
     const follows = this.clearAt > 0;
     this.reframe(follows ? 0.8 : 0);
-    const end = pizza.dish && this.change !== 'quick' && !(swing && follows) ? this.#enterDish(actor, wait) : this.change === 'quick' ? this.#enterQuick(actor) : box ? this.#enterBox(actor, wait)
+    const end = quick ? this.#enterQuick(actor) : pizza.dish && !(swing && follows) ? this.#enterDish(actor, wait) : box ? this.#enterBox(actor, wait)
       : this.change === 'serve' && this.peel ? this.#enterServed(actor, wait)
         : swing && follows ? this.#enterSwing(actor) : this.#enterTable(actor, wait, follows);
     return this.#finish(end, actor, run);
@@ -471,7 +472,7 @@ class Core {
         .to(s, { squash: 0, duration: 0.62, ease: 'elastic.out(1,0.38)' }, `in+=${hit + 0.07}`)
         .call(() => { fx.flour = 0; }, null, `in+=${hit}`)
         .fromTo(cine, { pitch: follows ? cine.pitch : 30 * DEG, zoom: follows ? cine.zoom : 1.16, yaw: cine.yaw, roll: cine.roll, lift: cine.lift },
-          { pitch: (follows ? 14 : 32) * DEG, zoom: follows ? 1.04 : 1.1, yaw: 0, roll: 0, lift: 0, duration: follows ? 0.5 : 0.34, ease: 'power2.out' }, 'in') // the camera holds still while the peel works
+          { pitch: (follows ? 14 : 32) * DEG, zoom: follows ? 1.04 : 1.1, yaw: 0, roll: 0, lift: 0, x: 0, y: 0, duration: follows ? 0.5 : 0.34, ease: 'power2.out' }, 'in') // the camera holds still while the peel works
         .to(cine, { pitch: 0, duration: 2.1, ease: 'power3.inOut' }, `in+=${follows ? 0.5 : 0.3}`)
         .to(cine, { zoom: 1, duration: 2.4, ease: 'power2.inOut' }, `in+=${follows ? 0.5 : 0.3}`)
         .to(fx, { side: 0, duration: 0.6 }, 0)
@@ -484,12 +485,14 @@ class Core {
   /** No show: the pizza is there, seen from above exactly like the picture it replaces, and the camera leans in. */
   #enterQuick(actor) {
     const { s } = actor; const { cine, goal, view } = this.rig; const { fx } = this;
-    const wide = (view.h / Math.tan((FOV * DEG) / 2) * actor.radius) / goal.dist; // its width on screen once settled
+    const F = view.h / 2 / Math.tan((FOV * DEG) / 2); const low = goal.lookAt - (actor.pizza.dish ? 0.08 : 0.06); // the rim, seen in the picture, is lower than the point aimed at
+    const zoom = this.from ? clamp(((2 * F * actor.radius) / (this.from * 0.993) - low) / goal.dist, 0.6, 2.4) : 1; const { at } = this;
+    const x = at ? at.x - view.w / 2 - goal.ox : 0; const y = at ? at.y - view.h / 2 - goal.oy - (F * low * Math.cos(PITCH_MAX)) / (goal.dist * zoom) : 0;
     Object.assign(s, { x: 0, y: 0, z: 0, yaw: 0, tiltX: 0, tiltZ: 0, scale: 1, squash: 0, visible: 1, ground: 1, inBox: 0, rain: RAIN_END, explode: 0 });
-    Object.assign(cine, { pitch: Math.PI / 2 - goal.pitch, zoom: this.from ? clamp(wide / this.from, 0.7, 2) : 1, yaw: 0, roll: 0, lift: 0 });
+    Object.assign(cine, { pitch: Math.PI / 2 - goal.pitch, zoom, yaw: 0, roll: 0, lift: 0, x, y });
     this.#phase('base', actor);
     return this.director.play('main', (tl) => {
-      tl.to(cine, { pitch: 0, zoom: 1, duration: 0.6, ease: 'power3.inOut' }, 0.06)
+      tl.to(cine, { pitch: 0, zoom: 1, x: 0, y: 0, duration: 0.6, ease: 'power3.inOut' }, 0.06).call(() => this.#phase('served', actor), null, 0.3)
         .set(fx, { side: 0, steam: 0 }, 0).to(fx, { steam: actor.pizza.cold ? 0 : 1.1, duration: 0.8, ease: 'power2.inOut' }, 0.4);
     });
   }
@@ -502,7 +505,7 @@ class Core {
     const steam = actor.pizza.cold ? 0 : 1.1;
     return director.play('main', (tl) => {
       tl.addLabel('in', wait ? wait + 0.12 : 0).call(() => this.#phase('base', actor), null, 'in')
-        .to(cine, { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0, duration: 0.6, ease: 'power2.inOut' }, 'in')
+        .to(cine, { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0, x: 0, y: 0, duration: 0.6, ease: 'power2.inOut' }, 'in')
         .to(fx, { side: 0, duration: 0.4 }, 0).to(fx, { steam: 0, duration: 0.2 }, 0)
         .to(s, { x: 0, z: 0, tiltZ: 0.02 * dir, duration: come, ease: 'power3.out' }, 'in')
         .to(s, { yaw: 0, duration: come + 0.75, ease: 'power3.out' }, 'in')
@@ -522,7 +525,7 @@ class Core {
     return director.play('main', (tl) => {
       tl.addLabel('in', wait)
         .call(() => { peel.owner = actor; Object.assign(p, { visible: 1, away: far, y: 0.17, tilt: 0 }); s.visible = 1; this.#phase('base', actor); }, null, 'in')
-        .to(cine, { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0, duration: 0.6, ease: 'power2.inOut' }, 'in')
+        .to(cine, { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0, x: 0, y: 0, duration: 0.6, ease: 'power2.inOut' }, 'in')
         .to(fx, { side: 0, duration: 0.6 }, 0).to(fx, { steam: 0, duration: 0.3 }, 0)
         .fromTo(p, { away: far }, { away: 0, duration: come, ease: 'power3.out', immediateRender: false }, 'in')
         .to(s, { x: 0, z: 0, duration: come, ease: 'power3.out' }, 'in')
@@ -555,7 +558,7 @@ class Core {
     Object.assign(s, { y: 0, tiltX: 0, tiltZ: 0, scale: 1, squash: 0, visible: 1, ground: 1, inBox: 0, rain: RAIN_END, explode: 0, yaw: 0, turn: this.dir * this.#tray().out });
     return director.play('main', (tl) => {
       tl.call(() => this.#phase('base', actor), null, 0)
-        .to(cine, { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0, duration: 0.6, ease: 'power2.inOut' }, 0)
+        .to(cine, { pitch: 0, zoom: 1, yaw: 0, roll: 0, lift: 0, x: 0, y: 0, duration: 0.6, ease: 'power2.inOut' }, 0)
         .to(fx, { side: 0, duration: 0.4 }, 0).to(fx, { steam: 0, duration: 0.2 }, 0)
         .to(s, { turn: 0, duration: SWING, ease: 'back.out(1.15)' }, 0)
         .call(() => this.#phase('served', actor), null, SWING * 0.42)
@@ -590,7 +593,7 @@ class Core {
     this.#rain(actor, wait + hit - 0.5);
     return director.play('main', (tl) => {
       tl.addLabel('in', wait)
-        .fromTo(cine, { pitch: cine.pitch, zoom: cine.zoom, yaw: cine.yaw, roll: cine.roll, lift: cine.lift }, { pitch: 14 * DEG, zoom: reveal, yaw: 0, roll: 0, lift: 0, duration: 0.5, ease: 'power2.out' }, 0)
+        .fromTo(cine, { pitch: cine.pitch, zoom: cine.zoom, yaw: cine.yaw, roll: cine.roll, lift: cine.lift }, { pitch: 14 * DEG, zoom: reveal, yaw: 0, roll: 0, lift: 0, x: 0, y: 0, duration: 0.5, ease: 'power2.out' }, 0)
         .to(fx, { side: 1, duration: 0.5 }, 0)
         .to(fx, { steam: 0, duration: 0.25 }, 0)
         // the closed box slides in and turns to show its lid
@@ -789,7 +792,7 @@ class Core {
     const rain = this.#resumeRain(actor, 1.55);
     return this.director.play('main', (tl) => {
       this.#lift(tl, s);
-      tl.to(cine, { pitch: 0, zoom: back, yaw: 0, roll: 0, lift: 0, duration: 0.6, ease: 'power2.inOut' }, 0)
+      tl.to(cine, { pitch: 0, zoom: back, yaw: 0, roll: 0, lift: 0, x: 0, y: 0, duration: 0.6, ease: 'power2.inOut' }, 0)
         .to(cine, { zoom: 1, duration: 1.3, ease: 'power2.inOut' }, 0.95)
         .to(fx, { side: 1, duration: 0.9 }, 0).to(fx, { steam: 0.25, duration: 0.4 }, 0)
         .to(s, { boxX: 0, boxZ: 0, duration: 0.95, ease: 'power3.out' }, 0.18)
@@ -807,7 +810,7 @@ class Core {
     const rain = this.#resumeRain(actor, 1.5);
     return this.director.play('main', (tl) => {
       this.#lift(tl, s);
-      tl.to(cine, { pitch: 0, zoom: 1.3, yaw: 0, roll: 0, lift: 0, duration: 0.6, ease: 'power2.inOut' }, 0)
+      tl.to(cine, { pitch: 0, zoom: 1.3, yaw: 0, roll: 0, lift: 0, x: 0, y: 0, duration: 0.6, ease: 'power2.inOut' }, 0)
         .to(cine, { zoom: 1, duration: 0.95, ease: 'power2.inOut' }, 0.95)
         .to(fx, { side: 0, duration: 1.0 }, 0.2).to(fx, { steam: 0.25, duration: 0.4 }, 0)
         .set(s, { inBox: 0 }, 0.5)
@@ -918,19 +921,21 @@ class Core {
     const run = this.run; const list = familyOf(pizza).items; const i = list.indexOf(pizza); const n = list.length;
     const box = this.mode === 'box';
     const keys = [list[(i + 1) % n], list[(i + n - 1) % n]].flatMap((p) => this.assets.keysFor(p, box)).filter((k) => !this.assets.has(k));
+    this.#ahead(keys, () => run === this.run && !this.disposed, () => { // then the files of all the others, nearest first
+      const near = (p) => { const d = Math.abs(list.indexOf(p) - i); return Math.min(d, n - d); };
+      this.assets.fetchAhead([...list].sort((a, b) => near(a) - near(b)), () => run === this.run && !this.disposed);
+    });
+  }
+  #ahead(keys, alive, after) {
     const next = () => idle(async () => {
       const k = keys.shift();
-      if (run !== this.run || this.disposed) return;
-      if (!k) { // then the files of all the others, nearest first
-        const near = (p) => { const d = Math.abs(list.indexOf(p) - i); return Math.min(d, n - d); };
-        this.assets.fetchAhead([...list].sort((a, b) => near(a) - near(b)), () => run === this.run && !this.disposed);
-        return;
-      }
+      if (!alive()) return;
+      if (!k) return after?.();
       let v; try { v = await this.assets.take(k); } catch { return; }
       // On the graphics card already, one texture per quiet moment: nothing is left to send during the change itself.
       const textures = this.low ? [] : [...(v.textures ?? (v.texture ? [v.texture] : []))];
       const upload = () => {
-        if (run !== this.run || this.disposed || this.lost || !textures.length) { this.assets.drop(k); return next(); }
+        if (!alive() || this.lost || !textures.length) { this.assets.drop(k); return next(); }
         if (!this.director.busy('main')) this.renderer.initTexture(textures.shift());
         idle(upload);
       };
@@ -943,6 +948,14 @@ class Core {
   prefetch(ids) {
     if (navigator.connection?.saveData) return;
     this.assets.fetchAhead(ids.map(itemById), () => !this.disposed);
+  }
+  /** The likely next ones (one per family), decoded and on the graphics card as far as the memory budget allows, so that they appear at once. */
+  prepare(ids) {
+    if (this.manual || navigator.connection?.saveData) return;
+    const run = this.run; const here = () => run === this.run && !this.disposed; const { assets } = this;
+    const keys = [...new Set(ids.map(itemById).flatMap((p) => assets.keysFor(p, false)))].filter((k) => !assets.has(k));
+    this.#ahead(keys, () => here() && assets.bytes < assets.budget * 0.6);
+    assets.fetchAhead(ids.map(itemById), here);
   }
   pause() { this.paused = true; }
   resume() { this.paused = false; this.last = 0; this.dirty = true; }

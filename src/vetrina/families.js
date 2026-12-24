@@ -1,7 +1,8 @@
 // L’écran des familles, commun à Nerofumo, Corso et Giro : ici la structure et le geste, dans chaque feuille de style la mise en scène.
-//   .is-on : les familles entrent ; .is-leaving et .is-chosen : l’une est choisie, les autres s’effacent, ses produits sont déjà servis dessous
+//   .is-on : les familles entrent ; .is-leaving et .is-chosen : l’une est choisie, les autres s’effacent, son plat s’envole vers sa place (envol.js)
 import { h } from '../ui/format.js';
 import { fileUrl } from '../data/files.js';
+import { envol } from '../ui/envol.js';
 import { reduced } from './kit.js';
 
 export function createFamilies({ families, onPick }) {
@@ -15,22 +16,23 @@ export function createFamilies({ families, onPick }) {
   });
   const title = h('h2', { class: 'fams__title', tabindex: '-1' }, 'La carte');
   const el = h('section', { class: 'fams', 'aria-label': 'Les familles de la carte', hidden: true }, title, h('div', { class: 'fams__list' }, ...list.map((x) => x.el)));
-  let busy = false;
+  let busy = false, turn = 0; // turn : un retour en arrière pendant la sortie l’annule
   async function pick(f, chosen) {
     if (busy) return;
-    busy = true; onPick(f);
+    busy = true; const mine = ++turn; onPick(f, reduced() ? null : envol(chosen.querySelector('img')));
     if (!reduced()) {
       el.classList.add('is-leaving'); chosen.classList.add('is-chosen');
-      await new Promise((r) => setTimeout(r, 480));
-      await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'forwards' }).finished;
+      await new Promise((r) => setTimeout(r, 300));
+      if (mine !== turn) return;
+      await el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
     }
-    close();
+    if (mine === turn) close();
   }
-  function close() { el.hidden = true; el.classList.remove('is-leaving', 'is-on'); el.getAnimations().forEach((a) => a.cancel()); list.forEach((x) => x.el.classList.remove('is-chosen')); busy = false; }
+  function close() { turn++; el.hidden = true; el.classList.remove('is-leaving', 'is-on'); el.getAnimations().forEach((a) => a.cancel()); list.forEach((x) => x.el.classList.remove('is-chosen')); busy = false; }
   return {
     el, close,
     show(current) {
-      if (!el.hidden) return;
+      if (busy) close(); else if (!el.hidden) return;
       el.hidden = false; el.scrollTop = 0;
       list.forEach((x) => { if (x.f === current) x.el.setAttribute('aria-current', 'true'); else x.el.removeAttribute('aria-current'); });
       el.getBoundingClientRect(); requestAnimationFrame(() => el.classList.add('is-on'));

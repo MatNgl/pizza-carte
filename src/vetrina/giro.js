@@ -52,7 +52,7 @@ const chevron = h('button', { type: 'button', class: 'grip', onclick: () => go(v
 chevron.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const brand = h('header', { class: 'brand' }, h('h1', { class: 'brand__name' }, 'Giro', h('span', { class: 'vh' }, ', la carte')), backLink());
 const wheel = h('nav', { class: 'wheel', 'aria-label': 'La carte, en roue' }, disc);
-const families = createFamilies({ families: FAMILIES, onPick: (f) => kit.enter(f) });
+const families = createFamilies({ families: FAMILIES, onPick: (f, image) => kit.enter(f, { id: f.hero, image }) });
 const parts = [wheel, info, tools.el, mode.el, chevron, hub];
 document.getElementById('app').replaceWith(h('main', {}, ...parts, brand), families.el);
 
@@ -168,7 +168,7 @@ kit.on('family', () => { dress(); layout(); });
 kit.on('choose', ({ open, picked }) => {
   root.classList.toggle('is-choosing', open); parts.forEach((el) => { el.inert = open; });
   if (open) { kit.stage?.pause(); families.show(kit.family); return; }
-  kit.stage?.resume(); go(1); if (!picked) families.close();
+  kit.stage?.resume(); go(1); gsap.killTweensOf(s, 'p'); s.p = 1; paint(); if (!picked) families.close();
 });
 
 /* ---------- le pouce : en travers on tourne, en hauteur on change de vue ---------- */
