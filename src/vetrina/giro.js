@@ -105,7 +105,7 @@ function paint() {
 function place(it, x, y, size, full, a, alpha, label, side) {
   T(it.el, x - size / 2, y - size / 2); it.el.style.width = it.el.style.height = size + 'px'; it.el.style.opacity = alpha; it.el.style.visibility = alpha < 0.02 ? 'hidden' : '';
   it.img.style.transform = `rotate(${(a / RAD * 1.6).toFixed(1)}deg) scale(${full.toFixed(3)})`;
-  it.label.style.opacity = label; it.label.dataset.side = side;
+  it.label.style.opacity = label; it.label.style.pointerEvents = label > 0.5 ? 'auto' : 'none'; it.label.dataset.side = side;
 }
 
 /* ---------- actions ---------- */

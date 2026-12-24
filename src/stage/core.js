@@ -85,7 +85,7 @@ class Core {
     this.mode = 'table'; this.exploded = false; this.focused = null;
     this.insets = { top: 0, right: 0, bottom: 0, left: 0 };
     this.run = 0; this.time = 0; this.clearAt = 0;
-    this.yaw = 0; this.yawVel = 0; this.pitchVel = 0; this.idleAmount = 0; this.calm = 0;
+    this.yaw = 0; this.yawWas = 0; this.yawVel = 0; this.pitchVel = 0; this.idleAmount = 0; this.calm = 0;
     this.wanted = null; this.playing = null;
     this.paused = false; this.lost = false; this.dirty = true;
   }
@@ -247,6 +247,8 @@ class Core {
     }
     const d = rig.drift; const k = damp(3.5, dt);
     d.x += (d.tx - d.x) * k; d.y += (d.ty - d.y) * k;
+    if (this.table) this.table.top.rotation.y += this.yaw - this.yawWas; // what turns the pizza turns the table under it
+    this.yawWas = this.yaw;
     if (this.actor) {
       this.actor.yaw = this.yaw;
       // Seen from behind, the open lid folds flat instead of standing between the camera and the pizza.
@@ -398,7 +400,7 @@ class Core {
     if (this.reduced) return this.#crossfade(actor, mode);
     leave();
     this.actor = actor;
-    this.yaw = box ? BOX_FRONT : 0; this.yawVel = 0;
+    this.yaw = this.yawWas = box ? BOX_FRONT : 0; this.yawVel = 0; // a new pizza starts from the front, the table stays as it was left
     const wait = Math.max(0, this.clearAt - this.time); // the previous pizza is still in the way
     const follows = this.clearAt > 0;
     this.reframe(follows ? 0.8 : 0);
@@ -793,7 +795,7 @@ class Core {
     }
     this.fx.fade = 0; this.actor = actor;
     Object.assign(actor.s, { visible: 1, y: 0, rain: RAIN_END, inBox: box ? 1 : 0, boxVisible: box ? 1 : 0, lid: LID_OPEN, explode: this.exploded ? 1 : 0 });
-    this.yaw = box ? BOX_FRONT : 0; this.fx.side = box ? 1 : 0;
+    this.yaw = this.yawWas = box ? BOX_FRONT : 0; this.fx.side = box ? 1 : 0;
     this.tint.set(this.look.tint ?? actor.pizza.colors.stage);
     this.reframe(0);
     const how = await this.director.play('fade', (tl) => tl.to(this.fx, { fade: 1, duration: 0.35, ease: 'none' }));

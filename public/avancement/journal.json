@@ -2,6 +2,13 @@
  {
   "agent": "INTERFACE",
   "pct": 100,
+  "msg": "Brace Viva retrouve sa typographie au catalogue, le plateau de Corso tourne avec la pizza, et dans Giro on peut toucher le nom ou le prix",
+  "at": "2026-12-24T13:27:47Z",
+  "img": null
+ },
+ {
+  "agent": "INTERFACE",
+  "pct": 100,
   "msg": "Quatrième style : Giro, une carte en forme de roue. La pizza choisie en sort et passe en grand",
   "at": "2026-12-24T13:02:39Z",
   "img": "interface-130239.webp"

@@ -3,9 +3,10 @@
 .brand { color: var(--ink); } .brand__name { font: 400 32px/1 var(--display); } .back { font-size: 15px; font-weight: 600; }
 .wheel { position: fixed; inset: 0; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; } .wheel > * { pointer-events: auto; }
 .disc { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--ink); cursor: grab; will-change: transform; touch-action: none; }
-.slot { position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform; touch-action: none; color: var(--on); } .slot__hole { position: absolute; inset: 3%; border-radius: 50%; background: #25050f; box-shadow: inset 0 4px 9px rgb(0 0 0 / .55), 0 1px 0 rgb(255 255 255 / .1); }
+.slot { cursor: pointer; position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform; touch-action: none; color: var(--on); } .slot__hole { position: absolute; inset: 3%; border-radius: 50%; background: #25050f; box-shadow: inset 0 4px 9px rgb(0 0 0 / .55), 0 1px 0 rgb(255 255 255 / .1); }
 .slot img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none; } .slot:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
-.slot__label { position: absolute; pointer-events: none; font: 400 calc(14px * var(--k))/1.06 var(--display); text-align: center; } .slot__label[data-side="under"] { top: calc(100% + 3px); left: 50%; width: calc(88px * var(--k)); transform: translateX(-50%); } .slot__label[data-side="left"] { right: calc(100% + 16px); top: 50%; transform: translateY(-50%); white-space: nowrap; text-align: right; font-size: calc(24px * var(--k)); display: flex; gap: 14px; }
+.slot__label::before { content: ''; position: absolute; z-index: -1; inset: -12px -8px -10px; } .slot__label[data-side="left"]::before { inset: -18px -24px -18px -20px; } /* la zone à toucher rejoint la pizza */
+.slot__label { position: absolute; font: 400 calc(14px * var(--k))/1.06 var(--display); text-align: center; } .slot__label[data-side="under"] { top: calc(100% + 3px); left: 50%; width: calc(88px * var(--k)); transform: translateX(-50%); } .slot__label[data-side="left"] { right: calc(100% + 16px); top: 50%; transform: translateY(-50%); white-space: nowrap; text-align: right; font-size: calc(24px * var(--k)); display: flex; gap: 14px; }
 .slot__name { display: block; } .slot__price { color: var(--amber); }
 @media (hover: hover) { .slot:hover .slot__name { text-decoration: underline; text-underline-offset: .2em; } }
 

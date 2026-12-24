@@ -4,7 +4,7 @@ import * as THREE from 'three';
 export class Table {
   constructor(prop) {
     this.group = new THREE.Group();
-    this.group.add(prop.scene);
+    this.top = prop.scene; this.group.add(this.top); // turns with the pizza; the shadow stays where the light puts it
     const box = new THREE.Box3().setFromObject(prop.scene);
     this.radius = box.max.x - 0.03;
     // Drawn before everything and without depth: a tilted pizza may dip under the top.
