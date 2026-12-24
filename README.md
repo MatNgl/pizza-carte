@@ -52,6 +52,7 @@ Chaque pizza a une référence et cinq alternatives. Le visiteur en voit une, ti
 
 L'onglet « La commande » de l'accueil ouvre `commande.html#<style>` : même parcours dans les quatre styles (`src/commande/`).
 
+- Toutes les familles de `src/data/carte.js` s'y trouvent, avec des onglets dans l'en-tête et un seul panier.
 - Carte, fiche en 3D (retirer un ingrédient l'enlève de la pizza), panier, livraison ou à emporter, coordonnées, confirmation.
 - Prix, frais et délais : `src/commande/cart.js` (`DELIVERY`, `PICKUP`) et `TAKEAWAY_DISCOUNT` dans `src/data/pizzas.js`.
 - Prototype : rien n'est envoyé. Le panier est gardé sur l'appareil, les coordonnées jamais.

@@ -1,12 +1,12 @@
-// Le panier : des lignes (pizza, ingrédients retirés, quantité) et un service. Gardé sur l’appareil, un par restaurant.
-import { pizzaById } from '../data/pizzas.js';
+// Le panier : des lignes (produit, ingrédients retirés, quantité) et un service. Gardé sur l’appareil, un par restaurant.
+import { itemById } from '../data/carte.js';
 import { priceOf } from '../ui/format.js';
 
 export const DELIVERY = { fee: 2.5, free: 30, time: [30, 40] };
 export const PICKUP = { time: [15, 20] };
 export const MAX = 12;
 
-/** ce qui se retire vraiment : posé sur la pizza, et pas fondu avec la base */
+/** ce qui se retire vraiment : posé sur la pizza, et pas fondu avec la base. Un plat se prend tel quel. */
 export const removable = (pizza) => pizza.ing.filter((i) => i.model);
 
 export function createCart(shop) {
@@ -14,8 +14,8 @@ export function createCart(shop) {
   let state = { service: 'livraison', lines: [] };
   try {
     const saved = JSON.parse(localStorage.getItem(KEY));
-    const lines = (saved?.lines ?? []).filter((l) => pizzaById(l.id) && l.qty > 0)
-      .map((l) => ({ id: l.id, qty: Math.min(MAX, Math.round(l.qty)), without: removable(pizzaById(l.id)).map((i) => i.id).filter((i) => l.without?.includes(i)) }));
+    const lines = (saved?.lines ?? []).filter((l) => itemById(l.id) && l.qty > 0)
+      .map((l) => ({ id: l.id, qty: Math.min(MAX, Math.round(l.qty)), without: removable(itemById(l.id)).map((i) => i.id).filter((i) => l.without?.includes(i)) }));
     state = { service: saved?.service === 'emporter' ? 'emporter' : 'livraison', lines };
   } catch { /* stockage indisponible ou illisible : panier neuf */ }
   const heard = new Set();
@@ -31,7 +31,7 @@ export function createCart(shop) {
     get lines() { return state.lines; },
     get service() { return state.service; },
     set service(v) { state.service = v; changed(); },
-    unit(id) { return priceOf(pizzaById(id), state.service === 'emporter' ? 'box' : 'table'); },
+    unit(id) { return priceOf(itemById(id), state.service === 'emporter' ? 'box' : 'table'); },
     get count() { return state.lines.reduce((n, l) => n + l.qty, 0); },
     get subtotal() { return state.lines.reduce((n, l) => n + l.qty * this.unit(l.id), 0); },
     get fee() { return state.service === 'livraison' && state.lines.length && this.subtotal < DELIVERY.free ? DELIVERY.fee : 0; },
