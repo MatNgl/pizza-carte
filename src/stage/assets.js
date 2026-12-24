@@ -5,7 +5,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { placeholderBase, placeholderBox, placeholderTopping } from './placeholders.js';
 import { proceduralLayout } from './layout.js';
 
-const ROOT = import.meta.env.BASE_URL;
+import { fileUrl } from '../data/files.js';
 const TEX_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap', 'transmissionMap',
   'thicknessMap', 'clearcoatMap', 'clearcoatNormalMap', 'clearcoatRoughnessMap', 'sheenColorMap', 'sheenRoughnessMap',
   'specularColorMap', 'specularIntensityMap'];
@@ -37,7 +37,7 @@ class Missing extends Error {}
 
 /** Fetch that tells "not there" (404, or an HTML fallback page) from a network failure. */
 async function fetchFile(path, kind) {
-  const res = await fetch(ROOT + path);
+  const res = await fetch(fileUrl(path));
   if (res.status === 404) throw new Missing(path);
   if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
   if ((res.headers.get('content-type') ?? '').includes('text/html')) throw new Missing(path);
@@ -84,7 +84,7 @@ export class Assets {
   /** Bring the files of these pizzas into the browser's cache, one by one, without decoding anything. */
   async fetchAhead(pizzas, alive) {
     const seen = this.ahead ??= new Set();
-    const get = (path) => fetch(ROOT + path, { priority: 'low' });
+    const get = (path) => fetch(fileUrl(path), { priority: 'low' });
     const folder = { base: 'base', topping: 'toppings', prop: 'props' };
     for (const p of pizzas) for (const key of this.keysFor(p, false)) {
       if (seen.has(key) || this.entries.has(key)) continue;

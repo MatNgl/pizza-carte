@@ -1,5 +1,12 @@
 [
  {
+  "agent": "CHARCUTERIE",
+  "pct": 100,
+  "msg": "Diavola : quatorze tranches de spianata, toutes différentes, avec leur pose et leurs ombres",
+  "at": "2026-12-24T13:55:20Z",
+  "img": "charcuterie-135520.webp"
+ },
+ {
   "agent": "INTERFACE",
   "pct": 100,
   "msg": "Commande : la pizza s'affiche tout de suite, sans carton ; pizza à gauche et + à droite partout ; dans Corso et Giro, le panier est un bouton de coin qui se déplie",

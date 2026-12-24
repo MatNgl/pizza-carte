@@ -42,8 +42,13 @@ const SOFT = {
 /** Thin slices lie on an uneven cheese: they win over a base that pokes through by less than this. */
 const PROUD = { salami: 0.03, ham: 0.022, prosciutto: 0.022, zucchini: 0.02, eggplant: 0.02, truffle: 0.016 };
 
+/** The studio light of this scene lays a pinkish sheen on cured meat: less of it is reflected, colours untouched. */
+const SHEEN = { salami: 0.55 };
+
 export function toppingMaterial(source, model) {
   const m = source.clone();
+  const sheen = SHEEN[model];
+  if (sheen) { m.clearcoat *= sheen; if (m.specularIntensity !== undefined) m.specularIntensity *= sheen; }
   const [soft, tint] = SOFT[model] ?? [0.2, '#ffd0a8'];
   const u = {
     uDim: { value: 0 }, uGlow: { value: 0 }, uSoft: { value: soft }, uSoftTint: { value: new THREE.Color(tint) },

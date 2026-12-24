@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { PIZZAS, pizzaById } from '../data/pizzas.js';
+import { fileUrl } from '../data/files.js';
 import { clamp, euros, h, lerp, priceOf } from './format.js';
 import { setTokens, TOKENS } from './palette.js';
 import { createWash } from './wash.js';
@@ -340,7 +341,7 @@ let booting = true;
 let standIn = false; // image fixe provisoire, scène encore vivante
 function still3d(again) {
   if (!flat && !standIn) return;
-  const src = `${import.meta.env.BASE_URL}img/${state.id}.webp`;
+  const src = fileUrl(`img/${state.id}.webp`);
   still.alt = `Pizza ${pizzaById(state.id).name}`;
   still.onerror = () => { still.hidden = true; };
   still.onload = () => { still.hidden = !(flat || standIn); };

@@ -6,6 +6,7 @@ import './base.css';
 import './giro.css';
 import { gsap } from 'gsap';
 import { PIZZAS } from '../data/pizzas.js';
+import { fileUrl } from '../data/files.js';
 import { clamp, euros, h, lerp, priceOf } from '../ui/format.js';
 import { createIngredients, createMode, createTools } from '../ui/controls.js';
 import { createPrice } from '../ui/price.js';
@@ -22,7 +23,7 @@ const s = { t: indexOf(state.id), p: 1 }; // t : rang en haut de la roue, sans b
 const disc = h('div', { class: 'disc', 'aria-hidden': 'true' });
 const items = PIZZAS.map((p, i) => {
   const price = createPrice('slot__price');
-  const img = h('img', { src: `${import.meta.env.BASE_URL}img/dessus/${p.id}-s.webp`, alt: '', width: 192, height: 192, draggable: 'false' });
+  const img = h('img', { src: fileUrl(`img/dessus/${p.id}-s.webp`), alt: '', width: 192, height: 192, draggable: 'false' });
   const label = h('span', { class: 'slot__label' }, h('span', { class: 'slot__name' }, p.name), price.el);
   const el = h('button', { type: 'button', class: 'slot', onclick: () => { turn(s.t + around(i - s.t)); if (view === 2) go(1); } }, h('i', { class: 'slot__hole' }), img, label);
   return { p, el, img, label, price, hole: el.firstElementChild };

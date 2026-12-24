@@ -3,6 +3,7 @@
 //   on('present')  la nouvelle est posée : le style la présente
 //   on('mode'), on('layers'), on('ready')
 import { PIZZAS, pizzaById } from '../data/pizzas.js';
+import { fileUrl } from '../data/files.js';
 import { clamp, euros, h, priceOf } from '../ui/format.js';
 import { loop } from '../ui/loop.js';
 
@@ -61,7 +62,7 @@ export function createKit({ name, stage: options }) {
     root.classList.add('is-open');
   }
   function picture() {
-    const src = `${import.meta.env.BASE_URL}img/${state.id}.webp`;
+    const src = fileUrl(`img/${state.id}.webp`);
     still.alt = `Pizza ${pizza().name}`;
     still.onload = () => { still.hidden = !(flat || standIn); };
     still.onerror = () => { still.hidden = true; };

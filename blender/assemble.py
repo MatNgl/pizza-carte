@@ -1,12 +1,14 @@
 """Assemblage : pose les ingrédients sur les bases, écrit layouts + occlusion de contact, rend les images fixes.
 python assemble.py <pizzaId|all> [--still] [--no-contact] [--proof]
+--garde : reprend la pose déjà écrite (public/models/layouts) sans rien recalculer, pour refaire l'image fixe.
+La pose et les ombres de la Diavola viennent de MatNgl/pizza-design (0e91da1) : ne la relancer qu'avec --garde.
 """
 import bpy, sys, json, math, os, subprocess, argparse
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); BL = '/home/user/bl'; WORK = f'{BL}/asm'; os.makedirs(WORK, exist_ok=True)
 ap = argparse.ArgumentParser(); ap.add_argument('id'); ap.add_argument('--still', action='store_true'); ap.add_argument('--no-contact', action='store_true')
-ap.add_argument('--proof', action='store_true'); ap.add_argument('--res', type=int, default=1200); ap.add_argument('--spp', type=int, default=64); ap.add_argument('--threads', type=int, default=2)
+ap.add_argument('--garde', action='store_true'); ap.add_argument('--proof', action='store_true'); ap.add_argument('--res', type=int, default=1200); ap.add_argument('--spp', type=int, default=64); ap.add_argument('--threads', type=int, default=2)
 A = ap.parse_args()
 PIZZAS = json.loads(subprocess.check_output(['node', '--input-type=module', '-e', f"import('{ROOT}/src/data/pizzas.js').then(m=>console.log(JSON.stringify(m.PIZZAS)))"]))
 C = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))  # glTF -> Blender
@@ -131,6 +133,22 @@ def build(p):
     if min(vis)[0] < (.7 if min(vis)[1] == 'mozzarella' else .8): raise SystemExit('ingrédient enfoui : %s' % (min(vis),))
     return base, objs, items
 
+def kept(p):
+    """La pose du site, telle quelle."""
+    bpy.ops.wm.read_factory_settings(use_empty=True); base = load(src('base', p['base']))[0]; model = {i['id']: i['model'] for i in p['ing']}
+    items = json.load(open(f"{ROOT}/public/models/layouts/{p['id']}.json"))['items']; lib = {}; objs = []
+    for it in items:
+        m = model[it['ing']]
+        if m not in lib: lib[m] = {o.name.split('.')[0]: o for o in load(src('top', m))}
+        o = lib[m][it['n']].copy(); bpy.context.scene.collection.objects.link(o); x, y, z, w = it['q']
+        M = Matrix.Translation(it['p']) @ Quaternion((w, x, y, z)).to_matrix().to_4x4() @ Matrix.Scale(it['s'], 4); o.matrix_world = C @ M @ C.inverted(); objs.append(o)
+    for m in {s.material for s in (sl for o in objs if o.name.startswith('salami') for sl in o.material_slots)}:  # comme sur le site (SHEEN) : pas de voile rosé
+        for n in m.node_tree.nodes:
+            if n.type == 'BSDF_PRINCIPLED': n.inputs['Specular IOR Level'].default_value *= .35; n.inputs['Coat Weight'].default_value = 0
+    for vs in lib.values():
+        for o in vs.values(): bpy.data.objects.remove(o)
+    return base, objs, items
+
 def cycles(spp):
     sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = spp; sc.cycles.use_denoising = True; sc.render.threads_mode = 'FIXED'; sc.render.threads = A.threads
     sc.cycles.max_bounces = 6; return sc
@@ -167,11 +185,11 @@ def shoot(sc, path, pos, tgt, lens, res, asp=1, transparent=True):
 
 for p in PIZZAS:
     if A.id not in ('all', p['id']): continue
-    try: base, objs, items = build(p)
+    try: base, objs, items = kept(p) if A.garde else build(p)
     except SystemExit as e: print(p['id'], e); continue
     con = f"textures/contact/{p['id']}.webp"
-    if not A.no_contact: contact(p, base, objs)
-    json.dump({'base': p['base'], 'contact': con if os.path.exists(f'{ROOT}/public/{con}') else None, 'items': items}, open(f"{ROOT}/public/models/layouts/{p['id']}.json", 'w'), separators=(',', ':'))
+    if not A.no_contact and not A.garde: contact(p, base, objs)
+    if not A.garde: json.dump({'base': p['base'], 'contact': con if os.path.exists(f'{ROOT}/public/{con}') else None, 'items': items}, open(f"{ROOT}/public/models/layouts/{p['id']}.json", 'w'), separators=(',', ':'))
     if A.proof or A.still:
         sc = cycles(A.spp if A.still else 24); look(sc)
         if A.proof: shoot(sc, f"{WORK}/{p['id']}_top.png", (0, -.01, 5), (0, 0, 0), 82, 560); shoot(sc, f"{WORK}/{p['id']}_low.png", (0, -4.2, .85), (0, 0, .04), 72, 900, .4)

@@ -2,6 +2,7 @@
 // Prototype : rien n’est envoyé, et les coordonnées ne sont jamais enregistrées.
 import './commande.css';
 import { PIZZAS, pizzaById } from '../data/pizzas.js';
+import { fileUrl } from '../data/files.js';
 import { euros, h, ingredientLabels } from '../ui/format.js';
 import { createPrice } from '../ui/price.js';
 import { setTokens } from '../ui/palette.js';
@@ -15,7 +16,7 @@ const calm = () => CALM.matches;
 const corner = !!shop.corner; root.classList.toggle('is-corner', corner);
 const docked = () => !corner && DOCKED.matches; // panier toujours ouvert à droite
 const modal = () => !DOCKED.matches; // sur téléphone, le panier ouvert prend tout l’écran
-const img = (id, small) => `./img/dessus/${id}${small ? '-s' : ''}.webp`;
+const img = (id, small) => fileUrl(`img/dessus/${id}${small ? '-s' : ''}.webp`);
 const svg = (d, w = 2) => { const s = h('span', { class: 'ico', 'aria-hidden': 'true' }); s.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`; return s; };
 const PLUS = 'M12 5v14M5 12h14', MINUS = 'M5 12h14', CROSS = 'M6 6l12 12M18 6L6 18';
 const many = (n) => `${n} pizza${n > 1 ? 's' : ''}`;
