@@ -120,7 +120,7 @@ function paint() {
 /** un logement et sa pizza ; full : part de la pizza encore dans la roue */
 function place(it, x, y, size, full, a, alpha, label, side) {
   T(it.el, x - size / 2, y - size / 2); it.el.style.width = it.el.style.height = size + 'px'; it.el.style.opacity = alpha; it.el.style.visibility = alpha < 0.02 ? 'hidden' : '';
-  it.img.style.transform = `rotate(${it.p.face ? 0 : (a / RAD * 1.6).toFixed(1)}deg) scale(${(full * (it.p.face ? 1.16 : 1)).toFixed(3)})`;
+  it.img.style.transform = `rotate(${it.p.face ? 0 : (a / RAD * 1.6).toFixed(1)}deg) scale(${(full * (it.p.face ? 0.82 : 1)).toFixed(3)})`;
   it.label.style.opacity = label; it.label.style.pointerEvents = label > 0.5 ? 'auto' : 'none'; it.label.dataset.side = side;
 }
 

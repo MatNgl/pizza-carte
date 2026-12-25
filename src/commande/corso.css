@@ -18,5 +18,4 @@ html { background: #17463a; } body { font-size: 17px; } .app { min-height: 100vh
   .pz__sheet { border-radius: 0; box-shadow: inset 5px 0 0 0 #f5efe1, inset 7px 0 0 0 #17463a; } }
 @media (min-width: 1360px) { .items { grid-template-columns: repeat(3, 1fr); } }
 .menu > .fine { color: #2c1406; }
-.pz { --pz-top: #d9ab7f; }
-.item--face .item__pic { background: radial-gradient(circle, #f0d6ac 0 64%, #b98a2e 65% 69%, transparent 70%); } .is-face .pz__still::before { display: none; }
+.item--face .item__pic { background: radial-gradient(circle, #f0d6ac 0 64%, #b98a2e 65% 69%, transparent 70%); } .item--face .item__img { width: 100%; margin: 0; } .is-face .pz__still::before { display: none; }

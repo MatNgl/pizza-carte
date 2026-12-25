@@ -42,5 +42,5 @@ import '@fontsource-variable/anybody/wdth.css'; import '@fontsource/forum/latin-
 <section id="icone"><img src="/favicon.svg"></section>
 <script>
 { const g = document.getElementById('giro'), n = ['tiramisu', 'burrata', 'diavola', 'spaghetti', 'spritz'];
-  n.forEach((id, i) => { const a = (i - 2) * 26.5 * Math.PI / 180, t = document.createElement('span'); t.className = 'trou'; t.style.left = 600 + Math.sin(a) * 478 + 'px'; t.style.top = 680 - Math.cos(a) * 478 + 'px'; t.innerHTML = `<img src="/img/${id === 'spritz' ? 'face' : 'dessus'}/${id}.webp"${id === 'spritz' ? ' style="scale:1.2"' : ''}>`; g.append(t); }); }
+  n.forEach((id, i) => { const a = (i - 2) * 26.5 * Math.PI / 180, t = document.createElement('span'); t.className = 'trou'; t.style.left = 600 + Math.sin(a) * 478 + 'px'; t.style.top = 680 - Math.cos(a) * 478 + 'px'; t.innerHTML = `<img src="/img/${id === 'spritz' ? 'face' : 'dessus'}/${id}.webp"${id === 'spritz' ? ' style="scale:.82"' : ''}>`; g.append(t); }); }
 </script>

@@ -58,5 +58,4 @@ html:not(.is-wide) .menu__scroll { margin: 4px 8px 0; padding-left: calc(var(--g
   .fams[data-n="5"] .fam__name { font-size: clamp(23px, 2.5vw, 48px); } .fams[data-n="5"] .fam__pic { --d: min(13.5vw, 33vh); } }
 /* cinq onglets sur une ligne : leur taille suit la largeur du panneau */
 .is-wide .chips { container-type: inline-size; } .is-wide .chip { font-size: clamp(13px, 4cqw, 19px); padding: 4px clamp(4px, 1.9cqw, 10px) 0; }
-.fam--face .fam__pic { background: radial-gradient(circle, #f0d6ac 0 64%, #b98a2e 65% 69%, transparent 70%); } .fam--face img { width: 126%; margin: -13%; max-width: none; }
-.brand::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 140px; background: inherit; }
+.fam--face .fam__pic { background: radial-gradient(circle, #f0d6ac 0 64%, #b98a2e 65% 69%, transparent 70%); } 

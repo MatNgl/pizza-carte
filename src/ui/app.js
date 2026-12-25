@@ -165,7 +165,6 @@ const nudge = (c) => '#' + (parseInt(c.slice(1), 16) ^ 1).toString(16).padStart(
 function paintTheme() {
   const t = TOKENS[state.id], c = choosing ? FAMILIES[0].colors.bg : isWide() || panel.at === 'full' ? t.stage : t.panel;
   themeTimers.forEach(clearTimeout);
-  root.style.setProperty('--strip', c);
   tintPage(c);
   themeTimers = [120, 420, 1300].map((ms, i) => setTimeout(tintPage, ms, i % 2 ? c : nudge(c)));
 }

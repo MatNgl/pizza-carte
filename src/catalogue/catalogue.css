@@ -4,11 +4,12 @@ html, body { height: 100%; background: #0b0a09; -webkit-text-size-adjust: 100%; 
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 main { height: 100%; }
 :root { --tabs: calc(58px + env(safe-area-inset-top, 0px)); }
-.tabs { position: sticky; z-index: 3; top: 0; height: var(--tabs); padding: env(safe-area-inset-top, 0px) 12px 0; display: flex; justify-content: center; align-items: center; gap: 6px; background: #0b0a09; }
+.tabs { position: relative; z-index: 3; flex: none; height: var(--tabs); padding: env(safe-area-inset-top, 0px) 12px 0; display: flex; justify-content: center; align-items: center; gap: 6px; background: #0b0a09; }
 .tabs a { position: relative; min-height: 44px; padding: 0 20px; display: inline-flex; align-items: center; border-radius: 22px; color: #b9b2a8; font: 600 17px/1 'Hanken Grotesk Variable', system-ui, sans-serif; text-decoration: none; white-space: nowrap; transition: color .3s; } .tabs a[aria-selected="true"] { color: #0b0a09; }
 .tabs a::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: #fff; opacity: 0; transform: scale(.8); transition: opacity .25s, transform .35s cubic-bezier(.3,1.4,.5,1); } .tabs a[aria-selected="true"]::before { opacity: 1; transform: none; } .tabs a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } @media (hover: hover) { .tabs a:hover[aria-selected="false"] { color: #fff; } }
-.tabs::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 140px; background: inherit; } /* derrière l’heure de l’iPhone */
-.bands { min-height: calc(100vh - var(--tabs)); min-height: calc(100dvh - var(--tabs)); display: flex; flex-direction: column; } .bands[hidden] { display: none; }
+/* seules les bandes défilent, sous les onglets : l’iPhone montre derrière l’heure tout ce que la page fait défiler */
+html, body { height: 100%; overflow: hidden; } body { position: fixed; inset: 0; display: flex; flex-direction: column; } main { flex: 1 1 0; height: auto; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; }
+.bands { min-height: 100%; display: flex; flex-direction: column; } .bands[hidden] { display: none; }
 .band { --d: clamp(230px, 62vw, 78vh); position: relative; flex: 1 1 0; min-height: 128px; overflow: hidden; display: flex; align-items: center; padding: 0 clamp(20px, 5vw, 88px); text-decoration: none; isolation: isolate;
   transition: flex-grow .56s cubic-bezier(.6,0,.2,1), min-height .56s cubic-bezier(.6,0,.2,1), opacity .4s; }
 .band b { position: relative; z-index: 1; font-weight: 400; white-space: nowrap; }

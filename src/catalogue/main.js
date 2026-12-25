@@ -13,7 +13,7 @@ function pick(i, { focus = false, write = true } = {}) {
   if (panels[i].hidden) {
     root.classList.remove('is-on');
     panels.forEach((p, k) => { p.hidden = k !== i; });
-    scrollTo(0, 0); panels[i].getBoundingClientRect(); // les pizzas repartent du bord, puis entrent
+    document.querySelector('main').scrollTop = 0; panels[i].getBoundingClientRect(); // les pizzas repartent du bord, puis entrent
     requestAnimationFrame(() => root.classList.add('is-on'));
   }
   tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });

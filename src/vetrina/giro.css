@@ -37,4 +37,4 @@ html:not(.is-wide) .tools { position: fixed; z-index: 1; left: 0; top: 0; } .too
 html:not(.is-wide) .tools { width: calc(100% - 24px); pointer-events: none; } .tool { pointer-events: auto; } .tool--family { text-decoration: none; } .tool--family::before { content: ''; position: absolute; z-index: -1; inset: 4px 0; border-radius: 99px; border: 2px solid var(--ink); } .tools .tool--family { padding: 0 33px 0 16px; } .tool--family::after { right: 15px; border-width: 2.4px 0 0 2.4px; }
 .is-wide .tools { display: flex; } .is-wide .tool--family { display: block; } .is-wide.is-dish .tools { right: clamp(20px, 2.6vw, 44px); }
 .hub { position: fixed; z-index: 1; left: 0; top: 0; min-height: 44px; padding: 0 14px; font: 400 calc(27px * var(--k))/1 var(--display); color: var(--amber); } .is-wide .hub { display: none; }
-.fam--face img { width: 124%; margin: -12%; max-width: none; }
+.fam--face img { width: 82%; margin: 9%; }

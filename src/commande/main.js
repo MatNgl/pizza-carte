@@ -53,14 +53,17 @@ const items = ITEMS.map((p) => {
 });
 const sections = FAMILIES.map((f) => {
   const el = h('section', { class: 'sec', 'aria-label': f.name }, h('h2', { class: 'sec__t' }, f.name), h('ol', { class: 'items', role: 'list' }, ...items.filter((i) => f.items.includes(i.p)).map((i) => i.el)));
-  const chip = h('button', { type: 'button', class: 'chip', onclick: () => scrollTo({ top: el.offsetTop - top.offsetHeight - (f === FAMILIES[0] ? 400 : 0), behavior: calm() ? 'auto' : 'smooth' }) }, f.name);
+  const chip = h('button', { type: 'button', class: 'chip', onclick: () => { const v = view(); v.el.scrollBy({ top: f === FAMILIES[0] ? -v.el.scrollTop : el.getBoundingClientRect().top - v.top, behavior: calm() ? 'auto' : 'smooth' }); } }, f.name);
   return { f, el, chip };
 });
 const chips = FAMILIES.length > 1 ? h('nav', { class: 'chips', 'aria-label': 'Familles de la carte' }, ...sections.map((s) => s.chip)) : null;
+/** ce qui défile : la liste sur téléphone, la page sur grand écran (voir commande.css) ; top : où commence la partie visible */
+const small = matchMedia('(max-width: 999px)');
+const view = () => ({ el: small.matches ? menu : document.scrollingElement, top: top.getBoundingClientRect().bottom });
 /** l’onglet suit la lecture */
 function follow() {
-  const line = scrollY + top.offsetHeight + innerHeight * 0.25, end = scrollY + innerHeight >= root.scrollHeight - 4;
-  const now = end && scrollY > 0 ? sections.at(-1) : sections.findLast((s) => s.el.offsetTop <= line) ?? sections[0];
+  const v = view(), y = v.el.scrollTop, end = y + v.el.clientHeight >= v.el.scrollHeight - 4;
+  const now = end && y > 0 ? sections.at(-1) : sections.findLast((s) => s.el.getBoundingClientRect().top <= v.top + innerHeight * 0.25) ?? sections[0];
   if (now.chip.hasAttribute('aria-current')) return;
   for (const s of sections) s.chip.removeAttribute('aria-current');
   now.chip.setAttribute('aria-current', 'true'); chips?.scrollTo({ left: now.chip.offsetLeft - (chips.clientWidth - now.chip.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' });
@@ -316,7 +319,7 @@ document.title = `Commander chez ${shop.name}`;
 document.getElementById('app').replaceWith(h('div', { class: 'app' }, top, menu, basket, bar), dialog);
 paint(); paintBasket(); apply(null); new ResizeObserver(insets).observe(sheet); addEventListener('resize', insets);
 requestAnimationFrame(() => root.classList.add('is-on'));
-if (chips) { follow(); addEventListener('scroll', follow, { passive: true }); addEventListener('resize', follow); }
+if (chips) { follow(); addEventListener('scroll', follow, { passive: true, capture: true }); addEventListener('resize', follow); }
 // au calme, la scène se prépare et les modèles se téléchargent : la première fiche s’ouvre sans attendre
 (window.requestIdleCallback ?? ((f) => setTimeout(f, 900)))(async () => { await ensureStage(); stage?.prefetch([...ITEMS].sort((a, b) => !!a.dish - !!b.dish).map((p) => p.id)); }, { timeout: 2500 });
 if (!navigator.connection?.saveData) (window.requestIdleCallback ?? ((f) => setTimeout(f, 1500)))(() => load().catch(() => {})); // le moteur 3D est là avant la première fiche
