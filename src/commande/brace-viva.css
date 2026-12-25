@@ -13,3 +13,6 @@
 @media (min-width: 1360px) { .item { padding-left: 232px; } .item__pic { width: 300px; left: -84px; } .item .qty { grid-template-columns: 44px 26px 44px; } .item__price { font-size: 28px; } }
 @media (max-width: 359px) { .item { padding-left: 130px; } .item__pic { width: 190px; } .item__price { font-size: 21px; } .item__buy { gap: 4px; } .item .qty { grid-template-columns: 36px 22px 36px; } }
 @media (min-width: 1000px) { .basket { background: #ead2b0; --p-bg: #ead2b0; } }
+.pz { --pz-top: var(--stage); }
+.item--face .item__img { width: 100%; margin: 0; } .item--face .item__pic { width: 184px; left: calc((clamp(210px, 56vw, 300px) - 60px) / 2 - 92px); }
+@media (max-width: 359px) { .item--face .item__pic { left: -27px; } } @media (min-width: 640px) { .item--face .item__pic { width: 214px; left: -19px; } } @media (min-width: 1360px) { .item--face .item__pic { width: 216px; left: 8px; } }

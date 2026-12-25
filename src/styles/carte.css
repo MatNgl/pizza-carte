@@ -266,3 +266,7 @@ html:not(.is-wide) .menu__foot { padding: 14px 0 calc(18px + var(--safe-b)); }
 html:not(.is-wide) .chips { padding: 0 var(--gut) 6px; touch-action: pan-x; } html:not(.is-wide) .menu:has(.chips) { grid-template-rows: auto minmax(0, 1fr); }
 .is-wide .menu:has(.chips) { grid-template-rows: auto auto minmax(0, 1fr) auto; } .is-wide .chips { margin: 0 -13px; flex-wrap: wrap; gap: 0 2px; padding-bottom: 8px; } .is-dish.is-wide .menu__list { justify-content: flex-start; gap: clamp(6px, 1.6dvh, 18px); }
 .card__mode { display: grid; } .card__all { min-height: 48px; border: 2px solid currentColor; text-align: center; font: 700 17px/1.1 var(--display); font-stretch: 84%; } .card.is-single { grid-template-columns: minmax(0, 1fr); } .card.is-single .step { display: none; }
+/* une boisson, de face : entière dans sa bande, à la place du centre des assiettes */
+.fam--face img { width: auto; height: 108%; aspect-ratio: 1; top: -4%; right: calc(var(--d) * .34); translate: 50% 0; }
+/* derrière l’heure de l’iPhone : la couleur de l’en-tête */
+html:not(.is-wide) body { box-shadow: 0 -140px 0 var(--strip, var(--panel)); }

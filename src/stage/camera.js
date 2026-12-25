@@ -6,18 +6,20 @@ import { clamp, damp, lerp, smooth, TAU } from './util.js';
 export const FOV = 27;
 const DEG = Math.PI / 180;
 export const PITCH_MIN = 9 * DEG; export const PITCH_MAX = 87 * DEG;
+export const FACE = 12 * DEG;
 export const ZOOM_MIN = 0.85; export const ZOOM_MAX = 2.6;
 
 const ring = (r, y, n = 20) => Array.from({ length: n }, (_, i) => [Math.cos((i / n) * TAU) * r, y, Math.sin((i / n) * TAU) * r]);
 
-function subject({ mode, exploded, layers, box, radius = 1, height = 0 }) {
+function subject({ mode, exploded, layers, box, radius = 1, height = 0, outline }) {
   const floor = mode === 'box' ? box?.floor ?? 0.03 : 0;
   if (exploded) return { points: [...ring(radius, floor), ...ring(0.8, 0.34 + 0.33 * layers + floor)], lookAt: 0.15 + 0.17 * layers };
   if (mode === 'closed-box') { // the reveal of the printed lid
     const w = (box?.width ?? 2.25) / 2; const h = box?.height ?? 0.3; const d = (box?.depth ?? 2.25) / 2;
     return { points: [[-w, 0, d], [w, 0, d], [-w, h, -d], [w, h, -d], [-w, h, d], [w, h, d]], lookAt: 0.06 };
   }
-  // a dish on its plate, or a tall glass: what is framed is its real volume
+  if (outline?.tall) return { points: [...ring(outline.foot, 0), ...outline.cast.flatMap(([y, r]) => ring(r, y)), ...ring(outline.cast.at(-1)[1], height)], lookAt: height * 0.42 };
+  // a dish on its plate: what is framed is its real volume
   if (height) return { points: [...ring(radius, Math.min(height, 0.14)), ...ring(radius * 0.8, 0), ...ring(radius * (height > 0.6 ? 0.9 : 0.45), height)], lookAt: height * 0.42 };
   return { points: [...ring(radius, 0.06 + floor), ...ring(radius - 0.06, floor), ...ring(radius - 0.05, 0.17 + floor)], lookAt: 0.06 + floor };
 }
@@ -35,7 +37,7 @@ export function solveFrame(view, insets, what, at) {
   let pitch = (aspect < 0.8 ? lerp(60, 53, clamp((aspect - 0.5) / 0.3)) : lerp(53, 39, wide)) * DEG;
   if (box) pitch += lerp(0, 4, wide) * DEG; // look into the box rather than at its front
   if (what.exploded) pitch = lerp(34, 24, wide) * DEG;
-  if (what.height > 0.8) pitch = lerp(33, 25, wide) * DEG; // a glass is looked at from the table, not from above
+  if (what.outline?.tall) pitch = FACE; // a drink is looked at from the front, like its picture
   if (at) pitch = at.pitch;
   // The box is only a setting: the pizza keeps the size it has on the table, the cardboard bleeds.
   const fill = what.fill ?? 1;
@@ -60,7 +62,7 @@ export function solveFrame(view, insets, what, at) {
   if (at) hi = Math.max(hi, at.dist);
   const m = measure(hi);
   return {
-    pitch, dist: hi, lookAt,
+    pitch, dist: hi, lookAt, height: m.y1 - m.y0,
     fw, fh, cx: L + fw / 2 - w / 2, cy: T + fh / 2 - h / 2, // the free area: size, centre from the screen's
     ox: L + fw / 2 - w / 2 - (m.x0 + m.x1) / 2,
     oy: T + fh / 2 - h / 2 + (m.y0 + m.y1) / 2,

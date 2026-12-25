@@ -75,3 +75,7 @@ Chaque style ouvre sur ses familles, à sa façon : bandes de couleur (Brace Viv
 L’ombre est la légère, celle de la banque par défaut. Ne jamais passer `soft: true` à `Lighting` : l’ombre douce fait saccader les téléphones, puis leur fait perdre la carte graphique.
 
 Quand un téléphone manque de mémoire, il réinitialise sa carte graphique et vide les images déjà lues : la pâte devenait noire. `#recover`, dans `core.js`, relit alors tout, en plus léger, et remontre le même produit.
+
+## Les boissons, de face
+
+Vue de dessus, une boisson ne se reconnaît pas. Avec `face: true` dans `src/data/carte.js`, elle est montrée de face partout : `public/img/face`, photographiée par la scène du site (`scripts/face.cjs`, lancé par `scripts/decors.sh`) sous l’angle même où la 3D la présente (`FACE`, dans `src/stage/camera.js`). Après un changement de modèle de boisson, relancer `scripts/decors.sh` ; pour une nouvelle boisson, l’ajouter aussi à la liste dans ce script.

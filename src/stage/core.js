@@ -324,7 +324,7 @@ class Core {
   frameFor(mode = this.mode, exploded = this.exploded) {
     return solveFrame(this.rig.view, this.insets, this.#subject(mode, exploded));
   }
-  #subject(mode, exploded) { return { mode, exploded, layers: this.actor?.layers ?? 3, box: this.actor?.box, radius: this.actor?.radius ?? 1, height: this.actor?.bundle.base.height, fill: this.look.fill }; }
+  #subject(mode, exploded) { return { mode, exploded, layers: this.actor?.layers ?? 3, box: this.actor?.box, radius: this.actor?.radius ?? 1, height: this.actor?.bundle.base.height, outline: this.actor?.bundle.base.outline, fill: this.look.fill }; }
   /** Correction of the framing for a tilt of `pitch` from the resting one: distance factor and shift. */
   #fit(pitch) {
     if (Math.abs(pitch) < 1e-4 || !this.rig.goal.fw) return null;
@@ -497,18 +497,21 @@ class Core {
     });
   }
 
-  /** No show: the pizza is there, seen from above exactly like the picture it replaces, and the camera leans in. */
+  /** No show: the pizza is there, seen exactly like the picture it replaces, and the camera leans in. */
   #enterQuick(actor) {
     const { s } = actor; const { cine, goal, view } = this.rig; const { fx } = this;
-    const F = view.h / 2 / Math.tan((FOV * DEG) / 2); const o = actor.bundle.base.outline;
-    // The circle that makes the width of the picture: the nearer to the eye, the wider it looks (the top of a glass, the rim of a plate).
-    const far = this.from ? 2 * F / (this.from * (o?.tall ? 0.937 : 0.993)) : 0; // a glass: its picture is taken from further away (measured)
-    let dist = 0; let low = 0;
-    for (const [y, r] of [[o?.wideY ?? 0.06, actor.radius], ...(o?.tall ? o.cast : [])]) { const d = far * r + y - goal.lookAt; if (!dist || d > dist) { dist = d; low = goal.lookAt - y; } }
-    const zoom = this.from ? clamp(dist / goal.dist, 0.3, 2.4) : 1; const { at } = this;
-    const x = at ? at.x - view.w / 2 - goal.ox : 0; const y = at ? at.y - view.h / 2 - goal.oy - (F * low * Math.cos(PITCH_MAX)) / (goal.dist * zoom) + (o?.tall ? 0.028 * this.from : 0) : 0;
+    const { at, from } = this; let zoom = 1; let x = 0; let y = 0; let pitch = 0;
+    if (actor.bundle.base.outline?.tall) { // a drink: its picture is this very view (scripts/face.cjs), 96 % of it high
+      const mid = goal.oy - goal.cy; if (from) zoom = clamp(goal.height / (from * 0.96), 0.3, 2.4);
+      x = at ? at.x - view.w / 2 - goal.ox : 0; y = (at ? at.y - view.h / 2 - goal.cy : 0) + mid / zoom - mid;
+    } else {
+      const F = view.h / 2 / Math.tan((FOV * DEG) / 2); pitch = Math.PI / 2 - goal.pitch;
+      const low = goal.lookAt - (actor.bundle.base.outline?.wideY ?? 0.06); // the rim, which makes the width of the picture, is lower than the point aimed at
+      if (from) zoom = clamp(((2 * F * actor.radius) / (from * 0.993) - low) / goal.dist, 0.3, 2.4);
+      if (at) { x = at.x - view.w / 2 - goal.ox; y = at.y - view.h / 2 - goal.oy - (F * low * Math.cos(PITCH_MAX)) / (goal.dist * zoom); }
+    }
     Object.assign(s, { x: 0, y: 0, z: 0, yaw: 0, tiltX: 0, tiltZ: 0, scale: 1, squash: 0, visible: 1, ground: 1, inBox: 0, rain: RAIN_END, explode: 0 });
-    Object.assign(cine, { pitch: Math.PI / 2 - goal.pitch, zoom, yaw: 0, roll: 0, lift: 0, x, y });
+    Object.assign(cine, { pitch, zoom, yaw: 0, roll: 0, lift: 0, x, y });
     this.#phase('base', actor);
     return this.director.play('main', (tl) => {
       tl.to(cine, { pitch: 0, zoom: 1, x: 0, y: 0, duration: 0.6, ease: 'power3.inOut' }, 0.06).call(() => this.#phase('served', actor), null, 0.3)

@@ -2,7 +2,7 @@
 // Prototype : rien n’est envoyé, et les coordonnées ne sont jamais enregistrées.
 import './commande.css';
 import { FAMILIES, itemById, ITEMS } from '../data/carte.js';
-import { fileUrl } from '../data/files.js';
+import { fileUrl, photoUrl } from '../data/files.js';
 import { euros, h, ingredientLabels } from '../ui/format.js';
 import { createPrice } from '../ui/price.js';
 import { setTokens } from '../ui/palette.js';
@@ -17,7 +17,7 @@ const calm = () => CALM.matches;
 const corner = !!shop.corner; root.classList.toggle('is-corner', corner);
 const docked = () => !corner && DOCKED.matches; // panier toujours ouvert à droite
 const modal = () => !DOCKED.matches; // sur téléphone, le panier ouvert prend tout l’écran
-const img = (id, small) => fileUrl(`img/dessus/${id}${small ? '-s' : ''}.webp`);
+const img = (id, small) => photoUrl(itemById(id), small);
 const svg = (d, w = 2) => { const s = h('span', { class: 'ico', 'aria-hidden': 'true' }); s.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`; return s; };
 const PLUS = 'M12 5v14M5 12h14', MINUS = 'M5 12h14', CROSS = 'M6 6l12 12M18 6L6 18';
 const many = (n) => `${n} article${n > 1 ? 's' : ''}`;
@@ -45,7 +45,7 @@ const items = ITEMS.map((p) => {
   const open = h('button', { type: 'button', class: 'item__open', onclick: () => openProduct(p.id, null, pic) }, h('span', { class: 'vh' }, `Voir ${p.name} en détail`));
   const add = h('button', { type: 'button', class: 'add', 'aria-label': `Ajouter au panier : ${p.name}`, onclick: () => { fly(pic); cart.add(p.id); qty.more.focus({ preventScroll: true }); } }, svg(PLUS, 2.4));
   const qty = stepper(p.name, (d) => { if (d > 0) fly(pic); const l = cart.find(p.id); cart.setQty(p.id, (l?.qty ?? 0) + d); if (!cart.find(p.id)) add.focus({ preventScroll: true }); });
-  const el = h('li', { class: 'item' }, h('div', { class: 'item__pic' }, pic),
+  const el = h('li', { class: p.face ? 'item item--face' : 'item' }, h('div', { class: 'item__pic' }, pic),
     h('div', { class: 'item__txt' }, h('h3', { class: 'item__name' }, p.name), h('p', { class: 'item__ings' }, ingredientLabels(p).join(', '))), open,
     h('div', { class: 'item__buy' }, price.el, add, qty.el));
   if (shopId === 'brace-viva') setTokens(el, p.id);
@@ -219,7 +219,7 @@ function openProduct(id, key = null, image = null) {
   const l = key && cart.find(key);
   cur = { id, key: l ? key : null, qty: l?.qty ?? 1, without: new Set(l?.without ?? []), busy: false };
   const p = itemById(id), free = removable(p);
-  dialog.dataset.pizza = id; if (shopId === 'brace-viva') setTokens(dialog, id);
+  dialog.dataset.pizza = id; dialog.classList.toggle('is-face', !!p.face); if (shopId === 'brace-viva') setTokens(dialog, id);
   pzName.textContent = p.name; pic.src = img(id);
   if (!free.length) pzIngs.replaceChildren(h('li', { class: 'ing' }, ingredientLabels(p).join(', '))); // un plat : rien à retirer
   else pzIngs.replaceChildren(...[...p.ing.filter((i) => !free.includes(i)), ...free].map((i) => { // la base, puis ce qui se retire
@@ -232,7 +232,7 @@ function openProduct(id, key = null, image = null) {
 }
 function paintProduct() { pzQty.set(cur.qty, 1); pzAdd.textContent = `${cur.key ? 'Mettre à jour' : 'Ajouter'} · ${euros(cur.qty * cart.unit(cur.id))}`; }
 async function showProduct() {
-  const mine = vol; dialog.classList.remove('is-3d'); dialog.classList.toggle('is-flying', !!mine);
+  const mine = vol; dialog.classList.remove('is-3d'); for (const c of ['is-flying', 'with-flight']) dialog.classList.toggle(c, !!mine); // with-flight reste : sinon la fiche rejouerait son ouverture à l’arrivée du plat
   dialog.showModal(); insets(); sheet.scrollTop = 0;
   const { id } = cur, at = { x: still.offsetLeft + size / 2, y: still.offsetTop + size / 2 };
   let landed = null;

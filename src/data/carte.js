@@ -1,7 +1,8 @@
 // La carte complète : des familles, et dans chacune des produits. Une pizza a une pâte et des garnitures ;
 // un plat a un seul modèle, `dish` = nom du GLB dans public/models/plats. Les recettes viennent de la banque (voir pizzas.js). Une famille vide ne s’affiche pas, et une
 // carte d’une seule famille n’a ni écran de familles ni bouton pour en changer : c’est alors une pizzeria.
-//   big : lignes des lettres géantes { wide, narrow } ; cold, dans la recette : pas de vapeur ; through : couleur de la lumière qui traverse une boisson
+//   big : lignes des lettres géantes { wide, narrow } ; cold, dans la recette : pas de vapeur ; through : couleur de la lumière qui traverse une boisson ;
+//   face : montrée de face partout (public/img/face, faites par scripts/decors.sh), car vue de dessus on ne la reconnaît pas
 import { PIZZAS, produit } from './pizzas.js';
 
 export const FAMILIES = [
@@ -38,10 +39,10 @@ export const FAMILIES = [
     ] },
   { id: 'bevande', name: 'Bevande', one: 'boisson', many: 'boissons', hero: 'spritz', colors: { bg: '#1E5872', ink: '#E4F1F5' },
     items: [
-      produit('spritz', { price: 9, through: '#FF7A1C',
+      produit('spritz', { price: 9, face: true, through: '#FF7A1C',
         big: { wide: ['SPR', 'ITZ'], narrow: ['SPR', 'ITZ'] },
         colors: { stage: '#1E5872', panel: '#E2F0F4', ink: '#0B2733', accent: '#1E5872' } }),
-      produit('coca_cola', { price: 4, through: '#7A2E12',
+      produit('coca_cola', { price: 4, face: true, through: '#7A2E12',
         big: { wide: ['COCA', 'COLA'], narrow: ['COCA', 'COLA'] },
         colors: { stage: '#EADBC6', panel: '#FBF4EA', ink: '#2B0A08', accent: '#C4141B' } }),
     ] },

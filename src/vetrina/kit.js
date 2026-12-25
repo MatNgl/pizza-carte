@@ -5,7 +5,7 @@
 //   on('choose')   l’écran des familles s’ouvre, ou se referme : `picked` sur un choix, sinon par le retour du téléphone
 //   on('mode'), on('layers'), on('ready')
 import { FAMILIES, familyOf, itemById } from '../data/carte.js';
-import { fileUrl } from '../data/files.js';
+import { stillUrl } from '../data/files.js';
 import { versionOf } from '../data/versions.js';
 import { clamp, euros, h, priceOf } from '../ui/format.js';
 import { around, deck, loop } from '../ui/loop.js';
@@ -74,7 +74,7 @@ export function createKit({ name, stage: options }) {
     root.classList.add('is-open');
   }
   function picture() {
-    const src = fileUrl(`img/${state.id}.webp`);
+    const src = stillUrl(itemById(state.id));
     still.alt = pizza().name;
     still.onload = () => { still.hidden = !(flat || standIn); };
     still.onerror = () => { still.hidden = true; };

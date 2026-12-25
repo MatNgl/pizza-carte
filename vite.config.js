@@ -8,7 +8,7 @@ const pages = { carte: 'index.html', brace: 'brace-viva.html', nerofumo: 'nerofu
 
 // empreinte de chaque image fixe : son adresse change dès que le fichier change
 const pub = (f) => page(`public/${f}`);
-const images = Object.fromEntries(['img', 'img/dessus', 'img/cartons', 'partage'].flatMap((d) => readdirSync(pub(d)).filter((f) => /\.(webp|jpg)$/.test(f)).map((f) => `${d}/${f}`))
+const images = Object.fromEntries(['img', 'img/dessus', 'img/face', 'img/cartons', 'partage'].flatMap((d) => readdirSync(pub(d)).filter((f) => /\.(webp|jpg)$/.test(f)).map((f) => `${d}/${f}`))
   .map((f) => [f, createHash('sha1').update(readFileSync(pub(f))).digest('hex').slice(0, 8)]));
 
 // la recette vient de la banque : on refuse de construire un site auquel il manquerait un modèle, une pose ou une image

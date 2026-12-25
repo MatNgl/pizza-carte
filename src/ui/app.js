@@ -1,6 +1,6 @@
 import { gsap } from 'gsap';
 import { FAMILIES, familyOf, itemById } from '../data/carte.js';
-import { fileUrl } from '../data/files.js';
+import { stillUrl } from '../data/files.js';
 import { versionOf } from '../data/versions.js';
 import { clamp, euros, h, lerp, priceOf } from './format.js';
 import { setTokens, TOKENS } from './palette.js';
@@ -165,6 +165,7 @@ const nudge = (c) => '#' + (parseInt(c.slice(1), 16) ^ 1).toString(16).padStart(
 function paintTheme() {
   const t = TOKENS[state.id], c = choosing ? FAMILIES[0].colors.bg : isWide() || panel.at === 'full' ? t.stage : t.panel;
   themeTimers.forEach(clearTimeout);
+  root.style.setProperty('--strip', c);
   tintPage(c);
   themeTimers = [120, 420, 1300].map((ms, i) => setTimeout(tintPage, ms, i % 2 ? c : nudge(c)));
 }
@@ -390,7 +391,7 @@ let booting = true;
 let standIn = false; // image fixe provisoire, scène encore vivante
 function still3d(again) {
   if (!flat && !standIn) return;
-  const src = fileUrl(`img/${state.id}.webp`);
+  const src = stillUrl(itemById(state.id));
   still.alt = itemById(state.id).name;
   still.onerror = () => { still.hidden = true; };
   still.onload = () => { still.hidden = !(flat || standIn); };

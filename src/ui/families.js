@@ -2,15 +2,15 @@
 // Celle qu’on touche prend tout l’écran ; son plat, lui, s’envole vers sa place (envol.js) et devient le premier produit montré.
 import { h } from './format.js';
 import { emWidth } from './dough.js';
-import { fileUrl } from '../data/files.js';
+import { photoUrl } from '../data/files.js';
 import { envol } from './envol.js';
 
 export function createFamilies({ families, brand, onPick, reduced }) {
   const bands = families.map((f) => {
-    const n = f.items.length, label = h('span', { class: 'fam__n' }, `${n} ${n > 1 ? f.many : f.one}`);
-    const el = h('button', { type: 'button', class: 'fam', 'data-id': f.id, onclick: () => pick(f, el) },
+    const hero = f.items.find((p) => p.id === f.hero), n = f.items.length, label = h('span', { class: 'fam__n' }, `${n} ${n > 1 ? f.many : f.one}`);
+    const el = h('button', { type: 'button', class: hero.face ? 'fam fam--face' : 'fam', 'data-id': f.id, onclick: () => pick(f, el) },
       h('span', { class: 'fam__t' }, h('span', { class: 'fam__name' }, f.name), label),
-      h('img', { src: fileUrl(`img/dessus/${f.hero}.webp`), alt: '', width: 720, height: 720, decoding: 'async' }));
+      h('img', { src: photoUrl(hero), alt: '', width: 720, height: 720, decoding: 'async' }));
     el.style.setProperty('--bg', f.colors.bg); el.style.setProperty('--fg', f.colors.ink);
     return { f, el, name: el.querySelector('.fam__name') };
   });

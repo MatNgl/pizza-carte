@@ -59,7 +59,7 @@ button, input, select, textarea { font: inherit; color: inherit; } button { back
 /* la fiche */
 .pz { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; border: 0; overflow: hidden; background: var(--pz-bg, var(--bg)); color: var(--ink); }   .pz[open] { animation: rise .26s cubic-bezier(.16,1,.3,1); } @keyframes rise { from { transform: translateY(18px); opacity: 0; } } .pz::backdrop { background: rgb(0 0 0 / .55); }
 /* le plat arrive de sa ligne : la fiche se découvre derrière lui */
-.pz.is-flying[open] { animation: veil .34s ease-out; } @keyframes veil { from { opacity: 0; } } .is-flying .pz__still img { visibility: hidden; }
+.pz.with-flight[open] { animation: veil .34s ease-out; } @keyframes veil { from { opacity: 0; } } .is-flying .pz__still img { visibility: hidden; }
 .is-flying .pz__sheet { animation: slide .5s .16s cubic-bezier(.16,1,.3,1) backwards; } @keyframes slide { from { transform: translateY(60px); opacity: 0; } } .is-flying .pz__close { animation: veil .3s .4s backwards; }
 .pz__scene { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none !important; } .pz__still img { position: relative; display: block; width: 100%; height: 100%; } .pz__still { position: absolute; transition: opacity .12s .1s; } .is-3d .pz__still { opacity: 0; } .pz__scene { opacity: 0; } .is-3d .pz__scene { opacity: 1; }
 .pz__close { position: absolute; z-index: 3; top: calc(8px + var(--safe-t)); right: 10px; background: var(--p-bg); color: var(--p-ink); }
@@ -83,3 +83,8 @@ button, input, select, textarea { font: inherit; color: inherit; } button { back
 .is-corner .basket { inset: auto var(--edge) calc(var(--edge) + var(--safe-b)) auto; width: min(420px, calc(100vw - 2 * var(--edge))); height: min(660px, calc(100vh - 2 * var(--edge) - var(--safe-t) - var(--safe-b))); height: min(660px, calc(100dvh - 2 * var(--edge) - var(--safe-t) - var(--safe-b))); transform: none; --gut: 24px; } .is-corner .basket__head { padding-top: 16px; } .is-corner .basket__body { padding-bottom: 22px; }
 .is-corner .app::after { content: ''; position: fixed; z-index: 15; inset: 0; background: rgb(0 0 0 / .45); opacity: 0; pointer-events: none; transition: opacity .3s; } .is-corner.is-locked .app::after { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
+/* sur iPhone, la page défile derrière l’heure et la batterie : l’en-tête, la fiche et le panier se prolongent vers le haut */
+.top::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 140px; background: inherit; }
+@media (max-width: 999px) { .pz { box-shadow: 0 -140px 0 var(--pz-top, var(--bg)); } .basket.is-open { box-shadow: 0 -140px 0 var(--p-bg); } }
+/* les boissons, de face : le verre dépasse un peu de son support au lieu d’être coupé */
+.item--face .item__img { width: 126%; margin: -13%; max-width: none; } @media (hover: hover) { .item--face:hover .item__img { transform: rotate(-4deg) scale(1.03); } }

@@ -6,7 +6,7 @@ import './base.css';
 import './giro.css';
 import { gsap } from 'gsap';
 import { FAMILIES, ITEMS } from '../data/carte.js';
-import { fileUrl } from '../data/files.js';
+import { photoUrl } from '../data/files.js';
 import { clamp, euros, h, lerp, priceOf } from '../ui/format.js';
 import { createIngredients, createMode, createTools } from '../ui/controls.js';
 import { createPrice } from '../ui/price.js';
@@ -28,7 +28,7 @@ let items = [], M = 0;
 const near2 = (d) => { const v = ((d % M) + M) % M; return v > M / 2 ? v - M : v; }; // écart entre deux logements
 const makeSlot = (p, i) => {
   const price = createPrice('slot__price');
-  const img = h('img', { src: fileUrl(`img/dessus/${p.id}-s.webp`), alt: '', width: 192, height: 192, draggable: 'false' });
+  const img = h('img', { src: photoUrl(p, true), alt: '', width: 192, height: 192, draggable: 'false' });
   const label = h('span', { class: 'slot__label' }, h('span', { class: 'slot__name' }, p.name), price.el);
   const el = h('button', { type: 'button', class: 'slot', onclick: () => { turn(s.t + near2(i - s.t)); if (view === 2) go(1); } }, h('i', { class: 'slot__hole' }), img, label);
   if (i >= n()) { el.setAttribute('aria-hidden', 'true'); el.dataset.copy = ''; }
@@ -120,7 +120,7 @@ function paint() {
 /** un logement et sa pizza ; full : part de la pizza encore dans la roue */
 function place(it, x, y, size, full, a, alpha, label, side) {
   T(it.el, x - size / 2, y - size / 2); it.el.style.width = it.el.style.height = size + 'px'; it.el.style.opacity = alpha; it.el.style.visibility = alpha < 0.02 ? 'hidden' : '';
-  it.img.style.transform = `rotate(${(a / RAD * 1.6).toFixed(1)}deg) scale(${full.toFixed(3)})`;
+  it.img.style.transform = `rotate(${it.p.face ? 0 : (a / RAD * 1.6).toFixed(1)}deg) scale(${(full * (it.p.face ? 1.16 : 1)).toFixed(3)})`;
   it.label.style.opacity = label; it.label.style.pointerEvents = label > 0.5 ? 'auto' : 'none'; it.label.dataset.side = side;
 }
 
