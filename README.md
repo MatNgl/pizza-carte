@@ -84,6 +84,5 @@ Vue de dessus, une boisson ne se reconnaît pas. Avec `face: true` dans `src/dat
 
 Dans la commande, « Personnaliser » retire ou ajoute des ingrédients. Tout vient de la banque (`"perso": true` dans `aliments.json`) : les quatre suppléments de chaque pizza, leur place, l’endroit où les autres pièces se posent quand un ingrédient part, et une ombre par ingrédient. Le site garde les prix et les noms courts (`src/commande/choix.js`).
 
-- `A_LA_CARTE`, dans `src/data/pizzas.js`, dit quelles pizzas proposent des suppléments. Les autres gardent le retrait seul.
 - Dans la scène : `compose({ without, plus })` change la pizza (le dernier appel gagne), `photo(côté)` la photographie de dessus pour le panier. Après une panne graphique, la composition revient.
 

@@ -19,4 +19,4 @@ html { background: #17463a; } body { font-size: 17px; } .app { min-height: 100vh
 @media (min-width: 1360px) { .items { grid-template-columns: repeat(3, 1fr); } }
 .menu > .fine { color: #2c1406; }
 .item--face .item__pic { background: radial-gradient(circle, #f0d6ac 0 64%, #b98a2e 65% 69%, transparent 70%); } .item--face .item__img { width: 100%; margin: 0; } .is-face .pz__still::before { display: none; }
-.opt, .pz__open { padding-top: 6px; border-color: #17463a; } .opt { --opt-on: #17463a; --opt-on-ink: #f5efe1; font-size: 15.5px; } .opt__mark { margin-top: -4px; }
+.opt, .pz__open { padding-top: 6px; border-color: #17463a; } .opt { --opt-on: #17463a; --opt-on-ink: #f5efe1; font-size: 14.5px; } .opt__mark { margin-top: -4px; }

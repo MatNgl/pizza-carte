@@ -14,4 +14,4 @@
 .basket { border-radius: 40px; overflow: hidden; --p: calc(100% - 38px); clip-path: circle(0 at var(--p) var(--p)); transition: clip-path .34s cubic-bezier(.5,0,.8,.4), visibility 0s .34s; box-shadow: 0 14px 40px rgb(0 0 0 / .35); } .basket.is-open { clip-path: circle(150% at var(--p) var(--p)); transition: clip-path .6s cubic-bezier(.3,0,.2,1), visibility 0s; } .basket__shut { margin-right: -6px; }
 @media (min-width: 1000px) { .items { padding: 4px var(--gut) 0; gap: 20px; grid-template-columns: 1fr 1fr; } .item { --d: 160px; border-radius: 100px; min-height: 200px; padding-right: 28px; padding-left: calc(var(--d) + 34px); column-gap: 18px; } .item__pic { left: 18px; } .item__ings { font-size: 15px; } .pz__sheet { border-radius: 44px; } }
 @media (min-width: 1360px) { .items { grid-template-columns: repeat(3, 1fr); } }
-.opt { --opt-on: #ffc25e; --opt-on-ink: #3a0b1e; border-radius: 22px; padding: 3px 12px 3px 10px; } .pz__open { border-radius: 22px; }
+.opt { --opt-on: #ffc25e; --opt-on-ink: #3a0b1e; border-radius: 22px; padding: 3px 9px 3px 8px; font-size: 14px; } .pz__open { border-radius: 22px; }

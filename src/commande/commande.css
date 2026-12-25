@@ -106,3 +106,4 @@ button, input, select, textarea { font: inherit; color: inherit; } button { back
 .pz__sheet { border-radius: 1px 1px 0 0; }
 @media (min-width: 375px) and (max-width: 999px) { .is-composing .pz__sheet { max-height: 66%; } }
 @media (min-width: 1000px) { .pz .pz__sheet { max-height: none; padding-top: 62px; } }
+.opt--plus { padding-inline: 7px; gap: 5px; } .opt--plus .opt__price { letter-spacing: -.02em; }
