@@ -5,6 +5,7 @@
 // dans ce cas, `noms` donne le nom de chacun pour « Personnaliser ». La construction échoue si une garniture n'est pas écrite, ou si un texte parle d'un ingrédient qui n'est plus dans la recette (voir vite.config.js).
 import { recettes, supplements as banque } from '../aliments.json';
 import { PRIX, SUPPLEMENTS as PRIX_SUPPLEMENTS } from '../../src/commun/prix.js';
+import { servi } from '../../src/commun/resto.js';
 
 // Les suppléments : leur nom, par identifiant de la banque. Quelle pizza en propose, et où ils se posent, vient de la banque (clé « supplements »).
 export const SUPPLEMENTS = { // dans l'ordre où on les propose
@@ -64,7 +65,7 @@ const PIZZAS = SITE.map(({ id, ecrits, noms = {}, ...propre }) => {
   return { id, famille: 'pizze', nom: name, prix: PRIX[id], retirables, supplements, pate: base, pose: id, garnitures: [...new Set(ing.filter((i) => i.model).map((i) => i.model))], ingredients: Object.values(ecrits), ...propre };
 });
 /** Les pizzas d'abord : la roue s'ouvre sur elles. Elle tourne en boucle, donc les familles se suivent bien dans l'ordre du repas. */
-export const CARTE = [...PIZZAS, ...PLATS.map((p) => ({ angle: 0, forme: 'ronde', ...p, plat: recettes[p.id].dish, prix: PRIX[p.id], pose: p.id, garnitures: [], retirables: [], supplements: [] }))];
+export const CARTE = [...PIZZAS, ...PLATS.map((p) => ({ angle: 0, forme: 'ronde', ...p, plat: recettes[p.id].dish, prix: PRIX[p.id], pose: p.id, garnitures: [], retirables: [], supplements: [] }))].filter((r) => servi(r.id)); // en démo, le restaurant choisit ses plats
 export const FAMILLES = ORDRE.map(([id, nom]) => ({ id, nom, produits: CARTE.filter((r) => r.famille === id) })).filter((f) => f.produits.length);
 export const N = CARTE.length;
 export const modulo = (k) => ((k % N) + N) % N;

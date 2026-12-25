@@ -1,5 +1,5 @@
 /* Corso : une table de café sur les pavés, sous un store vert. Terre de Rome, vert de persienne, émail blanc cassé, une pointe d’amaro. */
-:root { --ground: #17463a; --wall: #c98f63; --green: #17463a; --plaque: #f5efe1; --ink: #17463a; --soft: #4a5f52; --red: #a5311f; --display: 'Limelight', 'Yeseva One', serif; --text: 'Josefin Sans Variable', system-ui, sans-serif; }
+:root { --ground: var(--m-fonce, #17463a); --wall: #c98f63; --green: var(--m-fonce, #17463a); --plaque: #f5efe1; --ink: var(--m-fonce, #17463a); --soft: #4a5f52; --red: #a5311f; --display: 'Limelight', 'Yeseva One', serif; --text: 'Josefin Sans Variable', system-ui, sans-serif; }
 .ground { background: radial-gradient(ellipse 90% 62% at 32% 12%, rgb(255 226 178 / .55), transparent 70%), linear-gradient(rgb(90 40 18 / 0) 40%, rgb(90 40 18 / .28)), url(./sampietrini.svg) 50% 0 / 240px 120px var(--wall); }
 /* le store : un lambrequin festonné, son ombre tombe sur les pavés */
 .brand { background: var(--green); color: var(--plaque); filter: drop-shadow(0 7px 7px rgb(60 24 8 / .34)); }
@@ -59,3 +59,4 @@ html:not(.is-wide) .menu__scroll { margin: 4px 8px 0; padding-left: calc(var(--g
 /* cinq onglets sur une ligne : leur taille suit la largeur du panneau */
 .is-wide .chips { container-type: inline-size; } .is-wide .chip { font-size: clamp(13px, 4cqw, 19px); padding: 4px clamp(4px, 1.9cqw, 10px) 0; }
 .fam--face .fam__pic { background: radial-gradient(circle, #f0d6ac 0 64%, #b98a2e 65% 69%, transparent 70%); } 
+.tools .ar { --ar-bg: var(--green); --ar-fg: var(--plaque); --ar-r: 4px; font-size: 15px; } .tools .ar b { padding-top: 4px; font-weight: 500; }

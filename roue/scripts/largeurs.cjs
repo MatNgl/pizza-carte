@@ -2,7 +2,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const id = process.argv[2]; const b = await chromium.launch(); let mal = 0;
-  const p = await b.newPage(); if (process.argv[3]) await p.addInitScript(() => localStorage.setItem('pizza-carte/roue', '{"actif":true}')); await p.goto(`http://localhost:${process.env.PORT || 5191}/?essai&fixe#${id}`); await p.waitForFunction('window.__carte?.etat.pret', null, { timeout: 60000 });
+  const p = await b.newPage(); if (process.argv[3]) await p.addInitScript(() => { localStorage.setItem('pizza-carte/roue', '{"actif":true}'); localStorage.setItem('pizza-carte.panier', '{"service":"place","lines":[{"id":"regina","qty":2,"without":[],"plus":[]}]}'); }); await p.goto(`http://localhost:${process.env.PORT || 5191}/?essai&fixe&table=iphone${process.env.DEMO ? '&' + process.env.DEMO : ''}#${id}`); await p.waitForFunction('window.__carte?.etat.pret', null, { timeout: 60000 });
   for (const [w, h] of [[320, 568], [360, 640], [390, 673], [390, 844], [430, 932], [768, 1024], [844, 390], [1024, 768], [1440, 900], [1920, 1080]]) {
     await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(120);
     const r = await p.evaluate(() => {
@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
       }
       { // le menu des familles ne cache ni la flèche, ni le nom du style, ni l'interrupteur, et tient à l'écran
         const B = (q) => document.querySelector(q)?.getBoundingClientRect(), m = B('.familles'); if (m.left < 0 || m.right > W) f.push('menu hors de l’écran'); if (document.querySelector('.familles').scrollWidth > m.width + 1) f.push('menu coupé');
-        for (const q of ['.coin .retour', '.enseigne', '.bascule']) { const x = B(q); if (x?.width && Math.min(x.right, m.right) - Math.max(x.left, m.left) > 1 && Math.min(x.bottom, m.bottom) - Math.max(x.top, m.top) > 1) f.push(`menu sur ${q}`); } }
+        for (const q of ['.coin .retour', '.enseigne', '.bascule', '.sac', '#site > .ar']) { const x = B(q); if (x?.width && Math.min(x.right, m.right) - Math.max(x.left, m.left) > 1 && Math.min(x.bottom, m.bottom) - Math.max(x.top, m.top) > 1) f.push(`menu sur ${q}`); } }
       if (c.g.plein) { // vue entière : la fiche ne montre plus que le nom, entier, sous la pizza
         c.zoom.z = c.zoom.cible = 1; c.cadrer(); const g = c.g;
         for (let k = 0; k < c.CARTE.length; k++) { c.roue.p = c.roue.cible = k; c.peindre(); const [a, t, d, u] = encre('.noms .la span:not(.mot)'); const nom = c.CARTE[k].nom;

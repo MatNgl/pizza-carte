@@ -1,4 +1,5 @@
 // L'accueil, commun aux deux pages : les trois collections du projet, « Carte » ou « Commande », puis les sept styles qu'on fait défiler.
+import { ajuster, nomDe, RESTO } from '../../src/commun/resto.js';
 import { STYLES } from './styles/index.js';
 import { fondre } from './couleur.js';
 
@@ -28,9 +29,9 @@ export function creerSommaire(racine, { vignette = null, commander }) {
   const choix = document.createElement('div'); choix.className = 'choix';
   for (const s of STYLES) {
     const a = document.createElement('a'); a.href = `#${s.id}`; a.dataset.style = s.id; teindre(a, s, s.vitrine);
-    const n = document.createElement('span'); n.textContent = s.nom; const m = document.createElement('small'); m.textContent = 'Commander en ligne'; n.append(m);
+    const n = document.createElement('span'); n.textContent = nomDe(s.nom); const m = document.createElement('small'); m.textContent = RESTO ? s.nom : 'Commander en ligne'; n.append(m); if (RESTO) ajuster(n, () => a.clientWidth * (innerWidth / innerHeight > 1.15 ? 0.86 : 0.48), { haut: () => a.clientHeight * (innerWidth / innerHeight > 1.15 ? 0.4 : 0.84), mini: 14 });
     if (vignette) a.append(vignette(s)); else for (const f of ['bande', 'colonne']) a.style.setProperty(`--${f}`, `url("${new URL(`${IMG}${f}-${s.id}.webp`, document.baseURI)}")`);
     a.append(n); choix.append(a);
   }
-  racine.replaceChildren(onglets, choix); return peindre;
+  const demo = lien(racine, '../demo.html', RESTO ? 'Modifier cette démonstration' : 'Ces styles au nom de votre restaurant'); demo.className = 'demo'; racine.replaceChildren(onglets, choix, demo); return peindre;
 }

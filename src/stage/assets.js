@@ -6,6 +6,7 @@ import { placeholderBase, placeholderBox, placeholderTopping } from './placehold
 import { proceduralLayout } from './layout.js';
 
 import { fileUrl } from '../data/files.js';
+import { imprimer } from '../commun/carton.js';
 const TEX_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'alphaMap', 'emissiveMap', 'transmissionMap',
   'thicknessMap', 'clearcoatMap', 'clearcoatNormalMap', 'clearcoatRoughnessMap', 'sheenColorMap', 'sheenRoughnessMap',
   'specularColorMap', 'specularIntensityMap'];
@@ -253,6 +254,10 @@ export class Assets {
     }
     const g = new Set(); const m = new Set();
     scene.traverse((o) => { if (o.isMesh) { g.add(o.geometry); m.add(o.material); } });
+    for (const k of m) if (k.map?.image) { // demo: the restaurant's own name on the lid
+      const c = await imprimer(name, k.map.image).catch(() => null); if (!c) continue;
+      const t = new THREE.CanvasTexture(c); for (const f of ['flipY', 'colorSpace', 'wrapS', 'wrapT', 'channel']) t[f] = k.map[f]; k.map = t;
+    }
     return this.#finish({ scene, placeholder }, [...g], [...m], this.limits.prop);
   }
 

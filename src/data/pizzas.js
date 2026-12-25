@@ -2,6 +2,7 @@
 // on ne la corrige jamais ici. Un champ écrit ici l’emporte sur celui de la banque, `name` par exemple.
 import { recettes, supplements } from '../../aliments.json';
 import { PRIX } from '../commun/prix.js';
+import { nomDe, RESTO, servi } from '../commun/resto.js';
 
 /** un produit du site : la recette de la banque, habillée ; extras : ce qu’on peut y ajouter dans la commande. ing[].model = garniture posée ; null = fondue dans la pâte */
 export const produit = (id, propre) => {
@@ -10,9 +11,9 @@ export const produit = (id, propre) => {
 };
 
 export const RESTAURANT = {
-  name: 'Brace Viva',
+  name: nomDe('Brace Viva'),
   tagline: 'Pizzeria au feu de bois',
-  address: '14 rue des Forgerons, Vieille-Ville',
+  address: RESTO ? RESTO.lieu : '14 rue des Forgerons, Vieille-Ville',
   phone: '01 99 00 47 12', // plage réservée aux œuvres de fiction (Arcep)
   hours: [
     ['Mardi au jeudi', '12h à 14h, 19h à 22h30'],
@@ -39,6 +40,6 @@ export const PIZZAS = [
     colors: { stage: '#54443A', panel: '#DFD3C6', ink: '#211711', accent: '#6B4423' } }),
   produit('parma', { tags: [],
     colors: { stage: '#1D6A61', panel: '#D7ECE6', ink: '#06302B', accent: '#125A51' } }),
-];
+].filter((p) => servi(p.id));
 
 export const pizzaById = (id) => PIZZAS.find((p) => p.id === id);

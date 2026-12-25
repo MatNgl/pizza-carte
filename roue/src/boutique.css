@@ -236,3 +236,12 @@ button, input { font: inherit; color: inherit; }
 }
 @media (min-aspect-ratio: 23/20) and (max-height: 480px) { #site.vente[data-style] .texte .repere { display: none; } } /* téléphone couché : les deux boutons prennent la ligne */
 @media (min-aspect-ratio: 23/20) and (max-height: 480px) { #site > .enseigne { display: none; } #site:not([data-style=lido], [data-style=tovaglia]) > .familles, .familles { left: 80px; top: 12px; max-width: calc(100vw - 380px); } }
+
+/* sur téléphone, le sac se range sous le menu des familles : il cachait la dernière */
+@media (max-aspect-ratio: 1149/1000) { :is(#site, #caisse):has(> .familles:not([hidden])):not(.grand, .atelier, .zoom) .coin .sac { margin-top: 44px; } :is(#site, #caisse):has(> .familles:not([hidden])):not(.grand) .coin.efface .sac { transform: translateY(-106px); } }
+/* en démo, les boutons prennent la couleur du restaurant */
+.is-marque [data-style]:is([data-style=controra], [data-style=ruzzola], [data-style=lume], [data-style=flipper]) { --bouton: var(--m-vif-rgb); --sur: 11 10 9; } .is-marque [data-style]:is([data-style=lido], [data-style=nebbia], [data-style=tovaglia]) { --bouton: var(--m-fonce-rgb); --sur: 255 255 255; }
+/* « Sur ma table » : dans la roue, sous le menu des familles, en face du sac ; dans une fiche, au bas de la photo */
+.ar { --ar-bg: rgb(var(--page) / .93); --ar-fg: rgb(var(--texte)); --ar-r: min(var(--rond), 20px); } #site > .ar { position: absolute; z-index: 3; left: 12px; top: calc(118px + env(safe-area-inset-top)); transition: opacity .2s, visibility .2s; } #site:is(.zoom, .atelier) > .ar { opacity: 0; visibility: hidden; }
+#detail .scene > .ar { position: absolute; z-index: 1; left: 12px; bottom: 12px; } #detail:is(.compose, .roule, .plein) .scene > .ar { visibility: hidden; }
+@media (min-aspect-ratio: 23/20) { #site > .ar { top: 78px; left: 24px; } }

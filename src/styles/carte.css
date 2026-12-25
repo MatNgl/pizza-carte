@@ -250,8 +250,8 @@ html:not(.is-wide) .menu__foot { padding: 14px 0 calc(18px + var(--safe-b)); }
 }
 
 /* ---------- les familles ---------- */
-.fams { position: fixed; inset: 0; z-index: 30; display: grid; grid-template-rows: auto minmax(0, 1fr); background: #3a110a; } .fams[hidden] { display: none; }
-.fams__top { display: flex; align-items: center; gap: 6px; min-height: calc(48px + var(--safe-t)); padding: var(--safe-t) clamp(16px, 4.6vw, 44px) 0; background: #F2E0C6; color: #3a110a; } .fams__title:focus-visible { outline: 0; }
+.fams { position: fixed; inset: 0; z-index: 30; display: grid; grid-template-rows: auto minmax(0, 1fr); background: var(--m-encre, #3a110a); } .fams[hidden] { display: none; }
+.fams__top { display: flex; align-items: center; gap: 6px; min-height: calc(48px + var(--safe-t)); padding: var(--safe-t) clamp(16px, 4.6vw, 44px) 0; background: #F2E0C6; color: var(--m-encre, #3a110a); } .fams__title:focus-visible { outline: 0; }
 .fams__list { display: flex; flex-direction: column; min-height: 0; overflow: hidden auto; }
 .fam { --d: clamp(190px, 54vw, 74vh); position: relative; flex: 1 1 0; min-height: 108px; overflow: hidden; display: flex; align-items: center; padding: 0 clamp(16px, 4.6vw, 88px); background: var(--bg); color: var(--fg); isolation: isolate; transition: flex-grow .52s cubic-bezier(.6,0,.2,1), min-height .52s cubic-bezier(.6,0,.2,1); }
 .fam__t { position: relative; z-index: 1; display: grid; gap: 6px; } .fam__name { font: 800 var(--fam, 48px)/.9 var(--display); font-stretch: 100%; letter-spacing: -.015em; } .fam__n { font-size: clamp(15px, 1.3vw, 20px); font-weight: 600; line-height: 1.2; }
@@ -268,4 +268,6 @@ html:not(.is-wide) .chips { padding: 0 var(--gut) 6px; touch-action: pan-x; } ht
 .card__mode { display: grid; } .card__all { min-height: 48px; border: 2px solid currentColor; text-align: center; font: 700 17px/1.1 var(--display); font-stretch: 84%; } .card.is-single { grid-template-columns: minmax(0, 1fr); } .card.is-single .step { display: none; }
 /* une boisson, de face : entière dans sa bande, à la place du centre des assiettes */
 .fam--face img { width: auto; height: 96%; aspect-ratio: 1; top: 2%; right: calc(var(--d) * .34); translate: 50% 0; }
-
+/* « Sur ma table », entre les couches et la famille */
+.tools .ar { --ar-bg: color-mix(in srgb, var(--panel) 82%, transparent); --ar-fg: var(--ink); --ar-r: 0; box-shadow: none; align-self: center; margin-inline: auto; font-size: 14px; }
+@media (max-width: 374px) { .tools .ar { padding: 0 9px; } .tools .ar b { display: none; } }

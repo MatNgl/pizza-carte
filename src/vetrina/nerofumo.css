@@ -60,3 +60,4 @@ html:not(.is-wide) .dish__rule { display: none; } html:not(.is-wide) .dish__pric
 /* le plat agrandi passe sous le nom et les boutons : un fond les garde lisibles */
 html:not(.is-wide) .brand::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -26px; background: linear-gradient(var(--ground) 40%, transparent); opacity: 0; transition: opacity .25s; pointer-events: none; } html:not(.is-wide).is-zoomed .brand::before { opacity: .94; }
 html:not(.is-wide) .tool { isolation: isolate; } html:not(.is-wide).is-zoomed .tool { color: var(--ink); } html:not(.is-wide).is-zoomed .tool::before { content: ''; position: absolute; z-index: -1; inset: 4px 0; border-radius: 20px; background: color-mix(in srgb, var(--ground) 92%, transparent); }
+.tools .ar { --ar-bg: rgb(11 10 9 / .72); color: var(--dim); font-size: 14px; } .tools .ar b { font-weight: 400; }

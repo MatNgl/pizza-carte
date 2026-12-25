@@ -62,6 +62,18 @@ Chaque pizza a une référence et cinq alternatives. Le visiteur en voit une, ti
 - Nouveau style « à la pelle » : une feuille CSS et quelques lignes dans `src/vetrina/` (modèle : `nerofumo.js`), une page HTML, une entrée dans `vite.config.js`, une bande dans `index.html`.
 - La scène accepte `change` (`drop`, `serve`, `swing`), `look` (lumière, ombre) et `props` (pelle, carton, table).
 
+## Au nom d'un restaurant
+
+`demo.html` met les onze styles au nom d'un vrai restaurant : nom, adresse, couleur, plats servis et prix. Rien n'est enregistré en ligne, tout est dans le lien (`?resto=Chez+Marco&couleur=17463a&prix=regina.12&sans=spritz`). Sans ces mots dans l'adresse, les styles restent ceux d'origine.
+
+- `src/commun/resto.js` lit l'adresse, décline la couleur (toujours lisible, quelle qu'elle soit) et la fait suivre de page en page.
+- `src/commun/carton.js` imprime le nom sur le couvercle du carton, dans les lettres du style.
+- La couleur habille les en-têtes, les boutons et les fonds. Les couleurs propres à chaque plat ne changent pas.
+
+## Sur ma table
+
+Sur téléphone, ce bouton pose le plat devant soi à taille réelle, avec l'appareil photo (`src/commun/table.js`). L'iPhone ouvre un `.usdz`, Android un `.glb`, tous deux dans `public/ar`. Après une mise à jour de la banque, les refaire : `scripts/ar.sh [id...]`. C'est le plat de la carte, pas la pizza que le client compose. Pour voir le bouton sur ordinateur : `?table=iphone`.
+
 ## La commande en ligne
 
 L'onglet « Commande » de l'accueil ouvre `commande.html#<style>`. La flèche et le nom du style ramènent à l'accueil. Même parcours dans les quatre styles (`src/commande/`).

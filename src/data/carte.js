@@ -4,6 +4,7 @@
 //   big : lignes des lettres géantes { wide, narrow } ; cold, dans la recette : pas de vapeur ; through : couleur de la lumière qui traverse une boisson ;
 //   face : montrée de face partout (public/img/face, faites par scripts/decors.sh), car vue de dessus on ne la reconnaît pas
 import { PIZZAS, produit } from './pizzas.js';
+import { servi } from '../commun/resto.js';
 
 export const FAMILIES = [
   { id: 'antipasti', name: 'Antipasti', one: 'entrée', many: 'entrées', hero: 'burrata', colors: { bg: '#1F5B45', ink: '#E6F2DC' },
@@ -46,8 +47,10 @@ export const FAMILIES = [
         big: { wide: ['COCA', 'COLA'], narrow: ['COCA', 'COLA'] },
         colors: { stage: '#EADBC6', panel: '#FBF4EA', ink: '#2B0A08', accent: '#C4141B' } }),
     ] },
-].filter((f) => f.items.length);
+].map((f) => { const items = f.items.filter((p) => servi(p.id)); return { ...f, items, hero: items.some((p) => p.id === f.hero) ? f.hero : items[0]?.id }; }).filter((f) => f.items.length); // en démo, le restaurant choisit ses plats
 
 export const ITEMS = FAMILIES.flatMap((f) => f.items);
 export const itemById = (id) => ITEMS.find((p) => p.id === id);
 export const familyOf = (item) => FAMILIES.find((f) => f.items.includes(item));
+/** le produit sur lequel un style s’ouvre : la Margherita, ou ce qui reste de plus proche si le restaurant ne la sert pas */
+export const PREMIER = itemById('margherita') ?? FAMILIES.find((f) => f.id === 'pizze')?.items[0] ?? ITEMS[0];

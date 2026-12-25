@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
-import { FAMILIES, familyOf, itemById } from '../data/carte.js';
+import { RESTAURANT } from '../data/pizzas.js';
+import { FAMILIES, familyOf, itemById, PREMIER } from '../data/carte.js';
 import { stillUrl } from '../data/files.js';
 import { versionOf } from '../data/versions.js';
 import { clamp, euros, h, lerp, priceOf } from './format.js';
@@ -29,7 +30,7 @@ function readHash() {
   return { id: itemById(id) ? id : null, mode: mode === 'emporter' ? 'box' : 'table' };
 }
 const first = readHash();
-const state = { id: first.id ?? 'margherita', mode: first.mode, exploded: false };
+const state = { id: first.id ?? PREMIER.id, mode: first.mode, exploded: false };
 let family = familyOf(itemById(state.id)); deck.items = family.items;
 const lastOf = new Map(); // dans chaque famille, le produit où l’on s’était arrêté
 const many = FAMILIES.length > 1;
@@ -55,7 +56,7 @@ const frontRoot = h('div', { class: 'fronts' }, front);
 
 const menu = createMenu({ onPick: pick, onFamily: (f) => enterFamily(f), reduced });
 const card = createCard({ onStep: step, onList: () => panel.snap('menu'), reduced });
-const families = createFamilies({ families: FAMILIES, brand: 'Brace Viva', onPick: (f, image) => enterFamily(f, { id: f.hero, under: true, image }), reduced });
+const families = createFamilies({ families: FAMILIES, brand: RESTAURANT.name, onPick: (f, image) => enterFamily(f, { id: f.hero, under: true, image }), reduced });
 const panel = createPanel({ root, card, menu, strip, brand, isWide, reduced,
   onPlace: (t) => followPanel(t),
   onAt: (at) => {
@@ -139,15 +140,15 @@ function followPanel(t) {
 /* ---------- peinture ---------- */
 function paintFront() {
   const p = itemById(state.id);
-  setTokens(front, p.id);
+  setTokens(front, p.id); tools.item(p);
   price.set(priceOf(p, state.mode));
 }
 function paintPage() {
   const p = itemById(state.id);
   for (const el of [menu.el, card.el, root]) setTokens(el, p.id);
-  if (choosing) return void (document.title = 'La carte | Brace Viva');
+  if (choosing) return void (document.title = `La carte | ${RESTAURANT.name}`);
   paintTheme();
-  document.title = `${p.name}, ${euros(priceOf(p, state.mode))} | Brace Viva`;
+  document.title = `${p.name}, ${euros(priceOf(p, state.mode))} | ${RESTAURANT.name}`;
 }
 /** la couleur qui touche le haut de l’écran déborde sous la barre d’état du téléphone.
     Safari iOS ignore un theme-color modifié sur place : on remplace le nœud, et le fond de page suit.
@@ -229,7 +230,7 @@ function openFamilies({ push = true } = {}) {
   if (!many || families.open) return;
   land(); choosing = true; families.show(push ? family : null); main.inert = menu.el.inert = true; stage?.pause();
   if (push) history.pushState(null, '', location.pathname + location.search);
-  document.title = 'La carte | Brace Viva'; paintTheme();
+  document.title = `La carte | ${RESTAURANT.name}`; paintTheme();
 }
 function pick(id, e) {
   const wasOpen = !isWide();

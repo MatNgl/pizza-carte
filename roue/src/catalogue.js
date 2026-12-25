@@ -2,7 +2,10 @@
 import './style.css';
 import './boutique.css';
 import { CARTE, FAMILLES } from './carte.js';
-import { creerFamilles } from './familles.js';
+import { creerFamilles, placeEnseigne } from './familles.js';
+import { ajuster, nomDe } from '../../src/commun/resto.js';
+import { surTable } from '../../src/commun/table.js';
+import '../../src/commun/table.css';
 import { STYLES } from './styles/index.js';
 import { prixEcrit, listeEcrite } from './texte.js';
 import { peindreHaut } from './haut.js';
@@ -21,6 +24,7 @@ const sommaire = $('#sommaire'), catalogue = $('#catalogue'), etal = $('.etal'),
 const image = (src, classe) => { const im = new Image(); im.alt = ''; im.className = classe; im.decoding = 'async'; im.draggable = false; im.src = src; return im; };
 const garnir = (plat, style, id) => { plat.replaceChildren(image(assiette(style, id), 'assiette'), image(`${IMG}ronde-${id}.webp`, 'pizza')); return plat; };
 let [grand, voisin] = scene.querySelectorAll('.plat'); // la photo de la pizza ouverte, et celle de sa voisine pendant un passage : elles servent quand la 3D n'est pas prête
+const table = surTable('../'); scene.append(table.el); // la 3D devant soi, au bas de la photo
 const nouveau = (nom, classe, texte = '') => { const e = document.createElement(nom); e.className = classe; e.textContent = texte; return e; };
 
 const peindreAccueil = creerSommaire(sommaire, { vignette: (s) => garnir(nouveau('div', 'plat'), s, s.vitrine), commander: (oui) => panier.regler(oui) });
@@ -38,7 +42,7 @@ const habillerCaisse = (id) => { caisse.dataset.style = style.id; teindre(caisse
 /* ---------- l'étal ---------- */
 let style = null, ouverte = null, dedans = false; // dedans : la vue détaillée a été ouverte depuis l'étal
 function etaler(s) {
-  style = s; catalogue.dataset.style = detail.dataset.style = s.id; teindre(catalogue, s, s.vitrine); $('.enseigne').textContent = s.nom;
+  style = s; catalogue.dataset.style = detail.dataset.style = s.id; teindre(catalogue, s, s.vitrine); $('.enseigne').textContent = nomDe(s.nom); ajuster($('.enseigne'), placeEnseigne);
   const article = (r) => {
     const a = nouveau('article', 'article'); a.dataset.id = r.id; teindre(a, s, r.id); const lien = nouveau('a', 'lien'); lien.href = `#${s.id}/${r.id}`; lien.setAttribute('aria-label', `${r.nom} : voir en grand`);
     const f = nouveau('div', 'fiche'); f.append(nouveau('h2', 'titre', r.nom), nouveau('p', 'cout chiffre', prixEcrit(r.prix)), nouveau('p', 'avec', listeEcrite(r)));
@@ -142,7 +146,7 @@ function arreter() { // plus rien ne roule : tout revient à sa place
 }
 function arriver() {
   arreter(); const r = recette(Math.round(roue.p)); if (grand.dataset.id !== r.id) { garnir(grand, style, r.id); grand.dataset.id = r.id; }
-  teindre(detail, style, r.id); habillerCaisse(r.id); peindreHaut(style.haut(r.id)); document.title = `${r.nom}, ${style.nom}`; vive = prete(r.id); detail.classList.toggle('vive', vive);
+  teindre(detail, style, r.id); habillerCaisse(r.id); peindreHaut(style.haut(r.id)); document.title = `${r.nom}, ${nomDe(style.nom)}`; vive = prete(r.id); detail.classList.toggle('vive', vive);
   if (vive) { dessiner(); approcher(); } else montrer(r, ++tour);
 }
 /** Une pizza plus loin, dans un sens ou dans l'autre. */
@@ -192,13 +196,13 @@ function egaliser(r) {
 }
 /** Toute la fiche passe à cette pizza. */
 function remplir(r) {
-  ecrireFiche(r); atelier.recevoir(r); atelier.activer(panier.actif); panier.brancher($('#detail .rangee'), r, () => depuisPlat(grand)(), composee); panier.repeindre($('#detail .rangee')); fiche.scrollTop = 0; for (const e of detail.querySelectorAll('.duo, .carte-libre')) e.inert = versQ > 0;
+  table.montrer(r.id, r.nom); ecrireFiche(r); atelier.recevoir(r); atelier.activer(panier.actif); panier.brancher($('#detail .rangee'), r, () => depuisPlat(grand)(), composee); panier.repeindre($('#detail .rangee')); fiche.scrollTop = 0; for (const e of detail.querySelectorAll('.duo, .carte-libre')) e.inert = versQ > 0;
 }
 
 async function ouvrir(id, depuis) {
   const moi = ++tour; const r = CARTE.find((x) => x.id === id); ouverte = id; vive = false; rabattre(); arreter(); roue.p = roue.cible = CARTE.indexOf(r); roue.v = 0;
   teindre(detail, style, id); garnir(grand, style, id); grand.dataset.id = id; remplir(r); habillerCaisse(id); caisse.classList.add('grand'); $('.coin').classList.remove('efface');
-  detail.hidden = false; ecrireFiche(r); detail.classList.remove('vive'); $('#detail .fiche').scrollTop = 0; catalogue.inert = true; egaliser(r); mesurer(); peindreHaut(style.haut(id)); document.title = `${r.nom}, ${style.nom}`;
+  detail.hidden = false; ecrireFiche(r); detail.classList.remove('vive'); $('#detail .fiche').scrollTop = 0; catalogue.inert = true; egaliser(r); mesurer(); peindreHaut(style.haut(id)); document.title = `${r.nom}, ${nomDe(style.nom)}`;
   let pose = Promise.resolve();
   if (!reduit) {
     const but = grand.getBoundingClientRect(); const d = depuis?.getBoundingClientRect();
@@ -226,7 +230,7 @@ async function montrer(r, moi, pose = Promise.resolve()) {
 }
 function fermer() {
   tour++; vive = false; arreter(); geste = null; doigts.clear(); rabattre(); const id = ouverte; ouverte = null; detail.hidden = true; catalogue.inert = false; dedans = false; caisse.classList.remove('grand');
-  if (style) { habillerCaisse(style.vitrine); peindreHaut(style.haut(style.vitrine)); document.title = style.nom; }
+  if (style) { habillerCaisse(style.vitrine); peindreHaut(style.haut(style.vitrine)); document.title = nomDe(style.nom); }
   const a = id && etal.querySelector(`[data-id=${id}]`); if (a) { a.scrollIntoView({ block: 'nearest' }); a.querySelector('a').focus({ preventScroll: true }); }
 }
 
@@ -302,7 +306,7 @@ async function router() {
   if (!voulu) { if (ouverte) fermer(); style = null; caisse.hidden = true; catalogue.hidden = true; sommaire.hidden = false; document.title = PAGE.titre; peindreHaut('#0b0a09'); accueillir(); return; }
   sommaire.hidden = true; catalogue.hidden = false; if (style !== voulu) { etaler(voulu); habillerCaisse(voulu.vitrine); }
   if (CARTE.some((r) => r.id === id)) return ouvrir(id, dedans ? etal.querySelector(`[data-id=${id}] .plat`) : null);
-  if (ouverte) fermer(); else { peindreHaut(voulu.haut(voulu.vitrine)); document.title = voulu.nom; }
+  if (ouverte) fermer(); else { peindreHaut(voulu.haut(voulu.vitrine)); document.title = nomDe(voulu.nom); }
 }
 let attente = 0; addEventListener('resize', () => { cancelAnimationFrame(attente); attente = requestAnimationFrame(() => { if (!ouverte) return; egaliser(CARTE.find((x) => x.id === ouverte)); mesurer(); dessiner(); }); });
 addEventListener('hashchange', router);

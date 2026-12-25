@@ -11,6 +11,10 @@ import { creerSommaire, teindre, PAGE } from './sommaire.js';
 import { creerPanier, RANGEE } from './panier.js';
 import { creerAtelier } from './atelier.js';
 import { tirer } from './versions.js';
+import { ajuster, nomDe } from '../../src/commun/resto.js';
+import { surTable } from '../../src/commun/table.js';
+import '../../src/commun/table.css';
+import { placeEnseigne } from './familles.js';
 
 const $ = (s) => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -22,6 +26,7 @@ tirer(params);
 
 const site = $('#site'), sommaire = $('#sommaire'), canvas = $('#ciel'), mer = $('#mer'), eclats = $('.eclats'), poignee = $('.poignee'), fixes = $('#fixes'), enseigne = $('.enseigne');
 const roue = creerRoue(0);
+const table = surTable('../'); let sur = null; site.append(table.el); // « Sur ma table », sous le menu des familles
 let style = null, texte = null, fond = null, extra = null, decor = null; // l'univers ouvert
 let moteur = null, creerFond = null, g = null;
 let maree = 0;       // 0 : le verre est sous l'écran ; 1 : en place (à l'ouverture seulement)
@@ -91,7 +96,7 @@ function peindre() {
   for (const k in style.teintes) site.style.setProperty(k, fondre(style.teintes[k](a.id), style.teintes[k](b.id), f));
   const plonge = Math.max(1 - maree, compo.z); mer.style.transform = maree >= 1 && !compo.z ? '' : `translateY(${(plonge * (g.H - g.horizon + 20)).toFixed(1)}px)`;
   texte.poser(entree ? 0 : p, leve); texte.reperer(entree ? 0 : p, doux(leve * 1.4 - 0.4));
-  const ici = CARTE[entree ? 0 : modulo(Math.round(p))]; peindreHaut(style.haut(ici.id)); if (secours) site.style.background = style.haut(ici.id); panier.brancher($('#mer .rangee'), ici, auCentre); perso.hidden = !panier.actif || !ici.supplements.length; familles.montrer(ici.famille);
+  const ici = CARTE[entree ? 0 : modulo(Math.round(p))]; peindreHaut(style.haut(ici.id)); if (secours) site.style.background = style.haut(ici.id); panier.brancher($('#mer .rangee'), ici, auCentre); perso.hidden = !panier.actif || !ici.supplements.length; familles.montrer(ici.famille); if (sur !== ici.id) { sur = ici.id; table.montrer(ici.id, ici.nom); }
 }
 
 /* ---------- horloge : elle s'arrête dès que rien ne bouge ---------- */
@@ -252,7 +257,7 @@ async function router() {
   panier.fermer(); atelier.fermer(); compo.z = compo.v = 0; ranger();
   if (!voulu) { style = null; pret = false; site.hidden = true; sommaire.hidden = false; document.title = PAGE.titre; peindreHaut('#0b0a09'); accueillir(); return; }
   pret = false; style = null; sommaire.hidden = true; site.hidden = false; document.body.classList.toggle('attend', true);
-  site.dataset.style = voulu.id; document.title = voulu.nom; enseigne.textContent = voulu.nom; peindreHaut(voulu.haut(CARTE[0].id));
+  site.dataset.style = voulu.id; document.title = enseigne.textContent = nomDe(voulu.nom); ajuster(enseigne, placeEnseigne); peindreHaut(voulu.haut(CARTE[0].id));
   site.style.background = voulu.haut(CARTE[0].id); mer.style.transform = 'translateY(200%)'; canvas.style.visibility = 'hidden';
   await Promise.all([document.fonts.load(voulu.police).catch(() => {}), document.fonts.ready.catch(() => {}), moteurPret]);
   if (moteur) await moteur.charger(CARTE[0]).catch(() => {});

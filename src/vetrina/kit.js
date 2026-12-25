@@ -4,9 +4,10 @@
 //   on('family')   on ouvre une autre famille : le style ne montre plus que ses produits
 //   on('choose')   l’écran des familles s’ouvre, ou se referme : `picked` sur un choix, sinon par le retour du téléphone
 //   on('mode'), on('layers'), on('ready')
-import { FAMILIES, familyOf, itemById } from '../data/carte.js';
+import { FAMILIES, familyOf, itemById, PREMIER } from '../data/carte.js';
 import { stillUrl } from '../data/files.js';
 import { versionOf } from '../data/versions.js';
+import { nomDe } from '../commun/resto.js';
 import { clamp, euros, h, priceOf } from '../ui/format.js';
 import { around, deck, loop } from '../ui/loop.js';
 import { hideScene, showScene, target } from '../ui/envol.js';
@@ -30,15 +31,15 @@ export function createKit({ name, stage: options }) {
     return { id: itemById(id) ? id : null, mode: mode === 'emporter' ? 'box' : 'table' };
   }
   const first = readHash();
-  const state = { id: first.id ?? 'margherita', mode: first.mode, exploded: false, shown: null };
+  const state = { id: first.id ?? PREMIER.id, mode: first.mode, exploded: false, shown: null };
   const pizza = () => itemById(state.id), boxed = () => state.mode === 'box' && !pizza().dish;
   let family = familyOf(pizza()), choosing = many && !first.id, asked = false;
   deck.items = family.items;
   const lastOf = new Map([[family, state.id]]); // dans chaque famille, le produit où l’on s’était arrêté
   function sync(push = false) {
-    if (choosing) { document.title = `La carte | ${name}`; return; }
+    if (choosing) { document.title = `La carte | ${nomDe(name)}`; return; }
     history[push ? 'pushState' : 'replaceState'](null, '', `#${state.id}${boxed() ? '/emporter' : ''}`);
-    document.title = `${pizza().name}, ${euros(priceOf(pizza(), state.mode))} | ${name}`;
+    document.title = `${pizza().name}, ${euros(priceOf(pizza(), state.mode))} | ${nomDe(name)}`;
   }
 
   /* ---------- structure ---------- */
