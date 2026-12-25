@@ -43,7 +43,7 @@ a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid 
 .prix { right: 0; height: 1em; bottom: var(--prix-bas); font-size: var(--prix); line-height: 1; font-variant-numeric: lining-nums; }
 .prix .ligne { right: -10px; padding: 0 10px; top: -.06em; height: 1.1em; line-height: 1.1; overflow: hidden; white-space: nowrap; }
 .repere { position: absolute; left: 0; right: 0; bottom: 0; height: 10px; display: flex; justify-content: center; align-items: center; gap: 9px; }
-.repere i { display: block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; transform: scale(calc(.44 + .56 * var(--ici))); }
+.repere i[hidden] { display: none !important; } .repere i { display: block; width: 9px; height: 9px; border-radius: 50%; background: currentColor; transform: scale(calc(.44 + .56 * var(--ici))); }
 .lecture { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #fixes { position: absolute; inset: 0; }
 #fixes img { position: absolute; transform: translate(-50%, -50%); }

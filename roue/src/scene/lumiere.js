@@ -37,10 +37,10 @@ export function creerLumiere(renderer, scene, { ombre }) {
   cle.shadow.bias = -0.0005; cle.shadow.normalBias = 0.006; cle.shadow.radius = 8; // un bord doux, au même coût
   const rebond = new THREE.DirectionalLight('#ffd9b4', 0.35);
   rebond.position.set(4, 3, 4);
-  scene.add(cle, cle.target, rebond);
+  scene.add(cle, cle.target, rebond); cle.shadow.camera.up.set(0, 0, -1); // la carte d'ombre s'aligne sur la rangée : sinon elle coupe l'ombre des voisines
   /** Zone couverte par l'ombre : ce que l'écran montre, rien de plus. */
   const couvrir = (demi) => {
-    const c = cle.shadow.camera; const h = 1.25;
+    const c = cle.shadow.camera; const h = 1.05 + 0.26 * demi;
     c.left = -demi; c.right = demi; c.top = h; c.bottom = -h; c.near = 4; c.far = 11;
     c.updateProjectionMatrix();
   };

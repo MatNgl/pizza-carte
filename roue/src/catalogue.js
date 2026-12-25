@@ -1,7 +1,8 @@
 // Le catalogue : les pizzas figées, vues de haut, toutes au même format. En toucher une l'ouvre en grand, en 3D, à faire tourner.
 import './style.css';
 import './boutique.css';
-import { CARTE } from './carte.js';
+import { CARTE, FAMILLES } from './carte.js';
+import { creerFamilles } from './familles.js';
 import { STYLES } from './styles/index.js';
 import { prixEcrit, listeEcrite } from './texte.js';
 import { peindreHaut } from './haut.js';
@@ -38,13 +39,19 @@ const habillerCaisse = (id) => { caisse.dataset.style = style.id; teindre(caisse
 let style = null, ouverte = null, dedans = false; // dedans : la vue détaillée a été ouverte depuis l'étal
 function etaler(s) {
   style = s; catalogue.dataset.style = detail.dataset.style = s.id; teindre(catalogue, s, s.vitrine); $('.enseigne').textContent = s.nom;
-  etal.replaceChildren(...CARTE.map((r) => {
+  const article = (r) => {
     const a = nouveau('article', 'article'); a.dataset.id = r.id; teindre(a, s, r.id); const lien = nouveau('a', 'lien'); lien.href = `#${s.id}/${r.id}`; lien.setAttribute('aria-label', `${r.nom} : voir en grand`);
     const f = nouveau('div', 'fiche'); f.append(nouveau('h2', 'titre', r.nom), nouveau('p', 'cout chiffre', prixEcrit(r.prix)), nouveau('p', 'avec', listeEcrite(r)));
     const plat = garnir(nouveau('div', 'plat'), s, r.id), rangee = nouveau('div', 'rangee'); f.append(rangee); a.append(plat, f, lien); panier.brancher(rangee, r, depuisPlat(plat)); return a;
-  }));
-  catalogue.scrollTop = 0;
+  };
+  etal.replaceChildren(...FAMILLES.map((f) => { // un rayon par famille, son nom en tête
+    const g = nouveau('section', 'rayon'), grille = nouveau('div', 'grille'); g.dataset.famille = f.id; grille.append(...f.produits.map(article)); teindre(g, s, f.produits[0].id); if (FAMILLES.length > 1) g.append(nouveau('h2', 'titre enseigne-rayon', f.nom)); g.append(grille); return g; }));
+  catalogue.scrollTop = 0; situer();
 }
+const familles = creerFamilles((f) => { const g = etal.querySelector(`[data-famille=${f.id}]`); catalogue.scrollTo({ top: g === etal.firstChild ? 0 : g.offsetTop - familles.el.offsetHeight - familles.el.offsetTop + 2, behavior: reduit ? 'auto' : 'smooth' }); }); caisse.prepend(familles.el);
+/** La famille qu'on a sous les yeux : la dernière dont le nom est passé sous le menu. */
+function situer() { let ici = null; const y = catalogue.scrollTop + catalogue.clientHeight * 0.4; for (const g of etal.children) if (!ici || g.offsetTop <= y) ici = g; if (ici) familles.montrer(ici.dataset.famille); }
+catalogue.addEventListener('scroll', situer, { passive: true });
 let haut = 0; catalogue.addEventListener('scroll', () => { const y = Math.max(0, catalogue.scrollTop); if (Math.abs(y - haut) < 8 && y > 8) return; $('.coin').classList.toggle('efface', y > haut && y > 40 && !ouverte); haut = y; }, { passive: true });
 
 /* ---------- la vue détaillée ---------- */

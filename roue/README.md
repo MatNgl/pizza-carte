@@ -1,6 +1,6 @@
 # La roue
 
-Deux des trois collections de [pizza-carte](../README.md), reprise telle quelle de l'ancien projet `pizza-design` (commit `3945ac6`). La carte d'une pizzeria fictive, avec huit pizzas 3D faites dans Blender. Deux présentations, chacune en sept styles.
+Deux des trois collections de [pizza-carte](../README.md), reprise telle quelle de l'ancien projet `pizza-design` (commit `3945ac6`). La carte d'un restaurant italien fictif, en 3D. Deux présentations, chacune en sept styles.
 
 | Page | Lien | Ce qu'on y fait |
 |---|---|---|
@@ -25,16 +25,12 @@ Le nom du style marche aussi pour le catalogue, par exemple [catalogue.html#lido
 
 ## La carte
 
-| Pizza | Ingrédients | Prix |
-|---|---|---|
-| Margherita | sauce tomate, mozzarella fondue, basilic | 11,50 € |
-| Quattro Formaggi | crème, gorgonzola, chèvre, parmesan râpé | 15 € |
-| Regina | mozzarella, jambon cuit, champignons, olives noires | 14 € |
-| Parma | mozzarella, jambon de Parme, roquette, tomates cerises, copeaux de parmesan | 17,50 € |
-| Diavola | mozzarella, spianata, olives noires, piments entiers, basilic rôti | 14,50 € |
-| Ortolana | mozzarella, aubergines et courgettes grillées, poivrons, tomates cerises | 14 € |
-| Tartufo | crème, champignons, truffe noire, copeaux de parmesan | 18,50 € |
-| Tonno | mozzarella, thon, oignon rouge, olives noires, câpres | 14,50 € |
+Dix-sept produits en cinq familles : trois antipasti, deux pâtes, huit pizzas, deux desserts, deux boissons (`src/carte.js`). Les prix sont dans `src/commun/prix.js`, à la racine.
+
+- **Le menu des familles** (`src/familles.js`) est le même dans la roue et la vue de haut. Avec une seule famille, il disparaît : c'est alors une pizzeria.
+- **Un plat** est un seul modèle déjà dressé (`src/scene/plat.js`). Il roule comme une pizza, mais ne se compose pas.
+- **Une boisson** est montrée de face, sur un rond de la couleur du style (`rond`, dans chaque style). Elle tourne sur elle-même au lieu de rouler.
+- **Ajouter un plat** : le prendre dans la banque (`node outils/prendre.mjs ../pizza-carte/roue mon_plat`), l'ajouter à `PLATS` dans `src/carte.js` et à `PRIX`, lui donner ses couleurs dans les sept fichiers de `src/styles/`, puis faire ses images : `node roue/scripts/plats.cjs mon_plat`.
 
 ## Utilisation
 
@@ -79,7 +75,8 @@ Chaque envoi sur `main` publie le site sur GitHub Pages (`.github/workflows/page
 | Dossier ou fichier | Contenu |
 |---|---|
 | `src/roue.js` | le ressort et le geste : une seule valeur, `p`, pilote l'image, le texte et les couleurs |
-| `src/scene/` | le moteur three.js : pizzas, lumière fixe, fond |
+| `src/scene/` | le moteur three.js : pizzas, plats, lumière fixe, fond |
+| `src/familles.js` | le menu des familles |
 | `src/styles/` | les sept univers, un fichier chacun |
 | `src/style.css` | les lettres et le verre |
 | `src/carte.js` | l'ordre, les détails et la façon d'écrire les ingrédients ; la recette vient d'`aliments.json`, les prix de `src/commun/prix.js`, à la racine |
@@ -115,6 +112,7 @@ Ils demandent Playwright avec Chromium, et un serveur sur le port 5191 (voir plu
 | `node roue/scripts/plein.cjs lido` | la pizza en entier dans le catalogue : tirer la fiche, la remonter, toucher la pizza, changer de pizza dans cette vue |
 | `node roue/scripts/perso.cjs lido` | la pizza à la carte : retirer, ajouter, trois au maximum, prix, annuler, vraies photos au panier, rechargement, panne graphique |
 | `node roue/scripts/perso-roue.cjs lido` | la même chose dans la roue, à toutes les largeurs |
+| `node roue/scripts/familles.cjs lido` | le menu des familles, les plats et les boissons, dans la roue et la vue de haut, jusqu'à la commande |
 | `node roue/scripts/perte.cjs roue` | la carte graphique est réinitialisée et la mémoire vidée, comme sur iPhone : la photo prend le relais, la 3D revient, rien n'est noir (`roue` ou `catalogue`) |
 | `node roue/scripts/versions.cjs` | une version par visite, la même partout ; images et commande sur la référence |
 | `node roue/scripts/contraste.cjs lido 390x673` | contraste des lettres mesuré sur l'image rendue |

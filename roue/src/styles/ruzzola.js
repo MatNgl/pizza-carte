@@ -5,8 +5,17 @@ import { GESTES, fiche, scene } from './commun.js';
 const DUO = {
   margherita: ['#1B2BFF', '#E6FF3D'], quattro: ['#C72605', '#FFEAFB'], regina: ['#005C42', '#FFB4EC'], parma: ['#6A1BE0', '#86FFC0'], diavola: ['#0B0B12', '#FF8355'],
   ortolana: ['#0B6675', '#FFE14D'], tartufo: ['#5C2B12', '#FFC46B'], tonno: ['#BF1265', '#FFF27A'],
+  // plats, desserts et boissons
+  burrata: ['#00695C', '#D9FF8F'], tagliere: ['#8A1538', '#FFD9A0'], bruschette: ['#4F6B00', '#FFE56B'],
+  spaghetti: ['#C74300', '#FFF3A6'], lasagne: ['#A3170F', '#FFC9A8'], tiramisu: ['#5A3A8C', '#FFD6C2'],
+  panna_cotta: ['#C70047', '#FFE1EC'], spritz: ['#0057C2', '#FFB23E'], coca_cola: ['#B00016', '#FFF1DC'],
 };
-const SOMBRE = { margherita: '#0A1199', quattro: '#6E1002', regina: '#003826', parma: '#36088A', diavola: '#050509', ortolana: '#053A44', tartufo: '#341506', tonno: '#730640' };
+const SOMBRE = { margherita: '#0A1199', quattro: '#6E1002', regina: '#003826', parma: '#36088A', diavola: '#050509', ortolana: '#053A44', tartufo: '#341506', tonno: '#730640',
+  // plats, desserts et boissons
+  burrata: '#003A33', tagliere: '#4E0A1E', bruschette: '#2C3C00',
+  spaghetti: '#6E2300', lasagne: '#5E0A06', tiramisu: '#301C52',
+  panna_cotta: '#70002A', spritz: '#002F70', coca_cola: '#62000C',
+};
 const BRAS = [[1.14, 0.4], [1.24, 2.5], [1.34, 4.6], [1.45, 0.9], [1.56, 3.2], [1.68, 5.3], [1.8, 1.9], [1.14, 3.6], [1.34, 1.4], [1.56, 0.1], [1.8, 4.9]];
 const COTE = /* glsl */`
   // frontière franche, penchée comme les lettres, qui avance avec les pizzas
@@ -20,6 +29,7 @@ export default {
   lumiere: { env: 0.66, cle: 2.7, teinte: '#fffaf2', rebond: 0.35 },
   lettres: { nom: ['roule'], ing: [GESTES.monte, 0.06, 0.94, 0.45], prix: [GESTES.monte, 0.12, 1, 0.5] },
   composer(W, H) { const o = fiche(scene(W, H), { nom: [92, 0.52], prix: [58, 1.15], etirement: 125, etroit: 75 }); return o; },
+  rond: (id) => DUO[id][1], // sous un verre, qui ne remplit pas le cercle
   tons: DUO,
   glsl: `${COTE}\nvec3 couleur(vec2 p){ vec3 c = partage(p, 0); return c * (1. - ombre(p, vec2(.05, .06), .95, 1.10) * .42); }`,
   COTE,

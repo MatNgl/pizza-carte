@@ -102,7 +102,8 @@ export function creerTexte(racine, style, { reduit }) {
   };
 
   const points = CARTE.map(() => { const e = document.createElement('i'); repere.append(e); return e; });
-  const reperer = (p, lever = 1) => points.forEach((e, i) => {
+  const reperer = (p, lever = 1) => points.forEach((e, i) => { // seulement la famille où l'on est
+    const ici = CARTE[modulo(Math.round(p))].famille === CARTE[i].famille; if (e.hidden === ici) e.hidden = !ici; if (!ici) return;
     let d = Math.abs((((p - i) % N) + N) % N); d = Math.min(d, N - d); const k = Math.max(0, 1 - d);
     e.style.setProperty('--ici', k.toFixed(3)); e.style.opacity = ((0.6 + 0.4 * k) * lever).toFixed(3);
   });

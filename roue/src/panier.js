@@ -54,8 +54,8 @@ export function creerPanier({ hote, reduit, changer, derriere = () => [] }) {
     const { actif, table, nom, adresse, commande } = etat, photos = Object.fromEntries(Object.entries(etat.photos).filter(([cle]) => commande?.lignes[cle])); try { localStorage.setItem(CLE, JSON.stringify({ actif, table, nom, adresse, commande, photos })); } catch { /* navigation privée */ } };
   const compte = (l = etat.lignes) => Object.values(l).reduce((a, n) => a + n, 0);
   const sousTotal = (l, mode) => Object.entries(l).reduce((a, [cle, n]) => a + prixDe(cle, mode) * n, 0);
-  const imageDe = (cle) => etat.photos[cle] ?? lire(cle).r.image ?? `${IMG}ronde-${lire(cle).r.id}.webp`; // la vraie photo d'une pizza composée
-  const melange = (l) => Object.keys(l).some((cle) => lire(cle).r.image); // autre chose que des pizzas : on parle alors de la commande
+  const imageDe = (cle) => etat.photos[cle] ?? `${IMG}ronde-${lire(cle).r.id}.webp`; // la vraie photo d'une pizza composée
+  const melange = (l) => Object.keys(l).some((cle) => lire(cle).r.plat); // autre chose que des pizzas : on parle alors de la commande
   const pluriel = (l) => (compte(l) > 1 && !melange(l) ? 's' : '');
 
   const page = el('section.defile'), comptoir = el('aside', { id: 'comptoir', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'titre-comptoir', hidden: true }, el('div.voile', { onclick: () => fermer() }), page);
@@ -100,7 +100,7 @@ export function creerPanier({ hote, reduit, changer, derriere = () => [] }) {
 
   function dessinerPanier(garderSur = null) {
     vue = 'panier'; const haut = page.scrollTop; clearInterval(minuterie);
-    if (!compte()) { page.replaceChildren(entete('Panier'), el('p.rien', {}, 'Votre panier est vide.'), el('button.bouton.large', { type: 'button', onclick: fermer }, 'Choisir une pizza')); if (garderSur) page.querySelector('.bouton').focus(); return; }
+    if (!compte()) { page.replaceChildren(entete('Panier'), el('p.rien', {}, 'Votre panier est vide.'), el('button.bouton.large', { type: 'button', onclick: fermer }, 'Voir la carte')); if (garderSur) page.querySelector('.bouton').focus(); return; }
     const M = MODES[etat.mode];
     const champ = (cle) => { const { texte, plus, propre } = CHAMPS[cle], id = `champ-${cle}`;
       return el('div.champ', {}, el('label', { for: id }, texte), el('input', { id, name: cle, value: etat[cle], required: true, oninput: (e) => { const v = propre(e.target.value); if (v !== e.target.value) e.target.value = v; etat[cle] = v; e.target.removeAttribute('aria-invalid'); page.querySelector('.erreur').textContent = ''; garder(); }, ...plus })); };

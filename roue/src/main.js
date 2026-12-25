@@ -1,5 +1,6 @@
 import './style.css';
-import { CARTE, N, modulo } from './carte.js';
+import { CARTE, FAMILLES, N, modulo } from './carte.js';
+import { creerFamilles } from './familles.js';
 import { STYLES } from './styles/index.js';
 import { doux, entiere, estLarge, rangee } from './styles/commun.js';
 import { creerRoue } from './roue.js';
@@ -32,7 +33,7 @@ let secours = false, pannes = 0; // après trois pannes, on n'insiste plus.  car
 /* ---------- mesures ---------- */
 function mesurer() {
   const W = innerWidth, H = document.documentElement.clientHeight;
-  rangee.haut = !panier.actif ? 0 : estLarge(W, H) ? RANGEE.large : RANGEE.haute;
+  rangee.haut = !panier.actif ? 0 : estLarge(W, H) || H < 620 ? RANGEE.large : RANGEE.haute;
   const place = mer.style.transform; mer.style.transform = 'none'; if (texte) texte.degager(0); g = style.composer(W, H); g.pas ??= 2.1 * g.rayon; // écart entre deux centres, en px
   const s = document.documentElement.style; const px = (k, v) => s.setProperty(k, `${v}px`);
   px('--horizon', g.horizon); px('--marge', g.marge); px('--haut', g.haut); px('--bas', g.bas);
@@ -66,17 +67,17 @@ function cadrer() {
 /* ---------- une image ---------- */
 let derniers = [];
 function peindre() {
-  if (!style || !g) return;
+  if (!style || !g) return; if (roue.cible) entree = false; // on est parti ailleurs avant la fin de l'arrivée
   const { p } = roue; const k0 = Math.floor(p + 1e-6); const f = Math.max(0, p - k0);
   const A = CARTE[modulo(k0)], B = CARTE[modulo(k0 + 1)];
   const vus = []; const pasR = g.pas / g.rayon; const portee = Math.max(g.cx, g.W - g.cx) / g.rayon + 1.15;
   for (let k = Math.ceil(p - portee / pasR); k <= p + portee / pasR; k++) {
     if (entree && k !== 0) continue;
     const r = CARTE[modulo(k)]; const x = (k - p) * pasR; // en rayons
-    vus.push({ id: r.id, k, x, dx: x * g.rayon, angle: r.angle * rad - x, loin: Math.abs(k - p) }); // sans patinage : angle = distance / rayon
+    vus.push({ id: r.id, k, x, dx: x * g.rayon, angle: r.angle * rad - x, loin: Math.abs(k - p), couleur: style.rond(r.id) }); // sans patinage : angle = distance / rayon
   }
   let liste = vus;
-  if (reduit) { const n = Math.round(p); const r = CARTE[modulo(n)]; liste = [{ id: r.id, k: n, x: 0, dx: 0, angle: r.angle * rad, loin: 0 }]; }
+  if (reduit) { const n = Math.round(p); const r = CARTE[modulo(n)]; liste = [{ id: r.id, k: n, x: 0, dx: 0, angle: r.angle * rad, loin: 0, couleur: style.rond(r.id) }]; }
   const proches = [...liste].sort((a, b) => a.loin - b.loin).slice(0, 3);
   derniers = liste;
   const nuit = style.penombre ?? 0.1; for (const v of liste) v.jour = 1 - nuit * doux(v.loin);
@@ -90,7 +91,7 @@ function peindre() {
   for (const k in style.teintes) site.style.setProperty(k, fondre(style.teintes[k](a.id), style.teintes[k](b.id), f));
   const plonge = Math.max(1 - maree, compo.z); mer.style.transform = maree >= 1 && !compo.z ? '' : `translateY(${(plonge * (g.H - g.horizon + 20)).toFixed(1)}px)`;
   texte.poser(entree ? 0 : p, leve); texte.reperer(entree ? 0 : p, doux(leve * 1.4 - 0.4));
-  const ici = CARTE[entree ? 0 : modulo(Math.round(p))]; peindreHaut(style.haut(ici.id)); if (secours) site.style.background = style.haut(ici.id); panier.brancher($('#mer .rangee'), ici, auCentre); perso.hidden = !panier.actif || !ici.supplements.length;
+  const ici = CARTE[entree ? 0 : modulo(Math.round(p))]; peindreHaut(style.haut(ici.id)); if (secours) site.style.background = style.haut(ici.id); panier.brancher($('#mer .rangee'), ici, auCentre); perso.hidden = !panier.actif || !ici.supplements.length; familles.montrer(ici.famille);
 }
 
 /* ---------- horloge : elle s'arrête dès que rien ne bouge ---------- */
@@ -211,6 +212,12 @@ const lacher = (e) => {
   reveiller(); approcher();
 };
 addEventListener('pointerup', lacher); addEventListener('pointercancel', lacher);
+/** Va au premier produit d'une famille : la roue saute au plus près, puis il arrive en roulant, du côté où il est. */
+const familles = creerFamilles(async (f) => {
+  if (!pret || !style || compo.cible || roue.tenue || CARTE[modulo(roue.cible)].famille === f.id) return; const k = CARTE.indexOf(f.produits[0]), d = modulo(k - roue.cible), sens = d <= N / 2 ? 1 : -1, but = roue.cible + (sens > 0 ? d : d - N); entree = false; const moi = ++saut;
+  if (moteur && !secours) { try { await moteur.charger(CARTE[k]); } catch { return; } if (moi !== saut || !style) return; }
+  if (reduit) { roue.p = roue.cible = but; } else { roue.p = avantP = but - sens; vp = 0; roue.cible = but; } reveiller(); if (essai) peindre(); approcher();
+}); let saut = 0; site.append(familles.el);
 const pas = (n) => { if (!pret || !style || compo.cible || roue.tenue || !disponible(roue.cible + n)) return; entree = false; roue.pas(n); reveiller(); approcher(); };
 const agrandir = (oui) => { if (!pret || !style || !g.plein) return; zoom.cible = oui ? 1 : 0; poignee.setAttribute('aria-expanded', !oui); reveiller(); };
 /** Quelle pizza est sous le doigt ? */
@@ -280,7 +287,7 @@ const montrerImages = () => {
 };
 
 /* ---------- ce qui reste en mémoire : la pizza courante et ses voisines ---------- */
-const PORTEE = tactile ? 2 : N; // sur téléphone, deux de chaque côté ; sur ordinateur, toutes
+const PORTEE = tactile ? 2 : Math.min(4, N); // sur téléphone, deux de chaque côté ; sur ordinateur, quatre
 const ecart = (i) => { const d = modulo(i - roue.cible); return Math.min(d, N - d); };
 let charge = false, encore = false;
 /** Charge les voisines, la plus proche d'abord, puis rend la mémoire des plus lointaines. */

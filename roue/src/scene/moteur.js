@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { creerModeles } from './modeles.js';
 import { creerLumiere } from './lumiere.js';
 import { creerPizza } from './pizza.js';
+import { creerPlat } from './plat.js';
 
 const CHAMP = 20; // degrés
 const NEUTRE = { env: 0.62, cle: 2.7, teinte: '#fff4e4', rebond: 0.35 }; // la lumière sans style, celle du catalogue
@@ -48,7 +49,7 @@ export function creerMoteur(canvas, { transparent = false, ombre = 2048, plafond
     if (!pizzas.has(recette.id)) {
       const moi = epoque, encore = () => { if (moi !== epoque) throw new Error('carte graphique réinitialisée'); };
       const p = Promise.race([rupture, (async () => {
-        const p = await creerPizza(modeles, recette, preparer).catch((e) => { // une alternative illisible ne doit pas priver de pizza : on revient à la référence
+        const p = recette.plat ? await creerPlat(modeles, recette) : await creerPizza(modeles, recette, preparer).catch((e) => { // une alternative illisible ne doit pas priver de pizza : on revient à la référence
           if (!recette.version || recette.version === recette.pose) throw e; recette.version = recette.pose; return creerPizza(modeles, recette, preparer);
         });
         encore(); p.groupe.visible = false; scene.add(p.groupe); await preparer(p.groupe);
@@ -67,12 +68,12 @@ export function creerMoteur(canvas, { transparent = false, ombre = 2048, plafond
     if (n) modeles.trier(new Set([...pretes.values()].flatMap((p) => p.cles)));
   };
 
-  let L = 1, H = 1;
+  let L = 1, H = 1, penchee = INCLINAISON;
   const taille = (l, h, dpr) => { L = l; H = h; renderer.setPixelRatio(dpr); renderer.setSize(l, h, false); };
 
-  /** vue : { rayon, cx, cy } en px CSS. visibles : [{ id, x (en rayons), angle }]. */
+  /** vue : { rayon, cx, cy } en px CSS. visibles : [{ id, x (en rayons), angle, couleur (du rond sous un verre) }]. */
   const cadrer = ({ rayon, cx, cy, pente = INCLINAISON }) => {
-    const d = H / 2 / (Math.tan(CHAMP * Math.PI / 360) * rayon);
+    penchee = pente; const d = H / 2 / (Math.tan(CHAMP * Math.PI / 360) * rayon);
     camera.position.set(0, d * Math.cos(pente), d * Math.sin(pente));
     camera.up.set(0, Math.sin(pente), -Math.cos(pente)); camera.lookAt(0, 0, 0);
     camera.near = d - 2.5; camera.far = d + 2.5; camera.aspect = L / H;
@@ -85,7 +86,7 @@ export function creerMoteur(canvas, { transparent = false, ombre = 2048, plafond
     for (const p of pretes.values()) p.groupe.visible = false;
     for (const v of visibles) {
       const p = pretes.get(v.id); if (!p) continue;
-      p.groupe.visible = true; p.groupe.position.set(v.x, 0, 0); p.groupe.rotation.y = v.angle; p.jour.value = v.jour ?? 1;
+      p.groupe.visible = true; if (p.placer) { p.placer(v, penchee); continue; } p.groupe.position.set(v.x, 0, 0); p.groupe.rotation.y = v.angle; p.jour.value = v.jour ?? 1;
     }
     renderer.info.reset();
     renderer.render(scene, camera);

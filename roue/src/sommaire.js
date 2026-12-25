@@ -1,12 +1,10 @@
 // L'accueil, commun aux deux pages : les trois collections du projet, « Carte » ou « Commande », puis les sept styles qu'on fait défiler.
 import { STYLES } from './styles/index.js';
 import { fondre } from './couleur.js';
-import { N } from './carte.js';
 
-const NOMBRE = { 5: 'Cinq', 6: 'Six', 7: 'Sept', 8: 'Huit', 9: 'Neuf', 10: 'Dix' };
 const PAGES = [
-  { id: 'roue', fichier: './', nom: 'La roue', titre: `${NOMBRE[N] ?? N} pizzas, sept styles` },
-  { id: 'catalogue', fichier: './catalogue.html', nom: 'Vue de haut', titre: `${NOMBRE[N] ?? N} pizzas vues de haut, sept styles` },
+  { id: 'roue', fichier: './', nom: 'La roue', titre: 'La roue, sept styles' },
+  { id: 'catalogue', fichier: './catalogue.html', nom: 'Vue de haut', titre: 'La carte vue de haut, sept styles' },
 ];
 export const PAGE = PAGES.find((p) => p.id === (document.documentElement.dataset.page ?? 'roue'));
 export const IMG = `${import.meta.env.BASE_URL}img/`;

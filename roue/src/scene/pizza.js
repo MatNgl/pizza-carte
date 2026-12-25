@@ -20,7 +20,7 @@ const DIFFUSION = /* glsl */`#include <lights_fragment_begin>
 }
 #endif`;
 
-function matiere(source, nom, contact, jour) {
+export function matiere(source, nom, contact, jour) {
   const m = source.clone();
   const [chair, teinte] = CHAIR[nom] ?? [0.2, '#ffe0c0'];
   m.onBeforeCompile = (s) => {

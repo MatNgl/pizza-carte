@@ -9,11 +9,15 @@ const { chromium } = require('playwright');
       const c = __carte; const f = []; for (let i = 0; i < 90; i++) c.avancer(1 / 60); if (c.etat.leve !== 1) f.push('texte pas en place'); const W = innerWidth, H = innerHeight;
       const encre = (s) => { const R = [...document.querySelectorAll(s)]; let q = [1e9, 1e9, -1e9, -1e9]; for (const e of R) { const b = e.getBoundingClientRect(); const c = parseFloat(getComputedStyle(e).fontSize); const m = (b.top + b.bottom) / 2; q = [Math.min(q[0], b.left), Math.min(q[1], m - c * 0.42), Math.max(q[2], b.right), Math.max(q[3], m + c * 0.44)]; } return q; };
       for (let k = 0; k < c.CARTE.length; k++) {
-        c.roue.p = c.roue.cible = k; c.peindre(); const z = { nom: encre('.noms .la span:not(.mot)'), ing: encre('.garnitures .la span:not(.mot)'), prix: encre('.prix .la span:not(.mot)'), repere: (() => { const b = [...document.querySelectorAll('.repere i')].map((e) => e.getBoundingClientRect()); return [b[0].left, Math.min(...b.map((x) => x.top)), b[b.length - 1].right, Math.max(...b.map((x) => x.bottom))]; })() };
+        c.roue.p = c.roue.cible = k; c.peindre(); const z = { nom: encre('.noms .la span:not(.mot)'), ing: encre('.garnitures .la span:not(.mot)'), prix: encre('.prix .la span:not(.mot)'), repere: (() => { const b = [...document.querySelectorAll('.repere i')].map((e) => e.getBoundingClientRect()).filter((x) => x.width); if (!b.length) return null; /* masqué sur les petits écrans */ return [b[0].left, Math.min(...b.map((x) => x.top)), b[b.length - 1].right, Math.max(...b.map((x) => x.bottom))]; })() };
+        if (!z.repere) delete z.repere;
         const mer = document.querySelector('.verre').getBoundingClientRect(); const nom = c.CARTE[k].nom;
         for (const n in z) { const [a, t, d, u] = z[n]; if (a < 6 || d > W - 6 || t < mer.top + 2 || u > H - 4) f.push(`${nom} ${n} sort ${z[n].map(Math.round)}`); }
-        const L = Object.keys(z); for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) { const A = z[L[i]], B = z[L[j]]; if (Math.min(A[2], B[2]) - Math.max(A[0], B[0]) > 0 && Math.min(A[3], B[3]) - Math.max(A[1], B[1]) > 0) f.push(`${nom} ${L[i]}/${L[j]} ${Math.round(Math.min(A[3], B[3]) - Math.max(A[1], B[1]))}px`); }
+        const L = Object.keys(z); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const A = z[L[i]], B = z[L[j]]; if (Math.min(A[2], B[2]) - Math.max(A[0], B[0]) > 0 && Math.min(A[3], B[3]) - Math.max(A[1], B[1]) > 0) f.push(`${nom} ${L[i]}/${L[j]} ${Math.round(Math.min(A[3], B[3]) - Math.max(A[1], B[1]))}px`); }
       }
+      { // le menu des familles ne cache ni la flèche, ni le nom du style, ni l'interrupteur, et tient à l'écran
+        const B = (q) => document.querySelector(q)?.getBoundingClientRect(), m = B('.familles'); if (m.left < 0 || m.right > W) f.push('menu hors de l’écran'); if (document.querySelector('.familles').scrollWidth > m.width + 1) f.push('menu coupé');
+        for (const q of ['.coin .retour', '.enseigne', '.bascule']) { const x = B(q); if (x?.width && Math.min(x.right, m.right) - Math.max(x.left, m.left) > 1 && Math.min(x.bottom, m.bottom) - Math.max(x.top, m.top) > 1) f.push(`menu sur ${q}`); } }
       if (c.g.plein) { // vue entière : la fiche ne montre plus que le nom, entier, sous la pizza
         c.zoom.z = c.zoom.cible = 1; c.cadrer(); const g = c.g;
         for (let k = 0; k < c.CARTE.length; k++) { c.roue.p = c.roue.cible = k; c.peindre(); const [a, t, d, u] = encre('.noms .la span:not(.mot)'); const nom = c.CARTE[k].nom;

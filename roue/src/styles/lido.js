@@ -4,8 +4,17 @@ const TOILE = { // rayure, blanc, autour
   margherita: ['#E5352B', '#FFF8EC', '#7FD0E6'], quattro: ['#F7B500', '#FFF9E6', '#F27D8C'], regina: ['#EF5A9A', '#FFF6F2', '#FFCB3D'],
   parma: ['#1C8C62', '#FBFAEC', '#FFB9A0'], diavola: ['#1F2F8F', '#FFF7EC', '#FF7A3C'],
   ortolana: ['#7A4BC2', '#FBF7FF', '#B7DE7A'], tartufo: ['#8A5A34', '#FFF6E8', '#E9C9A0'], tonno: ['#12A3B4', '#F6FFFD', '#FF9E8A'],
+  // plats, desserts et boissons
+  burrata: ['#2E9B6B', '#FBFFF4', '#F6C9D0'], tagliere: ['#A63A2B', '#FFF5E6', '#E8C98E'], bruschette: ['#6E9E2C', '#FCFBEA', '#FFC07A'],
+  spaghetti: ['#F2A30F', '#FFF8E2', '#F08A7A'], lasagne: ['#D5442F', '#FFF4E8', '#9FD3B6'], tiramisu: ['#9B6A4B', '#FFF7EE', '#F5C4BE'],
+  panna_cotta: ['#E04B77', '#FFF5F6', '#BDE3D8'], spritz: ['#0E7FB8', '#FFF8EC', '#FFB65C'], coca_cola: ['#D81E26', '#FFF8EE', '#F6D9A8'],
 };
-const ENCRE = { margherita: '#7A0F12', quattro: '#4A2000', regina: '#7A0F45', parma: '#063D2A', diavola: '#141C5C', ortolana: '#3B1A78', tartufo: '#47240C', tonno: '#064A57' };
+const ENCRE = { margherita: '#7A0F12', quattro: '#4A2000', regina: '#7A0F45', parma: '#063D2A', diavola: '#141C5C', ortolana: '#3B1A78', tartufo: '#47240C', tonno: '#064A57',
+  // plats, desserts et boissons
+  burrata: '#0D4A30', tagliere: '#5A150C', bruschette: '#2F4A0A',
+  spaghetti: '#5A2A00', lasagne: '#701608', tiramisu: '#4C2613',
+  panna_cotta: '#7A0E35', spritz: '#0A3A5C', coca_cola: '#6E0508',
+};
 
 export default {
   id: 'lido', vitrine: 'diavola', nom: 'Lido', police: '400 40px Shrikhand', haut: (id) => TOILE[id][2],
@@ -13,6 +22,7 @@ export default {
   lumiere: { env: 0.7, cle: 3.1, teinte: '#fffaf0', rebond: 0.5 },
   lettres: { nom: [GESTES.plie, 0, 0.9, 0.4], ing: [GESTES.monte, 0.08, 0.95, 0.45], prix: [GESTES.plie, 0.16, 1, 0.5] },
   composer(W, H) { const o = fiche(scene(W, H, { carte: true }), { nom: [72, 0.42], prix: [37, 0.8], prixL: 4.1, parNom: true }); return o; },
+  rond: (id) => TOILE[id][1], // sous un verre, qui ne remplit pas le cercle
   tons: TOILE,
   glsl: /* glsl */`vec3 couleur(vec2 p){
     vec3 c = fondu(p, 2); vec2 lum = normalize(vec2(-.72, -.69));

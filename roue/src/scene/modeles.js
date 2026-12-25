@@ -30,9 +30,9 @@ export function creerModeles(renderer, { plafond = 4096 } = {}) {
   };
 
   /** Un fichier KTX2 contient déjà ses versions réduites : pour une texture plus petite, on n'envoie pas les plus grandes. */
-  const alleger = (t) => {
+  const alleger = (t, max) => {
     if (!t.isCompressedTexture || t.userData.poids) return;
-    while (t.mipmaps.length > 1 && t.mipmaps[0].width > plafond) t.mipmaps.shift();
+    while (t.mipmaps.length > 1 && t.mipmaps[0].width > max) t.mipmaps.shift();
     const [{ width, height }] = t.mipmaps; t.image.width = width; t.image.height = height;
     t.userData.poids = t.mipmaps.reduce((a, m) => a + m.data.byteLength, 0);
     t.onUpdate = () => { for (const m of t.mipmaps) m.data = null; t.onUpdate = null; };
@@ -47,7 +47,7 @@ export function creerModeles(renderer, { plafond = 4096 } = {}) {
       if (!o.isMesh) return;
       const cle = o.name || o.parent.name;
       pieces.set(cle, { geometry: o.geometry, material: o.material, matrix: o.matrixWorld.clone() });
-      for (const t of cartes(o.material)) { t.anisotropy = finesse; alleger(t); }
+      for (const t of cartes(o.material)) { t.anisotropy = finesse; alleger(t, dossier === 'plats' && t === o.material.map ? plafond * 1.5 : plafond); } // un plat tient dans une seule image : on la garde plus fine
     });
     return pieces;
   });

@@ -10,6 +10,10 @@
   "salami": [
    1536,
    768
+  ],
+  "plats": [
+   1536,
+   768
   ]
  },
  "recettes": {
@@ -270,6 +274,287 @@
      "model": "caper"
     }
    ]
+  },
+  "burrata": {
+   "name": "Burrata e pomodorini",
+   "dish": "burrata",
+   "cold": true,
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Burrata des Pouilles",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Tomates cerises",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Basilic frais",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Huile d’olive vierge",
+     "model": null
+    },
+    {
+     "id": "i4",
+     "label": "Poivre noir",
+     "model": null
+    }
+   ]
+  },
+  "tagliere": {
+   "name": "Tagliere misto",
+   "dish": "tagliere",
+   "cold": true,
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Prosciutto di Parma",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Spianata piquante",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Gorgonzola",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Parmesan 24 mois",
+     "model": null
+    },
+    {
+     "id": "i4",
+     "label": "Bocconcini",
+     "model": null
+    },
+    {
+     "id": "i5",
+     "label": "Olives noires",
+     "model": null
+    },
+    {
+     "id": "i6",
+     "label": "Tomates cerises",
+     "model": null
+    },
+    {
+     "id": "i7",
+     "label": "Roquette",
+     "model": null
+    }
+   ]
+  },
+  "bruschette": {
+   "name": "Bruschette al pomodoro",
+   "dish": "bruschette",
+   "cold": true,
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Pain de campagne grillé",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Tomates fraîches",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Basilic frais",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Ail",
+     "model": null
+    },
+    {
+     "id": "i4",
+     "label": "Huile d’olive vierge",
+     "model": null
+    }
+   ]
+  },
+  "spaghetti": {
+   "name": "Spaghetti al pomodoro",
+   "dish": "spaghetti",
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Spaghetti de Gragnano",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Tomate San Marzano",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Basilic frais",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Parmesan 24 mois",
+     "model": null
+    }
+   ]
+  },
+  "lasagne": {
+   "name": "Lasagne al forno",
+   "dish": "lasagne",
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Ragù de bœuf",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Béchamel",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Tomate San Marzano",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Parmesan gratiné",
+     "model": null
+    }
+   ]
+  },
+  "tiramisu": {
+   "name": "Tiramisù",
+   "dish": "tiramisu",
+   "cold": true,
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Mascarpone",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Biscuits au café",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Œufs frais",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Cacao amer",
+     "model": null
+    }
+   ]
+  },
+  "panna_cotta": {
+   "name": "Panna cotta ai lamponi",
+   "dish": "panna_cotta",
+   "cold": true,
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Crème à la vanille",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Coulis de framboise",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Framboises",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Myrtilles",
+     "model": null
+    },
+    {
+     "id": "i4",
+     "label": "Fraise",
+     "model": null
+    },
+    {
+     "id": "i5",
+     "label": "Menthe fraîche",
+     "model": null
+    },
+    {
+     "id": "i6",
+     "label": "Sucre glace",
+     "model": null
+    }
+   ]
+  },
+  "spritz": {
+   "name": "Spritz",
+   "dish": "spritz",
+   "cold": true,
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Bitter à l’orange",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Prosecco",
+     "model": null
+    },
+    {
+     "id": "i2",
+     "label": "Eau gazeuse",
+     "model": null
+    },
+    {
+     "id": "i3",
+     "label": "Orange fraîche",
+     "model": null
+    },
+    {
+     "id": "i4",
+     "label": "Glaçons",
+     "model": null
+    }
+   ]
+  },
+  "coca_cola": {
+   "name": "Coca-Cola",
+   "dish": "coca_cola",
+   "cold": true,
+   "ing": [
+    {
+     "id": "i0",
+     "label": "Bouteille en verre 33 cl",
+     "model": null
+    },
+    {
+     "id": "i1",
+     "label": "Servi bien frais",
+     "model": null
+    }
+   ]
   }
  },
  "supplements": {
@@ -450,7 +735,7 @@
    }
   ]
  },
- "version": "2.11.0",
+ "version": "2.11.1",
  "prend": [
   "pizza:margherita",
   "pizza:quattro",
@@ -459,7 +744,16 @@
   "pizza:diavola",
   "pizza:ortolana",
   "pizza:tartufo",
-  "pizza:tonno"
+  "pizza:tonno",
+  "plat:burrata",
+  "plat:tagliere",
+  "plat:bruschette",
+  "plat:spaghetti",
+  "plat:lasagne",
+  "plat:tiramisu",
+  "plat:panna_cotta",
+  "plat:spritz",
+  "plat:coca_cola"
  ],
  "fichiers": {
   "models/layouts/margherita.json": "473fdf15",
@@ -675,7 +969,16 @@
   "models/perso/tonno_5.json": "ee115c2c",
   "textures/contact/perso/tonno_5.webp": "01d0c5b4",
   "models/perso/tonno_6.json": "ac358187",
-  "textures/contact/perso/tonno_6.webp": "f3966205"
+  "textures/contact/perso/tonno_6.webp": "f3966205",
+  "models/plats/burrata.glb": "108d0745",
+  "models/plats/tagliere.glb": "3845d406",
+  "models/plats/bruschette.glb": "1aee92b6",
+  "models/plats/spaghetti.glb": "bf82af38",
+  "models/plats/lasagne.glb": "cc2e801f",
+  "models/plats/tiramisu.glb": "b95cdcbb",
+  "models/plats/panna_cotta.glb": "11bc6d77",
+  "models/plats/spritz.glb": "0ed63ca5",
+  "models/plats/coca_cola.glb": "dd6279ce"
  },
  "sorties": {
   "models/layouts/margherita.json": "5e865810",
@@ -891,6 +1194,15 @@
   "models/perso/tonno_5.json": "ee115c2c",
   "contact/perso/tonno_5.webp": "01d0c5b4",
   "models/perso/tonno_6.json": "ac358187",
-  "contact/perso/tonno_6.webp": "f3966205"
+  "contact/perso/tonno_6.webp": "f3966205",
+  "models/plats/burrata.glb": "7aecd73d",
+  "models/plats/tagliere.glb": "a87586ad",
+  "models/plats/bruschette.glb": "7ac74341",
+  "models/plats/spaghetti.glb": "25a5ac9b",
+  "models/plats/lasagne.glb": "4e5b1d4e",
+  "models/plats/tiramisu.glb": "824a5910",
+  "models/plats/panna_cotta.glb": "421ce367",
+  "models/plats/spritz.glb": "e6a2a19c",
+  "models/plats/coca_cola.glb": "1ceea290"
  }
 }

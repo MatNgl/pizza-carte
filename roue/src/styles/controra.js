@@ -8,9 +8,18 @@ const CIEL = {
   diavola: ['#FF6A2B', '#E23A2A', '#A81E3C', '#6C1547', '#3E1247', '#220F3A', '#130B2A'],    // la nuit
   ortolana: ['#FDF8CF', '#F5E382', '#D8CE50', '#A3B344', '#6B9040', '#44682F', '#2B4A20'],   // le matin au potager
   tartufo: ['#FFF8E6', '#EBDCC4', '#CDB8A2', '#A69386', '#7C6D70', '#54495A', '#352F45'],    // la pleine lune
-  tonno: ['#FFF3E0', '#FFD9C2', '#F5B9B4', '#C79CC0', '#8C86C4', '#4F70B8', '#26559B'],      // le large, avant l'aube
+  tonno: ['#FFF3E0', '#FFD9C2', '#F5B9B4', '#C79CC0', '#8C86C4', '#4F70B8', '#26559B'],      // le large, avant l'aube,
+  // plats, desserts et boissons
+  burrata: ['#FBFFE8', '#E0F5C0', '#B3E0A0', '#7CC48C', '#439F7E', '#1E7469', '#124C4C'], tagliere: ['#FFF1D0', '#FBD6A0', '#EFAF78', '#DB8159', '#B5553F', '#84322F', '#571E25'], bruschette: ['#FFF6B8', '#F9DE7A', '#E9BC4E', '#C79A3A', '#93802F', '#5E6128', '#384020'],
+  spaghetti: ['#FFF3A8', '#FFDC5A', '#FFBC2E', '#FF9420', '#F26A22', '#CB4324', '#932A24'], lasagne: ['#FFE6C2', '#FFC593', '#F79A6B', '#DC6E52', '#A94B4C', '#6F3748', '#412842'], tiramisu: ['#FFF4E6', '#F9DCC8', '#EDBBA8', '#D39388', '#A96A6C', '#744651', '#462B3A'],
+  panna_cotta: ['#FFF0F4', '#FFD0DD', '#FFA3BF', '#F7709F', '#D94585', '#A5276E', '#6A1553'], spritz: ['#FFF0B0', '#FFD069', '#FFA63C', '#FF7B36', '#F4585A', '#B7487E', '#5A3C86'], coca_cola: ['#FFE9D6', '#FFBFA3', '#FF8A70', '#F0524C', '#C92A38', '#8E162C', '#540C22'],
 };
-const MER = { margherita: '#3A1C66', quattro: '#06357A', regina: '#55093C', parma: '#043343', diavola: '#0C0720', ortolana: '#1A3012', tartufo: '#1C1828', tonno: '#0C2B58' };
+const MER = { margherita: '#3A1C66', quattro: '#06357A', regina: '#55093C', parma: '#043343', diavola: '#0C0720', ortolana: '#1A3012', tartufo: '#1C1828', tonno: '#0C2B58',
+  // plats, desserts et boissons
+  burrata: '#0A3230', tagliere: '#35101A', bruschette: '#20280F',
+  spaghetti: '#4A1010', lasagne: '#28142A', tiramisu: '#2A1622',
+  panna_cotta: '#3C0A35', spritz: '#2A1E57', coca_cola: '#330614',
+};
 const TRAITS = Array.from({ length: 9 }, (_, i) => ({ y: 0.1 + 0.062 * i + 0.012 * ((i * 7) % 3), l: 0.62 * Math.exp(-i * 0.26) + 0.05, x: (((i * 0.618) % 1) - 0.5) * 0.36 }));
 
 export default {
@@ -19,6 +28,7 @@ export default {
   lumiere: { env: 0.62, cle: 2.7, teinte: '#fff4e4', rebond: 0.35 },
   lettres: { nom: [GESTES.sombre, 0, 0.88, 0.38], ing: [GESTES.sombre, 0.08, 0.95, 0.42], prix: [GESTES.sombre, 0.16, 1, 0.5] },
   composer(W, H) { const o = fiche(scene(W, H), { nom: [64, 0.5], prix: [46, 1], etirement: 150 }); o.eclat = o.mer * 0.24; return o; },
+  rond: (id) => CIEL[id][0], // sous un verre, qui ne remplit pas le cercle
   tons: CIEL,
   // des anneaux de couleur autour de chaque soleil ; quand deux soleils se croisent, leurs anneaux fusionnent
   glsl: /* glsl */`vec3 couleur(vec2 p){
