@@ -59,7 +59,7 @@ const families = createFamilies({ families: FAMILIES, brand: 'Brace Viva', onPic
 const panel = createPanel({ root, card, menu, strip, brand, isWide, reduced,
   onPlace: (t) => followPanel(t),
   onAt: (at) => {
-    paintTheme(); limitZoom();
+    paintTheme();
     if (at === 'menu') stage?.pause(); else stage?.resume(); // cachée, la 3D se repose
     if (at !== 'full') stage?.resetView?.();
     if (at === 'menu') menu.reveal(state.id, true);
@@ -124,7 +124,7 @@ function layout() {
   if (wide) { stage?.setInsets(geometry().insets); }
   else panel.settle();
   if (turned && wash.current) { wash.settle(); wash.set(itemById(state.id)); } else wash.refit();
-  paintTheme(); limitZoom();
+  paintTheme();
   sizeKey = keyOf();
 }
 
@@ -135,8 +135,6 @@ function followPanel(t) {
   const i = Object.fromEntries(Object.keys(a.insets).map((k) => [k, lerp(a.insets[k], b.insets[k], t)]));
   centre(i); stage?.setInsets(i);
 }
-/** dans le panneau normal, la pizza grossit moins ; en plein écran, librement */
-const limitZoom = () => stage?.setZoomLimit?.(isWide() || panel.at === 'full' ? 2.6 : 1.6);
 
 /* ---------- peinture ---------- */
 function paintFront() {
@@ -437,11 +435,11 @@ async function startStage() {
       if (!e?.code || e.code === 'webgl' || e.code === 'init') return goFlat();
       if (e.code === 'load' || e.code === 'context-lost') { opened(); land(); standIn = true; still3d(); }
     });
-    stage.on('zoom', (e) => { zoomed = !!e?.zoomed; });
+    stage.on('zoom', (e) => { zoomed = !!e?.zoomed; if (e?.zoom > 1.1 && !isWide() && panel.at === 'card') panel.snap('full'); }); // on zoome : la fiche s’efface et laisse l’écran à la pizza
     stage.on('restored', () => { standIn = false; still.hidden = true; });
     stage.on('phase', (e) => { if ((e?.phase ?? e?.name ?? e) === 'base') { opened(); if (vol) land(); else setTimeout(() => wash.thud(), 640); } });
     stage.on('settled', () => opened());
-    stage.setInsets(geometry().insets); limitZoom();
+    stage.setInsets(geometry().insets);
     await stage.ready;
     if (flat) return;
     loader?.progress(0.12);

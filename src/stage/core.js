@@ -106,7 +106,7 @@ class Core {
       doubleTap: (x, y) => {
         this.calm = 0; const { lens } = this.rig;
         if (lens.to.z > 1.08 || lens.to.z < 0.95) return this.resetView();
-        lens.zoomTo(2.1, x, y, this.reduced ? 1e3 : 8); this.#viewChanged();
+        lens.zoomTo(2.4, x, y, this.reduced ? 1e3 : 8); this.#viewChanged();
       },
       hover: (e) => { this.hoverAt = e ? { x: e.clientX, y: e.clientY } : null; this.hoverDirty = true; },
       parallax: (x, y) => { if (this.reduced) return; this.rig.drift.tx = x; this.rig.drift.ty = y; this.wake(); },
@@ -333,7 +333,7 @@ class Core {
     const f = solveFrame(this.rig.view, this.insets, this.#subject(this.mode, this.exploded), { pitch: goal.pitch + pitch, dist: goal.dist });
     return this.fitted = { goal, pitch, k: f.dist / goal.dist, ox: f.ox - goal.ox, oy: f.oy - goal.oy };
   }
-  /** Largest zoom allowed to the visitor (2.6 by default). Can be called at any time. */
+  /** Largest zoom allowed to the visitor (ZOOM_MAX by default). Can be called at any time. */
   setZoomLimit(max = ZOOM_MAX) {
     if (!Number.isFinite(+max)) return;
     this.rig.lens.setMax(+max); this.dirty = true; this.#viewChanged();

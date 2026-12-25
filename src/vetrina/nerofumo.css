@@ -57,3 +57,6 @@ html:not(.is-wide) .dish__rule { display: none; } html:not(.is-wide) .dish__pric
 .is-wide .chips { flex-wrap: nowrap; overflow: visible; width: max-content; }
 .fam--face .fam__pic { width: auto; height: 94%; aspect-ratio: 1; top: 3%; margin-top: 0; right: calc(var(--d) * .26); translate: 50% 0; -webkit-mask: none; mask: none; } .fam--face img { height: 100%; }
 @media (min-width: 640px) and (min-aspect-ratio: 1/1) { .fam--face .fam__pic { right: calc(6vw + var(--d) / 2); } }
+/* le plat agrandi passe sous le nom et les boutons : un fond les garde lisibles */
+html:not(.is-wide) .brand::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -26px; background: linear-gradient(var(--ground) 40%, transparent); opacity: 0; transition: opacity .25s; pointer-events: none; } html:not(.is-wide).is-zoomed .brand::before { opacity: .94; }
+html:not(.is-wide) .tool { isolation: isolate; } html:not(.is-wide).is-zoomed .tool { color: var(--ink); } html:not(.is-wide).is-zoomed .tool::before { content: ''; position: absolute; z-index: -1; inset: 4px 0; border-radius: 20px; background: color-mix(in srgb, var(--ground) 92%, transparent); }

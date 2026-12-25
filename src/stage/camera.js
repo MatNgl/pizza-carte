@@ -7,7 +7,7 @@ export const FOV = 27;
 const DEG = Math.PI / 180;
 export const PITCH_MIN = 9 * DEG; export const PITCH_MAX = 87 * DEG;
 export const FACE = 12 * DEG;
-export const ZOOM_MIN = 0.85; export const ZOOM_MAX = 2.6;
+export const ZOOM_MIN = 0.85; export const ZOOM_MAX = 3.4;
 
 const ring = (r, y, n = 20) => Array.from({ length: n }, (_, i) => [Math.cos((i / n) * TAU) * r, y, Math.sin((i / n) * TAU) * r]);
 
@@ -62,7 +62,7 @@ export function solveFrame(view, insets, what, at) {
   if (at) hi = Math.max(hi, at.dist);
   const m = measure(hi);
   return {
-    pitch, dist: hi, lookAt, height: m.y1 - m.y0,
+    pitch, dist: hi, lookAt, height: m.y1 - m.y0, width: m.x1 - m.x0,
     fw, fh, cx: L + fw / 2 - w / 2, cy: T + fh / 2 - h / 2, // the free area: size, centre from the screen's
     ox: L + fw / 2 - w / 2 - (m.x0 + m.x1) / 2,
     oy: T + fh / 2 - h / 2 + (m.y0 + m.y1) / 2,
@@ -87,10 +87,10 @@ class Lens {
     this.max = ZOOM_MAX;
     this.raw = null; // during a pinch: values before the rubber band
   }
-  /** Pan allowed at zoom z: the pizza's centre stays in the middle 40 % of the free area, and in its very centre up to 1.05. */
+  /** Pan allowed at zoom z: none up to 1.05, then the pizza's centre stays in the middle 40 % of the free area; closer, far enough to bring the crust well inside it. */
   limit(z) {
-    const { fw, fh } = this.rig.frame; const k = 0.2 * smooth(1.05, 1.5, z);
-    return [fw * k, fh * k];
+    const { fw, fh } = this.rig.frame; const { width = fw, height = fh } = this.rig.goal; const k = 0.2 * smooth(1.05, 1.5, z), near = smooth(1.2, 1.9, z);
+    return [Math.max(fw * k, near * ((width * z) / 2 - fw * 0.2)), Math.max(fh * k, near * ((height * z) / 2 - fh * 0.2))];
   }
   hold(x, y, z, soft) {
     const [lx, ly] = this.limit(z); const [ox, oy] = this.rig.shift(); const f = this.rig.frame;

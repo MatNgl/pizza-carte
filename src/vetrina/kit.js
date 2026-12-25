@@ -60,7 +60,7 @@ export function createKit({ name, stage: options }) {
   /* ---------- la scène ---------- */
   let vol = null; // l’image d’une famille, en route vers la place du plat
   function land() { if (!vol) return; vol.image.release(); vol = null; showScene(); }
-  let stage = null, stageOn = false, flat = false, standIn = false, booting = true, zoomMax = 1.6, late = 0;
+  let stage = null, stageOn = false, flat = false, standIn = false, booting = true, late = 0;
   function present() {
     clearTimeout(late);
     if (state.shown === state.id) return;
@@ -125,7 +125,8 @@ export function createKit({ name, stage: options }) {
         if (e.phase === 'served' || (e.phase === 'base' && e.mode === 'box')) present();
       });
       stage.on('settled', (e) => { if (e.id === state.id) { opened(); present(); } });
-      stage.setInsets(insets); stage.setZoomLimit(zoomMax);
+      stage.on('zoom', (e) => { root.classList.toggle('is-zoomed', e.zoomed); emit('zoom', e.zoom); });
+      stage.setInsets(insets);
       await stage.ready;
       if (flat) return;
       stageOn = true; if (choosing) stage.prepare(FAMILIES.map((f) => f.hero)); else show();
@@ -191,6 +192,5 @@ export function createKit({ name, stage: options }) {
     state, pizza, canvas, still, on, start, select, step, setMode, setExploded, setInsets, enter, choose,
     get family() { return family; }, get choosing() { return choosing; },
     get stage() { return stage; }, get flat() { return flat; },
-    setZoomLimit(z) { zoomMax = z; stage?.setZoomLimit(z); },
   };
 }

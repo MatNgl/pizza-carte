@@ -1,6 +1,7 @@
 // Pointer input. One finger or the mouse: turn (yaw free, pitch clamped, both with inertia).
 // Two fingers: zoom around the point between them, and pan. Double tap or double click:
-// zoom in there, or reset. Trackpad pinch and ctrl + wheel zoom too; a plain wheel is
+// zoom in there, or reset. The second finger may land beside the pizza, on the panel: it counts.
+// Trackpad pinch and ctrl + wheel zoom too; a plain wheel is
 // left to the page. The browser's own page zoom is kept away from the canvas.
 import { clamp } from './util.js';
 
@@ -37,6 +38,14 @@ export class Controls {
     }, active);
     on(canvas, 'gestureend', (e) => e.preventDefault(), active);
     on(canvas, 'touchmove', (e) => { if (e.cancelable) e.preventDefault(); }, active);
+    const beside = { capture: true, passive: true }; // a finger that is not on the canvas
+    on(window, 'pointerdown', (e) => {
+      if (e.pointerType !== 'touch' || e.target === canvas) return;
+      if (this.pointers.size === 1) this.down(e); else this.beside = { pointerId: e.pointerId, target: e.target, pointerType: 'touch', button: 0, clientX: e.clientX, clientY: e.clientY, timeStamp: e.timeStamp };
+    }, beside);
+    on(window, 'pointermove', (e) => { if (this.beside?.pointerId === e.pointerId) Object.assign(this.beside, { clientX: e.clientX, clientY: e.clientY, timeStamp: e.timeStamp }); }, beside);
+    for (const t of ['pointerup', 'pointercancel']) on(window, t, (e) => { if (e.isTrusted && this.beside?.pointerId === e.pointerId) this.beside = null; }, beside);
+    on(document, 'gesturestart', (e) => { if (this.pointers.size) e.preventDefault(); }, active); // Safari would zoom the whole page
     if (this.fine) on(window, 'pointermove', (e) => { if (e.pointerType === 'mouse') h.parallax((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); }, { passive: true });
   }
   at(p) { const r = this.canvas.getBoundingClientRect(); return [(p.clientX ?? p.x) - r.left, (p.clientY ?? p.y) - r.top]; }
@@ -51,6 +60,8 @@ export class Controls {
     this.dragging = true;
     if (this.pointers.size === 2) this.pinching = true;
     this.h.grab();
+    const other = e.target === this.canvas && this.pointers.size === 1 ? this.beside : null; // the first finger was beside: the page lets go of it, both now zoom
+    if (other) { this.beside = null; other.target.dispatchEvent(new PointerEvent('pointercancel', { pointerId: other.pointerId, isPrimary: true, bubbles: true })); this.down(other); }
     if (this.fine) this.canvas.style.cursor = 'grabbing';
   }
   move(e) {

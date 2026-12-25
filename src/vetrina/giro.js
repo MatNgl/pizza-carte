@@ -143,7 +143,6 @@ function turn(to, { silent = false } = {}) {
 function go(to) {
   to = clamp(to, 0, 2); const was = view; view = to;
   if (to !== was) { if (to === 2) kit.stage?.pause(); else kit.stage?.resume(); if (to !== 0) kit.stage?.resetView(); }
-  kit.setZoomLimit(isWide() || to === 0 ? 2.6 : 1.6);
   chevron.setAttribute('aria-label', ['Rouvrir la roue', `Voir les ${kit.family.many}`, 'Revenir au produit'][to]); chevron.setAttribute('aria-expanded', to === 2);
   items.forEach((it, i) => { it.el.tabIndex = (to || isWide()) && i < n() ? 0 : -1; });
   gsap.killTweensOf(s, 'p');
@@ -225,11 +224,12 @@ document.addEventListener('keydown', (e) => {
   if (d && n() > 1) { e.preventDefault(); turn(aim + d); }
 });
 
+kit.on('zoom', (z) => { if (z > 1.1 && !isWide() && view === 1) go(0); }); // on zoome : la roue s’efface et laisse l’écran au plat
+
 /* ---------- départ ---------- */
 function layout() {
   measure(); paint();
   if (g.wide) { kit.setInsets({ left: g.pw + 6, right: g.W * 0.03, top: g.top * 0.5, bottom: g.H * 0.09 }); kit.canvas.style.opacity = kit.still.style.opacity = ''; kit.canvas.style.visibility = ''; for (const el of [info, mode.el, tools.el, chevron, hub]) { el.style.opacity = ''; el.style.visibility = ''; } for (const el of [mode.el, tools.el]) { el.style.transform = ''; el.style.width = ''; } }
-  kit.setZoomLimit(g.wide || view === 0 ? 2.6 : 1.6);
 }
 (async () => {
   const fonts = Promise.all([document.fonts.load("400 30px 'Bagel Fat One'"), document.fonts.load("400 16px 'Figtree Variable'")]);

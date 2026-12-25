@@ -59,10 +59,10 @@ export async function startStyle({ name, tagline, stage, fonts = [], ground = nu
   const cardPart = { el: card, info };
   const panel = createPanel({ root, card: cardPart, menu, strip, brand, isWide, reduced, onPlace: follow,
     onAt: (at) => {
-      kit.setZoomLimit(isWide() || at === 'full' ? 2.6 : 1.6);
       if (at === 'menu') { kit.stage?.pause(); menu.reveal(); } else kit.stage?.resume();
       if (at !== 'full') kit.stage?.resetView();
     } });
+  kit.on('zoom', (z) => { if (z > 1.1 && !isWide() && panel.at === 'card') panel.snap('full'); }); // on zoome : la fiche s’efface et laisse l’écran au plat
   if (ground) document.body.prepend(ground); // sous l’image fixe comme sous la 3D
   const families = createFamilies({ families: FAMILIES, onPick: (f, image) => kit.enter(f, { id: f.hero, image }) });
   document.getElementById('app').replaceWith(h('main', {}, sheet, brand, strip, info, card, panel.grip), menuEl, families.el);
@@ -124,7 +124,7 @@ export async function startStyle({ name, tagline, stage, fonts = [], ground = nu
     const W = window.innerWidth, H = window.innerHeight, big = isWide();
     if (big !== was) { was = big; root.classList.toggle('is-wide', big); if (big) panel.leave(); }
     fit();
-    if (big) { geo = null; kit.setInsets(wide({ W, H, menu: menuEl, info, card, brand })); kit.setZoomLimit(2.6); }
+    if (big) { geo = null; kit.setInsets(wide({ W, H, menu: menuEl, info, card, brand })); }
     else {
       panel.measure();
       const top = brand.offsetHeight, at = (b, gap) => ({ top: top + 6, right: W * 0.02, bottom: b + gap, left: W * 0.02 });

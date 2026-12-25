@@ -217,7 +217,7 @@ async function ensureStage(landed) {
     stage.on('error', (e) => { if (!e?.code || e.code === 'webgl' || e.code === 'init') { flat = true; stage = null; } dialog.classList.remove('is-3d'); });
     stage.on('phase', (e) => { if (e.phase === 'base' && e.id === cur.id) dialog.classList.add('is-3d'); });
     stage.on('settled', (e) => { if (e.id === cur.id) dialog.classList.add('is-3d'); });
-    stage.setZoomLimit(2.2); stage.pause();
+    stage.pause();
   } catch { flat = true; }
 }
 function openProduct(id, key = null, image = null) {
@@ -231,7 +231,7 @@ function openProduct(id, key = null, image = null) {
   const own = removable(p), more = extras(p); pzOpen.hidden = !own.length; pzExtras.hidden = !more.length; // un plat ou une boisson se prend tel quel
   pzOwn.replaceChildren(...own.map((x) => option(x))); pzMore.replaceChildren(...more.map((x) => option(x, true)));
   compose(cur.without.size + cur.plus.size > 0, false); // une ligne déjà personnalisée se rouvre sur ses choix
-  paintProduct(); openLayer('product');
+  paintProduct(); openLayer('product'); fitName();
 }
 /* « Personnaliser » : la liste des ingrédients laisse la place à deux groupes de boutons. On touche, la pizza et le prix changent. */
 let composing = false;
@@ -248,7 +248,12 @@ function compose(on, back = true) {
   pzOpen.textContent = on ? 'Annuler' : 'Personnaliser'; pzOpen.setAttribute('aria-expanded', on);
   if (!on && back) { cur.without.clear(); cur.plus.clear(); changed(); } // « Annuler » revient à la pizza de la carte
   if (on) stage?.compose({ ready: true }); // places et ombres arrivent pendant qu’on lit
-  if (dialog.open) { sheet.scrollTop = 0; insets(); } paintProduct();
+  if (dialog.open) { sheet.scrollTop = 0; insets(); } paintProduct(); fitName();
+}
+/** Le nom et « Personnaliser » tiennent sur la même ligne, dans tous les styles : un nom long se fait plus petit. */
+function fitName() {
+  const s = pzName.style; s.fontSize = ''; const room = () => pzName.scrollWidth > pzName.clientWidth || pzName.offsetHeight > 2.3 * parseFloat(getComputedStyle(pzName).fontSize);
+  for (let size = parseFloat(getComputedStyle(pzName).fontSize); pzName.clientWidth && size > 19 && room();) s.fontSize = `${(size -= 1)}px`;
 }
 function paintProduct() {
   pzQty.set(cur.qty, 1); pzAdd.textContent = `${cur.key ? 'Mettre à jour' : 'Ajouter'} · ${euros(cur.qty * cart.unit(cur.id, [...cur.plus]))}`;
@@ -341,7 +346,7 @@ const skin = await shop.skin();
 await Promise.race([Promise.all(skin.fonts.map((f) => document.fonts.load(f))), new Promise((ok) => setTimeout(ok, 2000))]).catch(() => {});
 document.title = `Commander chez ${shop.name}`;
 document.getElementById('app').replaceWith(h('div', { class: 'app' }, top, menu, basket, bar), dialog);
-paint(); paintBasket(); apply(null); new ResizeObserver(insets).observe(sheet); addEventListener('resize', insets);
+paint(); paintBasket(); apply(null); new ResizeObserver(insets).observe(sheet); addEventListener('resize', () => { fitName(); insets(); });
 requestAnimationFrame(() => root.classList.add('is-on'));
 if (chips) { follow(); addEventListener('scroll', follow, { passive: true, capture: true }); addEventListener('resize', follow); }
 // au calme, la scène se prépare et les modèles se téléchargent : la première fiche s’ouvre sans attendre
