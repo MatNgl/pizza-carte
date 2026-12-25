@@ -5,16 +5,37 @@ import '@fontsource/bagel-fat-one/latin-400.css';
 import '@fontsource-variable/hanken-grotesk/wght.css';
 import './catalogue.css';
 
-const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)'), panel = document.querySelector('.bands');
+const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)');
+const collections = [...document.querySelectorAll('.tabs a')], tabs = [...document.querySelectorAll('.uses a')], panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
+
+// Sous les collections, deux usages : la carte au restaurant, et la commande en ligne. L’adresse retient lequel, et les autres collections s’ouvrent sur le même.
+function pick(i, { focus = false, write = true } = {}) {
+  if (panels[i].hidden) {
+    root.classList.remove('is-on');
+    panels.forEach((p, k) => { p.hidden = k !== i; });
+    document.querySelector('main').scrollTop = 0; panels[i].getBoundingClientRect(); // les pizzas repartent du bord, puis entrent
+    requestAnimationFrame(() => root.classList.add('is-on'));
+  }
+  tabs.forEach((t, k) => { t.setAttribute('aria-selected', k === i); t.tabIndex = k === i ? 0 : -1; });
+  for (const c of collections) c.hash = tabs[i].hash;
+  if (write) history.replaceState(null, '', tabs[i].hash);
+  if (focus) tabs[i].focus();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); pick(i); });
+  t.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); pick(1 - i, { focus: true }); } });
+});
+const fromHash = () => pick(location.hash === '#commande' ? 1 : 0, { write: false });
+fromHash(); addEventListener('hashchange', fromHash);
 
 // Le style choisi prend tout l’écran, puis sa page s’ouvre : on y entre plutôt qu’on n’y saute.
-panel.addEventListener('click', (e) => {
+for (const p of panels) p.addEventListener('click', (e) => {
   const a = e.target.closest('.band');
   if (!a || calm.matches || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   e.preventDefault();
-  a.classList.add('is-chosen'); panel.classList.add('is-leaving');
+  a.classList.add('is-chosen'); p.classList.add('is-leaving');
   setTimeout(() => { location.href = a.href; }, 560);
 });
 // retour arrière : la page peut revenir telle qu’on l’a laissée
-addEventListener('pageshow', () => { panel.classList.remove('is-leaving'); panel.querySelector('.is-chosen')?.classList.remove('is-chosen'); });
+addEventListener('pageshow', () => { for (const p of panels) { p.classList.remove('is-leaving'); p.querySelector('.is-chosen')?.classList.remove('is-chosen'); } });
 requestAnimationFrame(() => root.classList.add('is-on'));

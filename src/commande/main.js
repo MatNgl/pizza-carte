@@ -70,7 +70,7 @@ function follow() {
   for (const s of sections) s.chip.removeAttribute('aria-current');
   now.chip.setAttribute('aria-current', 'true'); chips?.scrollTo({ left: now.chip.offsetLeft - (chips.clientWidth - now.chip.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' });
 }
-const top = h('header', { class: 'top' }, h('nav', { class: 'top__nav', 'aria-label': 'Navigation' }, h('a', { class: 'top__back', href: './index.html' }, svg('M15 5l-7 7 7 7'), 'Styles'), h('a', { class: 'top__card', href: `./${shopId}.html` }, 'La carte')), h('h1', { class: 'top__name' }, shop.name, h('span', { class: 'vh' }, ', commande en ligne')), chips);
+const top = h('header', { class: 'top' }, h('nav', { class: 'top__nav', 'aria-label': 'Navigation' }, h('a', { class: 'top__back', href: './index.html#commande' }, svg('M15 5l-7 7 7 7'), 'Styles'), h('a', { class: 'top__card', href: `./${shopId}.html` }, 'La carte')), h('h1', { class: 'top__name' }, shop.name, h('span', { class: 'vh' }, ', commande en ligne')), chips);
 const menu = h('main', { class: 'menu' }, h('div', { class: 'service' }, seg.el, promise), ...sections.map((s) => s.el),
   h('p', { class: 'fine' }, 'Restaurant fictif, projet de démonstration. Aucune commande n’est envoyée.'));
 

@@ -1,15 +1,18 @@
 # Pizza Carte : la carte d'un restaurant en 3D
 
-Prototype pour montrer à des restaurateurs ce qu'on peut faire de leur carte : des plats modélisés dans Blender, onze styles rangés en deux collections, et la commande en ligne dans chacun. Les restaurants sont **fictifs**.
+Prototype pour montrer à des restaurateurs ce qu'on peut faire de leur carte : des plats modélisés dans Blender, onze styles présentés dans trois collections, et la commande en ligne dans chacun. Les restaurants sont **fictifs**.
 
 | Collection | L'idée | Styles | Dossier |
 |---|---|---|---|
 | **En scène** | Un plat à la fois, en grand | Brace Viva, Nerofumo, Corso, Giro | racine du projet, `src/` |
-| **La roue** | Les pizzas roulent d'un écran à l'autre, ou se parcourent vues de haut | Controra, Ruzzola, Lido, Lume, Nebbia, Tovaglia, Flipper | `roue/` ([son README](roue/README.md)) |
+| **La roue** | Les pizzas roulent d'un écran à l'autre | Controra, Ruzzola, Lido, Lume, Nebbia, Tovaglia, Flipper | `roue/index.html` ([README](roue/README.md)) |
+| **Vue de haut** | Les pizzas défilent, vues de haut | les sept mêmes | `roue/catalogue.html` |
+
+Sous chaque collection, l'accueil propose « Carte » (la carte au restaurant) ou « Commande » (la commande en ligne). Le choix passe d'une collection à l'autre par l'adresse : `#carte` ou `#commande`.
 
 **En commun** : les prix (`src/commun/prix.js`) et le panier (`src/commun/panier.js`). Un plat ajouté dans un style se retrouve dans les dix autres, au même prix.
 
-**Séparé** : chaque collection a son moteur 3D et ses modèles. La roue garde plusieurs pizzas en mémoire, donc un format plus léger (KTX2) ; En scène n'en montre qu'une, en webp. Une page ne charge jamais que son moteur.
+**Séparé** : En scène d'un côté, La roue et Vue de haut de l'autre, ont chacun leur moteur 3D et ses modèles. La roue garde plusieurs pizzas en mémoire, donc un format plus léger (KTX2) ; En scène n'en montre qu'une, en webp. Une page ne charge jamais que son moteur.
 
 **En ligne : https://matngl.github.io/pizza-carte/**
 
@@ -26,7 +29,7 @@ Chaque envoi sur `main` met le site en ligne (GitHub Actions).
 
 ## Modifier la carte
 
-Prix : `src/commun/prix.js`, pour les deux collections. Textes et couleurs d'En scène : `src/data/pizzas.js` et `src/data/carte.js` ; de La roue : `roue/src/carte.js`. La recette (nom, pâte, ingrédients) vient de la banque, par `aliments.json` : elle ne se corrige que là-bas.
+Prix : `src/commun/prix.js`, pour tout le site. Textes et couleurs d'En scène : `src/data/pizzas.js` et `src/data/carte.js` ; de La roue : `roue/src/carte.js`. La recette (nom, pâte, ingrédients) vient de la banque, par `aliments.json` : elle ne se corrige que là-bas.
 
 ## Les modèles 3D
 
@@ -46,7 +49,7 @@ Chaque pizza a une référence et cinq alternatives. Le visiteur en voit une, ti
 
 ## En scène
 
-`index.html` présente ses quatre styles, une bande chacun, et mène à La roue. Tous partagent les mêmes pizzas, la même scène 3D et la même carte (`src/data/pizzas.js`).
+`index.html` présente ses quatre styles, une bande chacun, et mène aux deux autres collections. Tous partagent les mêmes pizzas, la même scène 3D et la même carte (`src/data/pizzas.js`).
 
 | Style | Page | Ce qui le distingue |
 |---|---|---|
@@ -61,7 +64,7 @@ Chaque pizza a une référence et cinq alternatives. Le visiteur en voit une, ti
 
 ## La commande en ligne
 
-Le bouton « Commander », en haut de chaque style, ouvre `commande.html#<style>` ; « La carte » en revient. Même parcours dans les quatre styles (`src/commande/`).
+Le bouton « Commander », en haut de chaque style, ou l'onglet « Commande » de l'accueil, ouvre `commande.html#<style>` ; « La carte » en revient. Même parcours dans les quatre styles (`src/commande/`).
 
 - Toutes les familles de `src/data/carte.js` s'y trouvent, avec des onglets dans l'en-tête et un seul panier.
 - Carte, fiche en 3D (retirer un ingrédient l'enlève de la pizza), panier, livraison ou à emporter, coordonnées, confirmation.

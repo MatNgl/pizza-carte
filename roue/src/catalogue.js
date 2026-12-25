@@ -22,7 +22,11 @@ const garnir = (plat, style, id) => { plat.replaceChildren(image(assiette(style,
 let [grand, voisin] = scene.querySelectorAll('.plat'); // la photo de la pizza ouverte, et celle de sa voisine pendant un passage : elles servent quand la 3D n'est pas prête
 const nouveau = (nom, classe, texte = '') => { const e = document.createElement(nom); e.className = classe; e.textContent = texte; return e; };
 
-creerSommaire(sommaire, (s) => garnir(nouveau('div', 'plat'), s, s.vitrine));
+const peindreAccueil = creerSommaire(sommaire, { vignette: (s) => garnir(nouveau('div', 'plat'), s, s.vitrine), commander: (oui) => panier.regler(oui) });
+const accueillir = () => {
+  if (location.hash === '#commande' || location.hash === '#carte') panier.regler(location.hash === '#commande'); // l'accueil d'une autre collection a déjà choisi
+  peindreAccueil(panier.actif);
+};
 
 /* ---------- le mode commande ---------- */
 const caisse = $('#caisse'); const panier = creerPanier({ hote: caisse, reduit, derriere: () => [catalogue, detail], changer: (oui) => { document.body.classList.toggle('vente', oui); atelier.activer(oui); if (ouverte) { mesurer(); dessiner(); } } });
@@ -288,7 +292,7 @@ etal.addEventListener('click', (e) => { if (e.target.closest('a')) dedans = true
 async function router() {
   const [s, id] = location.hash.slice(1).split('/'); const voulu = STYLES.find((x) => x.id === s);
   panier.fermer();
-  if (!voulu) { if (ouverte) fermer(); style = null; caisse.hidden = true; catalogue.hidden = true; sommaire.hidden = false; document.title = PAGE.titre; peindreHaut('#0b0a09'); return; }
+  if (!voulu) { if (ouverte) fermer(); style = null; caisse.hidden = true; catalogue.hidden = true; sommaire.hidden = false; document.title = PAGE.titre; peindreHaut('#0b0a09'); accueillir(); return; }
   sommaire.hidden = true; catalogue.hidden = false; if (style !== voulu) { etaler(voulu); habillerCaisse(voulu.vitrine); }
   if (CARTE.some((r) => r.id === id)) return ouvrir(id, dedans ? etal.querySelector(`[data-id=${id}] .plat`) : null);
   if (ouverte) fermer(); else { peindreHaut(voulu.haut(voulu.vitrine)); document.title = voulu.nom; }

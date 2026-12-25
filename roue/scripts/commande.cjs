@@ -24,7 +24,7 @@ const { chromium } = require('playwright');
   await p.tap('.sac'); await p.tap('.mode label:nth-of-type(1)'); await p.fill('#champ-table', '12'); await p.tap('.bouton[type=submit]'); vrai(/table 12/.test(await lire('.quand')), 'table absente'); await photo('e'); await p.tap('.bouton.large');
   await p.tap('#detail .rangee button'); await p.waitForTimeout(650); await p.tap('.sac'); await p.tap('.mode label:nth-of-type(2)'); await p.fill('#champ-nom', 'Lucie'); await p.tap('.bouton[type=submit]'); vrai(/^Pizza à venir chercher/.test(await lire('.quand')) && await lire('.suivi li:last-child') === 'Prête', 'à emporter, au singulier'); await p.tap('.bouton.large');
   await p.tap('.bascule'); vrai(await p.isHidden('#detail .rangee') && await p.isHidden('.sac'), 'éteindre ne range pas tout'); await p.tap('.bascule');
-  await p.goto(`${site}commande.html#${s}`); await p.waitForURL(/pizza-design\/#|:\d+\/#/); await p.goto(`${site}?essai#${s}`); await p.reload(); await pret(); await poser(0); vrai(await p.isVisible('.rangee button'), 'le mode n’est pas gardé');
+  await p.goto(`${site}commande.html#${s}`); await p.waitForURL(/\/roue\/#|:\d+\/#/); await p.goto(`${site}?essai#${s}`); await p.reload(); await pret(); await poser(0); vrai(await p.isVisible('.rangee button'), 'le mode n’est pas gardé');
   // tailles : rien ne se recouvre, bouton compris
   for (const [w, h] of [[320, 568], [360, 640], [390, 673], [430, 932], [768, 1024], [844, 390], [1024, 768], [1440, 900], [1920, 1080]]) {
     await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(150);

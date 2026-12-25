@@ -190,12 +190,16 @@ addEventListener('dragstart', (e) => e.preventDefault());
 
 /* ---------- ouvrir un style, revenir au choix ---------- */
 const IMG = `${import.meta.env.BASE_URL}img/`;
-creerSommaire(sommaire);
+const accueillir = () => {
+  if (location.hash === '#commande' || location.hash === '#carte') panier.regler(location.hash === '#commande'); // l'accueil d'une autre collection a déjà choisi
+  peindreAccueil(panier.actif);
+};
+const peindreAccueil = creerSommaire(sommaire, { commander: (oui) => panier.regler(oui) });
 let tour = 0;
 async function router() {
   const voulu = STYLES.find((s) => s.id === location.hash.slice(1)); const moi = ++tour;
   panier.fermer();
-  if (!voulu) { style = null; pret = false; site.hidden = true; sommaire.hidden = false; document.title = PAGE.titre; peindreHaut('#0b0a09'); return; }
+  if (!voulu) { style = null; pret = false; site.hidden = true; sommaire.hidden = false; document.title = PAGE.titre; peindreHaut('#0b0a09'); accueillir(); return; }
   pret = false; style = null; sommaire.hidden = true; site.hidden = false; document.body.classList.toggle('attend', true);
   site.dataset.style = voulu.id; document.title = voulu.nom; enseigne.textContent = voulu.nom; peindreHaut(voulu.haut(CARTE[0].id));
   site.style.background = voulu.haut(CARTE[0].id); mer.style.transform = 'translateY(200%)'; canvas.style.visibility = 'hidden';

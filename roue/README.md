@@ -1,6 +1,6 @@
 # La roue
 
-Une des deux collections de [pizza-carte](../README.md), reprise telle quelle de l'ancien projet `pizza-design` (commit `3945ac6`). La carte d'une pizzeria fictive, avec huit pizzas 3D faites dans Blender. Deux présentations, chacune en sept styles.
+Deux des trois collections de [pizza-carte](../README.md), reprise telle quelle de l'ancien projet `pizza-design` (commit `3945ac6`). La carte d'une pizzeria fictive, avec huit pizzas 3D faites dans Blender. Deux présentations, chacune en sept styles.
 
 | Page | Lien | Ce qu'on y fait |
 |---|---|---|

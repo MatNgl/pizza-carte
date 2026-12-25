@@ -60,7 +60,8 @@ export function creerPanier({ hote, reduit, changer, derriere = () => [] }) {
 
   const page = el('section.defile'), comptoir = el('aside', { id: 'comptoir', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'titre-comptoir', hidden: true }, el('div.voile', { onclick: () => fermer() }), page);
   const sac = el('button.sac', { type: 'button', hidden: true, onclick: () => ouvrir() });
-  const bascule = el('button.bascule', { type: 'button', role: 'switch', 'aria-label': 'Commander', title: 'Commander', onclick: () => { etat.actif = !etat.actif; garder(); peindreRangees(); peindreSac(); changer(etat.actif); } }, el('span', {}, 'Commander'), el('i', { html: PICTO.sac }));
+  const regler = (oui) => { if (oui === etat.actif) return; etat.actif = oui; garder(); peindreRangees(); peindreSac(); changer(oui); };
+  const bascule = el('button.bascule', { type: 'button', role: 'switch', 'aria-label': 'Commander', title: 'Commander', onclick: () => regler(!etat.actif) }, el('span', {}, 'Commander'), el('i', { html: PICTO.sac }));
   hote.append(el('div.coin', {}, el('a.retour', { href: '#', 'aria-label': 'Revenir à l\u2019accueil', title: 'Accueil', html: PICTO.fleche }), el('div', {}, bascule, sac)), comptoir); // la flèche mène à l'accueil depuis chaque style
   const branches = new Map(); // rangée -> { recette, depart } : les endroits où l'on ajoute
   let vue = null, minuterie = 0, retour = null, figes = [];
@@ -142,6 +143,8 @@ export function creerPanier({ hote, reduit, changer, derriere = () => [] }) {
   peindreSac();
   return {
     get ouvert() { return !comptoir.hidden; }, get etat() { return etat; }, get vue() { return vue; }, get actif() { return etat.actif; }, fermer,
+    /** Allume ou éteint le mode commande. */
+    regler,
     /** Pose « Ajouter » pour une pizza dans une rangée. depart() : { x, y, r }, d'où la pizza roule vers le sac.
         composee : pour une pizza à la carte, { cle(), photo(), compte(n) } ; appeler repeindre(rangee) quand le choix change. */
     brancher(rangee, r, depart, composee) { if (branches.get(rangee)?.recette === r) return; branches.set(rangee, { recette: r, depart, composee }); peindreRangee(rangee); },
