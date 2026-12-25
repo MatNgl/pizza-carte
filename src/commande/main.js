@@ -6,6 +6,7 @@ import { fileUrl } from '../data/files.js';
 import { euros, h, ingredientLabels } from '../ui/format.js';
 import { createPrice } from '../ui/price.js';
 import { setTokens } from '../ui/palette.js';
+import { envol } from '../ui/envol.js';
 import { createCart, DELIVERY, MAX, PICKUP, removable } from './cart.js';
 import { SHOPS } from './shops.js';
 
@@ -41,7 +42,7 @@ function segmented() {
 const seg = segmented(), promise = h('p', { class: 'service__info' });
 const items = ITEMS.map((p) => {
   const price = createPrice('item__price'), pic = h('img', { class: 'item__img', src: img(p.id), alt: '', width: 720, height: 720, loading: 'lazy', decoding: 'async' });
-  const open = h('button', { type: 'button', class: 'item__open', onclick: () => openProduct(p.id) }, h('span', { class: 'vh' }, `Voir ${p.name} en détail`));
+  const open = h('button', { type: 'button', class: 'item__open', onclick: () => openProduct(p.id, null, pic) }, h('span', { class: 'vh' }, `Voir ${p.name} en détail`));
   const add = h('button', { type: 'button', class: 'add', 'aria-label': `Ajouter au panier : ${p.name}`, onclick: () => { fly(pic); cart.add(p.id); qty.more.focus({ preventScroll: true }); } }, svg(PLUS, 2.4));
   const qty = stepper(p.name, (d) => { if (d > 0) fly(pic); const l = cart.find(p.id); cart.setQty(p.id, (l?.qty ?? 0) + d); if (!cart.find(p.id)) add.focus({ preventScroll: true }); });
   const el = h('li', { class: 'item' }, h('div', { class: 'item__pic' }, pic),
@@ -129,7 +130,7 @@ function paintLines() {
       const out = l.without.map((i) => lower(p.ing.find((x) => x.id === i).label));
       const el = h('li', { class: 'line' }, h('img', { src: img(p.id, true), alt: '', width: 192, height: 192 }),
         h('div', { class: 'line__txt' }, h('h3', {}, p.name), out.length ? h('p', {}, `Sans ${out.join(', sans ')}`) : null), price.el,
-        h('button', { type: 'button', class: 'link', 'aria-label': `Modifier : ${p.name}`, onclick: () => openProduct(p.id, key) }, 'Modifier'), qty.el);
+        h('button', { type: 'button', class: 'link', 'aria-label': `Modifier : ${p.name}`, onclick: () => openProduct(p.id, key, el.firstChild) }, 'Modifier'), qty.el);
       v = { el, price, qty }; lineEls.set(key, v); lines.append(el);
       if (!calm()) el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
@@ -188,6 +189,8 @@ const pzClose = h('button', { type: 'button', class: 'round pz__close', 'aria-la
 const sheet = h('div', { class: 'pz__sheet' }, pzName, pzIngs, h('div', { class: 'pz__buy' }, pzQty.el, pzAdd));
 const dialog = h('dialog', { class: 'pz', 'aria-label': 'Détail du produit' }, still, canvas, pzClose, sheet);
 dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeLayer(); });
+let vol = null; // l’image du plat, en route de sa ligne vers la fiche
+const load = () => import('../stage/index.js');
 let cur = { id: ITEMS[0].id, qty: 1, without: new Set(), key: null, busy: false }, stage = null, flat = false, size = 0;
 function insets() {
   const W = dialog.clientWidth, H = dialog.clientHeight; if (!W) return;
@@ -196,11 +199,11 @@ function insets() {
   size = d; Object.assign(still.style, { width: d + 'px', height: d + 'px', left: i.left + (w - d) / 2 + 'px', top: i.top + (hh - d) / 2 + 'px' });
   stage?.setInsets(i);
 }
-async function ensureStage() {
+async function ensureStage(landed) {
   if (stage || flat) return;
   try {
     if (!document.createElement('canvas').getContext('webgl2')) throw new Error('WebGL absent');
-    const { createPizzaStage } = await import('../stage/index.js');
+    const [{ createPizzaStage }] = await Promise.all([load(), landed]); // la scène se prépare une fois le plat posé : le vol reste fluide
     if (stage) return;
     stage = createPizzaStage(canvas, { quality: 'auto', reducedMotion: calm(), change: 'quick', ...shop.stage });
     if (import.meta.env.DEV) window.__stage = stage;
@@ -210,7 +213,9 @@ async function ensureStage() {
     stage.setZoomLimit(2.2); stage.pause();
   } catch { flat = true; }
 }
-function openProduct(id, key = null) {
+function openProduct(id, key = null, image = null) {
+  vol?.fly.cancel(); vol = null;
+  if (image && !calm()) { const line = image.closest('li'); vol = { fly: envol(image, { band: line, src: img(id), top: line.closest('.menu') ? top.getBoundingClientRect().bottom : 0 }) }; }
   const l = key && cart.find(key);
   cur = { id, key: l ? key : null, qty: l?.qty ?? 1, without: new Set(l?.without ?? []), busy: false };
   const p = itemById(id), free = removable(p);
@@ -227,10 +232,21 @@ function openProduct(id, key = null) {
 }
 function paintProduct() { pzQty.set(cur.qty, 1); pzAdd.textContent = `${cur.key ? 'Mettre à jour' : 'Ajouter'} · ${euros(cur.qty * cart.unit(cur.id))}`; }
 async function showProduct() {
-  dialog.classList.remove('is-3d'); dialog.showModal(); insets(); sheet.scrollTop = 0;
-  const { id } = cur; await ensureStage();
+  const mine = vol; dialog.classList.remove('is-3d'); dialog.classList.toggle('is-flying', !!mine);
+  dialog.showModal(); insets(); sheet.scrollTop = 0;
+  const { id } = cur, at = { x: still.offsetLeft + size / 2, y: still.offsetTop + size / 2 };
+  let landed = null;
+  if (mine) {
+    const box = dialog.getBoundingClientRect();
+    landed = mine.fly.go({ x: box.left + at.x, y: box.top + at.y, d: size, over: dialog }).then(async () => {
+      if (vol !== mine) return;
+      await pic.decode().catch(() => {}); if (vol !== mine) return;
+      dialog.classList.remove('is-flying'); mine.fly.release(); vol = null; // la même image attend dans la fiche, puis la 3D
+    });
+  }
+  await ensureStage(landed);
   if (!stage || layer !== 'product' || cur.id !== id) return;
-  insets(); stage.resume(); await stage.clear(); await stage.setWithout([...cur.without]); stage.show(id, { mode: 'table', from: size });
+  insets(); stage.resume(); await stage.clear(); await stage.setWithout([...cur.without]); stage.show(id, { mode: 'table', from: size, at, when: landed });
 }
 function confirmProduct() {
   if (cur.busy) return;
@@ -253,7 +269,7 @@ function apply(name) {
   const was = layer; layer = name;
   if (name && !was) from = document.activeElement;
   root.classList.toggle('is-locked', name === 'product' || (name === 'cart' && modal()));
-  if (was === 'product' && name !== 'product') { dialog.close(); stage?.clear(); stage?.pause(); }
+  if (was === 'product' && name !== 'product') { vol?.fly.cancel(); vol = null; dialog.close(); stage?.clear(); stage?.pause(); }
   const open = name === 'cart' && !docked();
   basket.classList.toggle('is-open', open); basket.inert = !open && !docked(); for (const el of [top, menu]) el.inert = open && modal();
   bar.inert = open; bar.classList.toggle('is-open', open); bar.setAttribute('aria-expanded', open);
@@ -303,3 +319,4 @@ requestAnimationFrame(() => root.classList.add('is-on'));
 if (chips) { follow(); addEventListener('scroll', follow, { passive: true }); addEventListener('resize', follow); }
 // au calme, la scène se prépare et les modèles se téléchargent : la première fiche s’ouvre sans attendre
 (window.requestIdleCallback ?? ((f) => setTimeout(f, 900)))(async () => { await ensureStage(); stage?.prefetch([...ITEMS].sort((a, b) => !!a.dish - !!b.dish).map((p) => p.id)); }, { timeout: 2500 });
+if (!navigator.connection?.saveData) (window.requestIdleCallback ?? ((f) => setTimeout(f, 1500)))(() => load().catch(() => {})); // le moteur 3D est là avant la première fiche

@@ -58,6 +58,9 @@ button, input, select, textarea { font: inherit; color: inherit; } button { back
 
 /* la fiche */
 .pz { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; border: 0; overflow: hidden; background: var(--pz-bg, var(--bg)); color: var(--ink); }   .pz[open] { animation: rise .26s cubic-bezier(.16,1,.3,1); } @keyframes rise { from { transform: translateY(18px); opacity: 0; } } .pz::backdrop { background: rgb(0 0 0 / .55); }
+/* le plat arrive de sa ligne : la fiche se découvre derrière lui */
+.pz.is-flying[open] { animation: veil .34s ease-out; } @keyframes veil { from { opacity: 0; } } .is-flying .pz__still img { visibility: hidden; }
+.is-flying .pz__sheet { animation: slide .5s .16s cubic-bezier(.16,1,.3,1) backwards; } @keyframes slide { from { transform: translateY(60px); opacity: 0; } } .is-flying .pz__close { animation: veil .3s .4s backwards; }
 .pz__scene { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none !important; } .pz__still img { position: relative; display: block; width: 100%; height: 100%; } .pz__still { position: absolute; transition: opacity .12s .1s; } .is-3d .pz__still { opacity: 0; } .pz__scene { opacity: 0; } .is-3d .pz__scene { opacity: 1; }
 .pz__close { position: absolute; z-index: 3; top: calc(8px + var(--safe-t)); right: 10px; background: var(--p-bg); color: var(--p-ink); }
 .pz__sheet { --dim: var(--p-dim); --line: var(--p-line); position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; max-height: 58%; overflow: hidden auto; padding: 18px var(--gut) calc(14px + var(--safe-b)); background: var(--p-bg); color: var(--p-ink); display: grid; gap: 9px; }
