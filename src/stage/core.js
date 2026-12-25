@@ -26,8 +26,8 @@ const LID_OPEN = 112 * DEG;
 const BOX_FRONT = 0.24; // the box rests slightly turned, three-quarter view
 const SWING = 0.92; // seconds for one step of the tray
 const DPR_STEPS = [1, 0.85, 0.72, 0.6];
-/** A device that had to lower its picture all the way gets the light shadow on the next pages of the visit. */
-const tired = () => { try { return sessionStorage.getItem('ombre') === 'legere'; } catch { return false; } };
+/** The window shadow of the bank draws the dough black on iPhone and is too heavy there: off, except to test it with ?ombres=douces. */
+const SOFT = new URLSearchParams(location.search).get('ombres') === 'douces';
 
 export async function createCore(canvas, opts, emit) {
   const core = new Core(canvas, opts, emit);
@@ -73,7 +73,7 @@ class Core {
       box: this.names.box, layoutOf: opts.layoutOf,
       anisotropy: Math.min(8, r.capabilities.getMaxAnisotropy()),
     });
-    this.light = new Lighting(r, this.scene, { shadowSize: this.low ? 1024 : coarse ? 1536 : 2048, look: this.look, soft: !this.low && !tired() }); // sets the kind of shadow map
+    this.light = new Lighting(r, this.scene, { shadowSize: this.low ? 1024 : coarse ? 1536 : 2048, look: this.look, soft: SOFT }); // sets the kind of shadow map
     this.noise = noiseTexture();
     this.ground = new Ground(); this.steam = new Steam(this.noise, this.low ? 4 : 7);
     this.flour = new Flour(this.noise); this.fade = new Fade();
@@ -222,7 +222,6 @@ class Core {
     if (this.avg > 23) this.slow = (this.slow ?? 0) + 1; else this.slow = Math.max(0, (this.slow ?? 0) - 1);
     if (this.slow > 30 && this.dprStep < DPR_STEPS.length - 1) {
       this.dprStep++; this.slow = 0; this.avg = 16.7; this.resize();
-      if (this.dprStep === DPR_STEPS.length - 1) try { sessionStorage.setItem('ombre', 'legere'); } catch { /* private mode */ }
     }
   }
 
