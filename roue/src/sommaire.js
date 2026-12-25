@@ -29,7 +29,7 @@ export function creerSommaire(racine, { vignette = null, commander }) {
   const choix = document.createElement('div'); choix.className = 'choix';
   for (const s of STYLES) {
     const a = document.createElement('a'); a.href = `#${s.id}`; a.dataset.style = s.id; teindre(a, s, s.vitrine);
-    const n = document.createElement('span'); n.textContent = nomDe(s.nom); const m = document.createElement('small'); m.textContent = RESTO ? s.nom : 'Commander en ligne'; n.append(m); if (RESTO) ajuster(n, () => a.clientWidth * (innerWidth / innerHeight > 1.15 ? 0.86 : 0.48), { haut: () => a.clientHeight * (innerWidth / innerHeight > 1.15 ? 0.4 : 0.84), mini: 14 });
+    const n = document.createElement('span'); n.textContent = nomDe(s.nom); const m = document.createElement('small'); m.textContent = RESTO ? s.nom : 'Commander en ligne'; n.append(m); if (RESTO) ajuster(n, () => a.clientWidth * (innerWidth / innerHeight > 1.15 ? 0.86 : 0.45), { haut: () => a.clientHeight * (innerWidth / innerHeight > 1.15 ? 0.4 : 0.84), mini: 14 });
     if (vignette) a.append(vignette(s)); else for (const f of ['bande', 'colonne']) a.style.setProperty(`--${f}`, `url("${new URL(`${IMG}${f}-${s.id}.webp`, document.baseURI)}")`);
     a.append(n); choix.append(a);
   }

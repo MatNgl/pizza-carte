@@ -32,13 +32,18 @@ if (RESTO && typeof document !== 'undefined') {
   const r = document.documentElement; r.classList.add('is-demo');
   if (RESTO.couleur) { const d = decliner(RESTO.couleur); for (const k in d) { r.style.setProperty(`--m-${k}`, d[k]); r.style.setProperty(`--m-${k}-rgb`, rgb(d[k]).join(' ')); } r.classList.add('is-marque'); }
   // les liens du site emmènent la démo avec eux
-  const suivre = (e) => { const a = e.target.closest?.('a[href]'); if (!a || a.origin !== location.origin || /\.(usdz|glb)$/.test(a.pathname)) return; const u = new URL(a.href); for (const k of CLES) if (q.has(k)) u.searchParams.set(k, q.get(k)); if (u.href !== a.href) a.href = u.href; };
+  const suivre = (e) => { const a = e.target.closest?.('a[href]'); if (!a || a.origin !== location.origin) return; const u = new URL(a.href); for (const k of CLES) if (q.has(k)) u.searchParams.set(k, q.get(k)); if (u.href !== a.href) a.href = u.href; };
   for (const t of ['pointerdown', 'keydown', 'click']) document.addEventListener(t, suivre, true);
 }
 
+/** Un texte sur deux lignes garde toute la largeur permise : on la ramène à celle des mots, pour que la plaque les entoure et qu'ils y soient centrés. */
+function serrer(el) {
+  const r = document.createRange(), s = getComputedStyle(el); r.selectNodeContents(el.firstChild); const L = [...r.getClientRects()].filter((x) => x.width), petit = el.querySelector('small'); if (!L.length) return;
+  const mots = Math.max(...L.map((x) => x.right)) - Math.min(...L.map((x) => x.left)); el.style.width = `${Math.ceil(Math.max(mots, petit?.scrollWidth ?? 0) + parseFloat(s.paddingLeft) + parseFloat(s.paddingRight)) + 1}px`; el.style.textAlign = 'center'; if (petit) petit.style.marginInline = 'auto';
+}
 /** Un nom de restaurant peut être long : on le réduit jusqu'à ce qu'il tienne. Sans effet hors démo. dispo() : la largeur, en px ; haut() : la hauteur, si le nom peut passer à la ligne. */
 export function ajuster(el, dispo, { haut = null, mini = 11 } = {}) {
   if (!RESTO) return;
-  const faire = () => { el.style.fontSize = ''; const place = dispo(); if (haut) el.style.maxWidth = `${place}px`; let px = parseFloat(getComputedStyle(el).fontSize); const trop = () => el.scrollWidth > place + 1 || el.getBoundingClientRect().width > place + 1 || (haut && el.offsetHeight > haut()); while (px > mini && place > 0 && trop()) { px *= 0.95; el.style.fontSize = `${px}px`; } };
+  const faire = () => { el.style.fontSize = ''; const place = dispo(); if (haut) { el.style.width = ''; el.style.maxWidth = `${place}px`; } let px = parseFloat(getComputedStyle(el).fontSize); const trop = () => el.scrollWidth > place + 1 || el.getBoundingClientRect().width > place + 1 || (haut && el.offsetHeight > haut()); while (px > mini && place > 0 && trop()) { px *= 0.95; el.style.fontSize = `${px}px`; } if (haut) serrer(el); };
   requestAnimationFrame(faire); document.fonts?.ready.then(faire); setTimeout(faire, 1500); addEventListener('resize', faire);
 }

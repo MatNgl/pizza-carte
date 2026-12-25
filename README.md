@@ -72,7 +72,13 @@ Chaque pizza a une référence et cinq alternatives. Le visiteur en voit une, ti
 
 ## Sur ma table
 
-Sur téléphone, ce bouton pose le plat devant soi à taille réelle, avec l'appareil photo (`src/commun/table.js`). L'iPhone ouvre un `.usdz`, Android un `.glb`, tous deux dans `public/ar`. Après une mise à jour de la banque, les refaire : `scripts/ar.sh [id...]`. C'est le plat de la carte, pas la pizza que le client compose. Pour voir le bouton sur ordinateur : `?table=iphone`.
+Sur téléphone, ce bouton ouvre `table.html` : la caméra s'affiche dans la page et le plat se pose sur la table. Rien à télécharger, rien n'est enregistré ni envoyé.
+
+- `src/table/suivi.js` retrouve la place du téléphone : le gyroscope pour la rotation, une centaine de détails de la table suivis dans l'image pour le reste. L'iPhone ne donne pas sa réalité augmentée aux sites, d'où ce calcul maison.
+- La taille est juste si le téléphone est à 50 cm de la table au départ, distance supposée. Deux doigts la corrigent.
+- Sur une table toute lisse, seul le gyroscope tient le plat : la page le dit.
+- Les modèles sont dans `public/ar` : après une mise à jour de la banque, les refaire avec `scripts/ar.sh [id...]`. C'est le plat de la carte, pas la pizza que le client compose.
+- Pour voir le bouton sur ordinateur : `?table=1`.
 
 ## La commande en ligne
 

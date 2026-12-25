@@ -1,8 +1,7 @@
 // Dans la page de développement (stage-dev.html) : le produit affiché, figé en un seul objet, à taille réelle, pour la réalité augmentée.
-// Les garnitures sont fusionnées par matière et l'ombre de contact est peinte dans la pâte, car un visionneur ne connaît ni nos copies ni nos effets.
+// Les garnitures sont fusionnées par matière et l'ombre de contact est peinte dans la pâte, car la page de la caméra n'a ni nos copies ni nos effets.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { USDZExporter } from 'three/addons/exporters/USDZExporter.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 
 const METRE = 0.16; // une unité de la scène = 16 cm : une pizza fait 32 cm
@@ -41,7 +40,6 @@ const base64 = (buf) => new Promise((ok) => { const r = new FileReader(); r.onlo
 export async function exportAR(options) {
   const { root, triangles } = freeze(options), toBlob = HTMLCanvasElement.prototype.toBlob;
   HTMLCanvasElement.prototype.toBlob = function (cb, type, q) { return toBlob.call(this, cb, type, q ?? 0.84); }; // l'exporteur ne laisse pas choisir la qualité
-  const usdz = await new USDZExporter().parseAsync(root, { quickLookCompatible: true, maxTextureSize: 4096 });
   const glb = await new GLTFExporter().parseAsync(root, { binary: true, maxTextureSize: 4096 });
-  HTMLCanvasElement.prototype.toBlob = toBlob; return { usdz: await base64(usdz), glb: await base64(glb), triangles };
+  HTMLCanvasElement.prototype.toBlob = toBlob; return { glb: await base64(glb), triangles };
 }

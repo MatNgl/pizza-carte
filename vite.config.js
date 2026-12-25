@@ -4,7 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 const page = (f) => resolve(import.meta.dirname, f);
-const pages = { carte: 'index.html', brace: 'brace-viva.html', nerofumo: 'nerofumo.html', corso: 'corso.html', giro: 'giro.html', commande: 'commande.html', demo: 'demo.html' };
+const pages = { carte: 'index.html', brace: 'brace-viva.html', nerofumo: 'nerofumo.html', corso: 'corso.html', giro: 'giro.html', commande: 'commande.html', demo: 'demo.html', table: 'table.html' };
 
 // empreinte de chaque image fixe : son adresse change dès que le fichier change
 const pub = (f) => page(`public/${f}`);

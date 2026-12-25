@@ -242,7 +242,7 @@ const distance = () => { const [a, b] = [...doigts.values()]; return Math.hypot(
 const tenir = (e) => { try { detail.setPointerCapture(e.pointerId); } catch { /* pointeur déjà parti */ } };
 const prendre = (e) => { doigts.clear(); geste.mode = 'passer'; geste.x = e.clientX; tenir(e); if (!reduit) { partir(); roue.saisir(e.timeStamp); reveiller(); } };
 detail.addEventListener('pointerdown', (e) => {
-  if (!ouverte || e.button > 0 || (e.pointerType === 'touch' && e.clientX < 24) || geste?.mode === 'passer') return; // le bord gauche reste au geste « retour »
+  if (!ouverte || e.button > 0 || (e.pointerType === 'touch' && e.clientX < 24) || geste?.mode === 'passer' || table.el.contains(e.target)) return; // le bord gauche reste au geste « retour »
   const dessus = scene.contains(e.target); if (geste && !(dessus && geste.dessus)) return;
   if (!geste) { geste = { id: e.pointerId, dessus, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, mode: null, tire: tirable() && (dessus ? e.clientY > fiche.getBoundingClientRect().top - 30 : !detail.classList.contains('long') || q > 0 || !!e.target.closest('.poignee, .titre, .cout')) }; if (roule) return prendre(e); } // rattrapée en route
   if (!dessus || !vive) return;
