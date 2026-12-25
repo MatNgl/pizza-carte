@@ -7,7 +7,7 @@
 import { FAMILIES, familyOf, itemById } from '../data/carte.js';
 import { stillUrl } from '../data/files.js';
 import { versionOf } from '../data/versions.js';
-import { clamp, euros, h, priceOf } from '../ui/format.js';
+import { clamp, euros, h, orderLink, priceOf } from '../ui/format.js';
 import { around, deck, loop } from '../ui/loop.js';
 import { hideScene, showScene, target } from '../ui/envol.js';
 
@@ -195,7 +195,7 @@ export function createKit({ name, stage: options }) {
   };
 }
 
-/** retour discret vers le catalogue des styles */
-export const backLink = () => h('a', { class: 'back', href: './index.html', 'aria-label': 'Tous les styles' },
+/** à droite du nom : la commande du même style, et le retour vers tous les styles */
+export const backLink = (style) => h('nav', { class: 'brand__nav', 'aria-label': 'Navigation' }, orderLink(style), h('a', { class: 'back', href: './index.html', 'aria-label': 'Tous les styles' },
   (() => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
-    s.innerHTML = '<path d="M4 6.500h16M4 12h16M4 17.500h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'; return s; })(), h('span', {}, 'Styles'));
+    s.innerHTML = '<path d="M4 6.500h16M4 12h16M4 17.500h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'; return s; })(), h('span', {}, 'Styles')));

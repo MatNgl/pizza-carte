@@ -36,7 +36,7 @@ export async function startStyle({ name, tagline, stage, fonts = [], ground = nu
   const card = h('div', { class: 'card' },
     h('button', { type: 'button', class: 'step', 'aria-label': 'Produit précédent', onclick: () => kit.step(-1) }, arrow(-1)), mode.el, all,
     h('button', { type: 'button', class: 'step', 'aria-label': 'Produit suivant', onclick: () => kit.step(1) }, arrow(1)));
-  const brand = h('header', { class: 'brand' }, h('h1', { class: 'brand__name' }, name, h('span', { class: 'vh' }, ', la carte')), backLink());
+  const brand = h('header', { class: 'brand' }, h('h1', { class: 'brand__name' }, name, h('span', { class: 'vh' }, ', la carte')), backLink(name.toLowerCase()));
 
   /* ---------- la carte entière ---------- */
   const rows = ITEMS.map((p) => {

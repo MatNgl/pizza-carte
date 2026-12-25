@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr" data-page="catalogue">
+<head>
+<meta charset="utf-8">
+<title>Huit pizzas vues de haut, sept styles</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Huit pizzas vues de haut, à ouvrir et à faire tourner en 3D, dans sept styles.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Pizza Carte">
+<meta property="og:url" content="https://matngl.github.io/pizza-carte/roue/catalogue.html">
+<meta property="og:title" content="Huit pizzas vues de haut">
+<meta property="og:description" content="Huit pizzas vues de haut, à ouvrir et à faire tourner en 3D, dans sept styles.">
+<meta property="og:image" content="https://matngl.github.io/pizza-carte/roue/img/partage-catalogue.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Les huit pizzas de la carte vues de haut, chacune dans un décor différent">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="./icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icone-180.png">
+<style>html,body{background:#000}</style>
+</head>
+<body>
+<nav id="sommaire" aria-label="Choisir un style" hidden></nav>
+<div id="catalogue" class="defile" hidden>
+  <a class="enseigne" href="#" title="Revenir au choix des styles"></a>
+  <main class="etal"></main>
+</div>
+<div id="detail" role="dialog" aria-modal="true" aria-labelledby="titre-detail" hidden>
+  <div class="scene"><div class="plat"></div><div class="plat voisin" hidden></div><canvas aria-label="Pizza en 3D. Un glissement rapide montre la suivante, un glissement posé la fait tourner."></canvas></div>
+  <div class="lecture"><button type="button" id="avant">Pizza précédente</button><button type="button" id="apres">Pizza suivante</button></div>
+  <section class="fiche defile"><button type="button" class="poignee" aria-expanded="true" aria-label="Informations de la pizza"></button><h2 class="titre" id="titre-detail" aria-live="polite"></h2><p class="cout chiffre"></p><p class="avec"></p><dl></dl><div class="carte-libre" hidden></div><div class="duo"><button type="button" class="bouton vide" id="composer" hidden></button><div class="rangee"></div></div></section>
+  <button type="button" class="retour" aria-label="Revenir au catalogue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7"/></svg></button>
+</div>
+<div id="caisse" hidden></div>
+<script type="module" src="./src/catalogue.js"></script>
+</body>
+</html>

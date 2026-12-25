@@ -3,7 +3,7 @@
 .ground { background: radial-gradient(ellipse 62% 40% at var(--free-x, 50%) calc(var(--free-y, 38%) + 3vh), #35302a 0, #231f1b 38%, #14110f 68%, transparent 100%); opacity: 0; transition: opacity 1.4s; }
 .is-open .ground { opacity: 1; } .is-serving .ground { opacity: .45; transition-duration: .5s; }
 .brand__name { font: 400 19px/1 var(--display); letter-spacing: .2em; text-transform: uppercase; }
-.back { font-size: 13px; color: var(--dim); } .back:hover { color: var(--ink); }
+.go-order { --go-r: 2px; font-weight: 500; font-size: 13px; color: var(--ink); } .back { font-size: 13px; color: var(--dim); } .back:hover { color: var(--ink); }
 .grip i { height: 1px; width: 52px; background: var(--dim); }
 .sheet { background: linear-gradient(transparent, rgb(11 10 9 / .86) 46px); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); -webkit-mask: linear-gradient(transparent, #000 46px); mask: linear-gradient(transparent, #000 46px); }
 .sheet::after { content: ''; position: absolute; inset: 0; background: var(--ground); opacity: var(--up); }

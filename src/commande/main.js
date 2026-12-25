@@ -7,7 +7,8 @@ import { euros, h, ingredientLabels } from '../ui/format.js';
 import { createPrice } from '../ui/price.js';
 import { setTokens } from '../ui/palette.js';
 import { envol } from '../ui/envol.js';
-import { createCart, DELIVERY, MAX, PICKUP } from './cart.js';
+import { createCart } from './cart.js';
+import { EMPORTER as PICKUP, LIVRAISON as DELIVERY, MAX } from '../commun/prix.js';
 import { extras, MAX_PLUS, removable } from './choix.js';
 import { SHOPS } from './shops.js';
 
@@ -69,9 +70,7 @@ function follow() {
   for (const s of sections) s.chip.removeAttribute('aria-current');
   now.chip.setAttribute('aria-current', 'true'); chips?.scrollTo({ left: now.chip.offsetLeft - (chips.clientWidth - now.chip.offsetWidth) / 2, behavior: calm() ? 'auto' : 'smooth' });
 }
-const cartN = h('b', { class: 'count' });
-const topCart = h('button', { type: 'button', class: 'top__cart', onclick: () => openLayer('cart') }, 'Panier', cartN);
-const top = h('header', { class: 'top' }, h('a', { class: 'top__back', href: './index.html#commande' }, svg('M15 5l-7 7 7 7'), 'Styles'), h('h1', { class: 'top__name' }, shop.name, h('span', { class: 'vh' }, ', commande en ligne')), topCart, chips);
+const top = h('header', { class: 'top' }, h('nav', { class: 'top__nav', 'aria-label': 'Navigation' }, h('a', { class: 'top__back', href: './index.html' }, svg('M15 5l-7 7 7 7'), 'Styles'), h('a', { class: 'top__card', href: `./${shopId}.html` }, 'La carte')), h('h1', { class: 'top__name' }, shop.name, h('span', { class: 'vh' }, ', commande en ligne')), chips);
 const menu = h('main', { class: 'menu' }, h('div', { class: 'service' }, seg.el, promise), ...sections.map((s) => s.el),
   h('p', { class: 'fine' }, 'Restaurant fictif, projet de démonstration. Aucune commande n’est envoyée.'));
 
@@ -113,7 +112,7 @@ form.addEventListener('submit', (e) => {
   e.preventDefault();
   const asked = [...(cart.service === 'livraison' ? [F.rue, F.ville] : []), F.nom, F.tel], bad = asked.filter((f) => !f.check());
   if (bad.length) return bad[0].input.focus();
-  const wait = (cart.service === 'livraison' ? DELIVERY : PICKUP).time[1], at = new Date(Date.now() + wait * 6e4);
+  const wait = (cart.service === 'livraison' ? DELIVERY : PICKUP).delai[1], at = new Date(Date.now() + wait * 6e4);
   placed = { who: F.nom.input.value.trim().split(/\s+/)[0], service: cart.service, address: [F.rue.input.value.trim(), F.ville.input.value.trim()].join(', '),
     hour: when.value || `${at.getHours()}h${String(at.getMinutes()).padStart(2, '0')}`, total: cart.total, lines: cart.lines.map((l) => ({ ...l })) };
   cart.clear(); form.reset(); setStep('confirmee');
@@ -155,9 +154,9 @@ function paintBasket() {
   back.hidden = step !== 'coordonnees'; basket.dataset.step = step;
   if (step === 'panier') {
     paintLines();
-    const left = DELIVERY.free - cart.subtotal;
+    const left = DELIVERY.offerteDes - cart.subtotal;
     gauge.hidden = !del; gauge.firstChild.textContent = left > 0 ? `Encore ${euros(left)} et la livraison est offerte` : 'Livraison offerte';
-    gauge.style.setProperty('--fill', Math.min(1, cart.subtotal / DELIVERY.free));
+    gauge.style.setProperty('--fill', Math.min(1, cart.subtotal / DELIVERY.offerteDes));
     sums.replaceChildren(sum(many(n), euros(cart.subtotal)), ...(del ? [sum('Livraison', cart.fee ? euros(cart.fee) : 'Offerte')] : []), sum('Total', euros(cart.total), 'sums__total'));
     go.textContent = del ? 'Me faire livrer' : 'Choisir l’heure de retrait';
     const want = n ? [lines, gauge, sums, go] : [empty];
@@ -165,7 +164,7 @@ function paintBasket() {
   } else if (step === 'coordonnees') {
     for (const f of [F.rue, F.ville, F.acces]) f.el.hidden = !del;
     place.hidden = del; place.textContent = `Retrait chez ${shop.name}, ${shop.address}`;
-    when.options[0].textContent = `Dès que possible (${minutes((del ? DELIVERY : PICKUP).time)})`;
+    when.options[0].textContent = `Dès que possible (${minutes((del ? DELIVERY : PICKUP).delai)})`;
     pay.textContent = del ? 'Vous réglez au livreur, par carte ou en espèces.' : 'Vous réglez au comptoir, par carte ou en espèces.';
     send.textContent = `Commander · ${euros(cart.total)}`;
     if (body.firstChild !== form) body.replaceChildren(form);
@@ -312,13 +311,13 @@ addEventListener('hashchange', () => location.reload()); // un autre style
 if (history.state?.layer) history.replaceState(null, '');
 
 /* ---------- vers le panier ---------- */
-function bump() { for (const el of [cartN, barN]) if (!calm()) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.55)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }
+function bump() { if (!calm()) barN.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.55)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }
 function fly(pic, src = null) {
   if (calm()) return;
-  const a = pic.getBoundingClientRect(), t = (docked() || layer === 'cart' ? title : corner || cart.count ? bar : topCart).getBoundingClientRect();
+  const a = pic.getBoundingClientRect(), t = (docked() || layer === 'cart' ? title : bar).getBoundingClientRect(), under = Math.max(0, t.bottom - innerHeight + 12); // barre encore rangée sous l’écran
   const ghost = pic.cloneNode(); ghost.className = 'ghost'; ghost.removeAttribute('loading'); if (src) ghost.src = src; document.body.append(ghost);
   Object.assign(ghost.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
-  const dx = t.left + Math.min(40, t.width / 2) - (a.left + a.width / 2), dy = t.top + t.height / 2 - (a.top + a.height / 2), k = 30 / a.width;
+  const dx = t.left + Math.min(40, t.width / 2) - (a.left + a.width / 2), dy = t.top - under + t.height / 2 - (a.top + a.height / 2), k = 30 / a.width;
   ghost.animate([{ transform: 'none', easing: 'cubic-bezier(.3,0,.6,1)' }, { transform: `translate(${dx * 0.45}px,${Math.min(dy * 0.35, 0) - 50}px) scale(${(1 + k) / 2.2}) rotate(-120deg)`, offset: 0.45, easing: 'cubic-bezier(.5,0,.8,.6)' }, { transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(-300deg)`, opacity: 0.9 }],
     { duration: 620 }).onfinish = () => { ghost.remove(); bump(); };
 }
@@ -327,12 +326,12 @@ function fly(pic, src = null) {
 let before = cart.service;
 function paint() {
   const n = cart.count, del = cart.service === 'livraison', roll = cart.service !== before && !calm(); before = cart.service;
-  seg.set(); promise.textContent = del ? `Chez vous en ${minutes(DELIVERY.time)}. ${euros(DELIVERY.fee)}, offerte dès\u00a0${euros(DELIVERY.free)}.` : `Prête en ${minutes(PICKUP.time)}, 1\u00a0€ de moins par pizza.`;
+  seg.set(); promise.textContent = del ? `Chez vous en ${minutes(DELIVERY.delai)}. ${euros(DELIVERY.prix)}, offerte dès\u00a0${euros(DELIVERY.offerteDes)}.` : `Prête en ${minutes(PICKUP.delai)}, 1\u00a0€ de moins par pizza.`;
   for (const i of items) {
     i.price.set(cart.unit(i.p.id), { roll }); const l = cart.find(i.p.id);
     i.el.classList.toggle('is-in', !!l); i.add.hidden = !!l; i.qty.el.hidden = !l; if (l) i.qty.set(l.qty);
   }
-  cartN.textContent = barN.textContent = n; cartN.hidden = !n; topCart.setAttribute('aria-label', n ? `Panier, ${many(n)}` : 'Panier vide');
+  barN.textContent = n;
   barN.hidden = barT.hidden = corner && !n; bar.classList.toggle('is-on', n > 0 || corner); bar.setAttribute('aria-label', n ? `Voir le panier, ${many(n)}, ${euros(cart.total)}` : 'Panier vide'); barT.textContent = euros(cart.total); bar.tabIndex = n || corner ? 0 : -1;
   if (step === 'panier' || step === 'coordonnees' || n) paintBasket();
 }

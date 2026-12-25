@@ -1,39 +1,32 @@
-// Le panier : des lignes (produit, ingrédients retirés, suppléments, quantité) et un service. Gardé sur l’appareil, un par restaurant.
+// Le panier : des lignes (produit, ingrédients retirés, suppléments, quantité) et un service. Gardé sur l’appareil, le même dans tous les styles (src/commun/panier.js).
+import { garderPanier, lirePanier, suivrePanier } from '../commun/panier.js';
+import { fraisDe, MAX } from '../commun/prix.js';
 import { itemById } from '../data/carte.js';
 import { priceOf } from '../ui/format.js';
 import { extraPrice, extras, MAX_PLUS, removable } from './choix.js';
 
-export const DELIVERY = { fee: 2.5, free: 30, time: [30, 40] };
-export const PICKUP = { time: [15, 20] };
-export const MAX = 12;
-
 export function createCart(shop) {
-  const KEY = `pizza-carte.panier.${shop}`;
-  let state = { service: 'livraison', lines: [] };
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY));
-    const lines = (saved?.lines ?? []).filter((l) => itemById(l.id) && l.qty > 0)
-      .map((l) => ({ id: l.id, qty: Math.min(MAX, Math.round(l.qty)), without: removable(itemById(l.id)).map((i) => i.id).filter((i) => l.without?.includes(i)), plus: extras(itemById(l.id)).map((i) => i.id).filter((i) => l.plus?.includes(i)).slice(0, MAX_PLUS), ...(typeof l.photo === 'string' && l.photo.startsWith('data:image/') && { photo: l.photo }) }));
-    state = { service: saved?.service === 'emporter' ? 'emporter' : 'livraison', lines };
-  } catch { /* stockage indisponible ou illisible : panier neuf */ }
-  const heard = new Set();
-  const keyOf = (l) => [l.id, ...[...l.without].sort()].join('-') + [...(l.plus ?? [])].sort().map((i) => `+${i}`).join('');
-  const changed = () => {
-    try { localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch { try { localStorage.setItem(KEY, JSON.stringify(state, (k, v) => (k === 'photo' ? undefined : v))); } catch { /* navigation privée */ } } // plus de place : le panier sans ses photos
-    heard.forEach((fn) => fn());
+  const read = () => { // un produit ou un ingrédient qui n’existe plus est oublié
+    const { service, lines } = lirePanier(`pizza-carte.panier.${shop}`);
+    return { service, lines: lines.filter((l) => itemById(l.id)).map((l) => { const p = itemById(l.id), keep = (list, ids) => list.map((i) => i.id).filter((i) => ids?.includes(i));
+      return { id: l.id, qty: Math.min(MAX, Math.round(l.qty)), without: keep(removable(p), l.without), plus: keep(extras(p), l.plus).slice(0, MAX_PLUS), ...(typeof l.photo === 'string' && l.photo.startsWith('data:image/') && { photo: l.photo }) }; }) };
   };
+  let state = read();
+  const heard = new Set(), tell = () => heard.forEach((fn) => fn());
+  suivrePanier(() => { state = read(); tell(); });
+  const keyOf = (l) => [l.id, ...[...l.without].sort()].join('-') + [...(l.plus ?? [])].sort().map((i) => `+${i}`).join('');
+  const changed = () => { garderPanier(state); tell(); };
   const find = (key) => state.lines.find((l) => keyOf(l) === key);
   return {
     keyOf, find,
     onChange(fn) { heard.add(fn); },
     get lines() { return state.lines; },
-    get service() { return state.service; },
+    get service() { return state.service === 'emporter' ? 'emporter' : 'livraison'; }, // « sur place » n’existe que dans La roue,
     set service(v) { state.service = v; changed(); },
-    unit(id, plus = []) { return priceOf(itemById(id), state.service === 'emporter' ? 'box' : 'table') + extraPrice(itemById(id), plus); },
+    unit(id, plus = []) { return priceOf(itemById(id), this.service === 'emporter' ? 'box' : 'table') + extraPrice(itemById(id), plus); },
     get count() { return state.lines.reduce((n, l) => n + l.qty, 0); },
     get subtotal() { return state.lines.reduce((n, l) => n + l.qty * this.unit(l.id, l.plus), 0); },
-    get fee() { return state.service === 'livraison' && state.lines.length && this.subtotal < DELIVERY.free ? DELIVERY.fee : 0; },
+    get fee() { return fraisDe(this.service, this.subtotal); },
     get total() { return this.subtotal + this.fee; },
     /** made : { without, plus, photo }, la pizza telle qu’on l’a composée */
     add(id, qty = 1, made = {}) {

@@ -1,6 +1,15 @@
-# Brace Viva : la carte en 3D
+# Pizza Carte : la carte d'un restaurant en 3D
 
-Site vitrine d'une pizzeria au feu de bois **fictive** : huit pizzas modélisées dans Blender, à regarder sur place ou en carton à emporter.
+Prototype pour montrer à des restaurateurs ce qu'on peut faire de leur carte : des plats modélisés dans Blender, onze styles rangés en deux collections, et la commande en ligne dans chacun. Les restaurants sont **fictifs**.
+
+| Collection | L'idée | Styles | Dossier |
+|---|---|---|---|
+| **En scène** | Un plat à la fois, en grand | Brace Viva, Nerofumo, Corso, Giro | racine du projet, `src/` |
+| **La roue** | Les pizzas roulent d'un écran à l'autre, ou se parcourent vues de haut | Controra, Ruzzola, Lido, Lume, Nebbia, Tovaglia, Flipper | `roue/` ([son README](roue/README.md)) |
+
+**En commun** : les prix (`src/commun/prix.js`) et le panier (`src/commun/panier.js`). Un plat ajouté dans un style se retrouve dans les dix autres, au même prix.
+
+**Séparé** : chaque collection a son moteur 3D et ses modèles. La roue garde plusieurs pizzas en mémoire, donc un format plus léger (KTX2) ; En scène n'en montre qu'une, en webp. Une page ne charge jamais que son moteur.
 
 **En ligne : https://matngl.github.io/pizza-carte/**
 
@@ -8,15 +17,16 @@ Site vitrine d'une pizzeria au feu de bois **fictive** : huit pizzas modélisée
 
 ```bash
 npm ci
-npm run dev      # développement
-npm run build    # version finale dans dist/
+npm run dev        # En scène, en développement
+npm run dev:roue   # La roue, en développement
+npm run build      # les deux, dans dist/ (La roue dans dist/roue/)
 ```
 
 Chaque envoi sur `main` met le site en ligne (GitHub Actions).
 
 ## Modifier la carte
 
-Prix, textes et couleurs : `src/data/pizzas.js` et `src/data/carte.js`. La recette (nom, pâte, ingrédients) vient de la banque, par `aliments.json` : elle ne se corrige que là-bas.
+Prix : `src/commun/prix.js`, pour les deux collections. Textes et couleurs d'En scène : `src/data/pizzas.js` et `src/data/carte.js` ; de La roue : `roue/src/carte.js`. La recette (nom, pâte, ingrédients) vient de la banque, par `aliments.json` : elle ne se corrige que là-bas.
 
 ## Les modèles 3D
 
@@ -24,7 +34,8 @@ Ils viennent de la banque [blender-aliments](https://github.com/MatNgl/blender-a
 
 ```bash
 node ../blender-aliments/outils/prendre.mjs . --verifie   # ce qui a changé dans la banque
-node ../blender-aliments/outils/prendre.mjs .             # mettre à jour
+node ../blender-aliments/outils/prendre.mjs .             # mettre à jour En scène
+node ../blender-aliments/outils/prendre.mjs ./roue        # mettre à jour La roue
 ```
 
 Un modèle ou une image remplacés changent d'adresse tout seuls. La construction s'arrête si un fichier attendu par une recette manque. Après une mise à jour, `scripts/decors.sh` refait les images propres au site : cartons, table de Corso, et aperçus des liens partagés (`scripts/partage.html`, une image par page).
@@ -33,9 +44,9 @@ Chaque pizza a une référence et cinq alternatives. Le visiteur en voit une, ti
 
  La page `banque/` est une copie en ligne de celle de la banque, pour consulter tous les modèles.
 
-## Le catalogue de styles
+## En scène
 
-`index.html` présente quatre styles, une bande chacun. Tous partagent les mêmes pizzas, la même scène 3D et la même carte (`src/data/pizzas.js`).
+`index.html` présente ses quatre styles, une bande chacun, et mène à La roue. Tous partagent les mêmes pizzas, la même scène 3D et la même carte (`src/data/pizzas.js`).
 
 | Style | Page | Ce qui le distingue |
 |---|---|---|
@@ -50,11 +61,11 @@ Chaque pizza a une référence et cinq alternatives. Le visiteur en voit une, ti
 
 ## La commande en ligne
 
-L'onglet « La commande » de l'accueil ouvre `commande.html#<style>` : même parcours dans les quatre styles (`src/commande/`).
+Le bouton « Commander », en haut de chaque style, ouvre `commande.html#<style>` ; « La carte » en revient. Même parcours dans les quatre styles (`src/commande/`).
 
 - Toutes les familles de `src/data/carte.js` s'y trouvent, avec des onglets dans l'en-tête et un seul panier.
 - Carte, fiche en 3D (retirer un ingrédient l'enlève de la pizza), panier, livraison ou à emporter, coordonnées, confirmation.
-- Prix, frais et délais : `src/commande/cart.js` (`DELIVERY`, `PICKUP`) et `TAKEAWAY_DISCOUNT` dans `src/data/pizzas.js`.
+- Prix, frais et délais : `src/commun/prix.js`.
 - Prototype : rien n'est envoyé. Le panier est gardé sur l'appareil, les coordonnées jamais.
 - Images des cartons : `scripts/decors.sh`.
 
@@ -82,7 +93,7 @@ Vue de dessus, une boisson ne se reconnaît pas. Avec `face: true` dans `src/dat
 
 ## La pizza à la carte
 
-Dans la commande, « Personnaliser » retire ou ajoute des ingrédients. Tout vient de la banque (`"perso": true` dans `aliments.json`) : les quatre suppléments de chaque pizza, leur place, l’endroit où les autres pièces se posent quand un ingrédient part, et une ombre par ingrédient. Le site garde les prix et les noms courts (`src/commande/choix.js`).
+Dans la commande, « Personnaliser » retire ou ajoute des ingrédients. Tout vient de la banque (`"perso": true` dans `aliments.json`) : les quatre suppléments de chaque pizza, leur place, l’endroit où les autres pièces se posent quand un ingrédient part, et une ombre par ingrédient. Les prix sont dans `src/commun/prix.js`, les noms courts dans `src/commande/choix.js`.
 
 - Dans la scène : `compose({ without, plus })` change la pizza (le dernier appel gagne), `photo(côté)` la photographie de dessus pour le panier. Après une panne graphique, la composition revient.
 

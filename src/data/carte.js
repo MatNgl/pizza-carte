@@ -8,41 +8,41 @@ import { PIZZAS, produit } from './pizzas.js';
 export const FAMILIES = [
   { id: 'antipasti', name: 'Antipasti', one: 'entrée', many: 'entrées', hero: 'burrata', colors: { bg: '#1F5B45', ink: '#E6F2DC' },
     items: [
-      produit('burrata', { price: 11,
+      produit('burrata', {
         big: { wide: ['BURR', 'ATA'], narrow: ['BUR', 'RA', 'TA'] },
         colors: { stage: '#1F5B45', panel: '#E2EFDD', ink: '#0F2A20', accent: '#1F5B45' } }),
-      produit('tagliere', { price: 16,
+      produit('tagliere', {
         big: { wide: ['TAGL', 'IERE'], narrow: ['TA', 'GLIE', 'RE'] },
         colors: { stage: '#DDC79C', panel: '#F9F0DD', ink: '#2E1A10', accent: '#8A2F1E' } }),
-      produit('bruschette', { price: 8,
+      produit('bruschette', {
         big: { wide: ['BRUS', 'CHETTE'], narrow: ['BRU', 'SCHE', 'TTE'] },
         colors: { stage: '#B9C98F', panel: '#F1F5DF', ink: '#20300F', accent: '#9A2C14' } }),
     ] },
   { id: 'pasta', name: 'Pasta', one: 'plat de pâtes', many: 'plats de pâtes', hero: 'spaghetti', colors: { bg: '#F0B63A', ink: '#3B1D05' },
     items: [
-      produit('spaghetti', { price: 12,
+      produit('spaghetti', {
         big: { wide: ['SPA', 'GHETTI'], narrow: ['SPA', 'GHE', 'TTI'] },
         colors: { stage: '#F0B63A', panel: '#FFF1CF', ink: '#3B1D05', accent: '#8F3B00' } }),
-      produit('lasagne', { price: 14.5,
+      produit('lasagne', {
         big: { wide: ['LASA', 'GNE'], narrow: ['LA', 'SA', 'GNE'] },
         colors: { stage: '#2E6B54', panel: '#DDEEDF', ink: '#0F2A20', accent: '#1F5B45' } }),
     ] },
   { id: 'pizze', name: 'Pizze', one: 'pizza', many: 'pizzas', hero: 'margherita', colors: { bg: '#B8321F', ink: '#F9E6CC' }, items: PIZZAS },
   { id: 'dolci', name: 'Dolci', one: 'dessert', many: 'desserts', hero: 'tiramisu', colors: { bg: '#E9B7B0', ink: '#3A1714' },
     items: [
-      produit('tiramisu', { price: 7.5,
+      produit('tiramisu', {
         big: { wide: ['TIRA', 'MISÙ'], narrow: ['TI', 'RA', 'MISÙ'] },
         colors: { stage: '#E9B7B0', panel: '#FCEBE6', ink: '#3A1714', accent: '#8A3A33' } }),
-      produit('panna_cotta', { price: 7,
+      produit('panna_cotta', {
         big: { wide: ['PANNA', 'COTTA'], narrow: ['PAN', 'NA', 'COTTA'] },
         colors: { stage: '#7E1F3A', panel: '#FBE3E6', ink: '#3A0A18', accent: '#8E2342' } }),
     ] },
   { id: 'bevande', name: 'Bevande', one: 'boisson', many: 'boissons', hero: 'spritz', colors: { bg: '#1E5872', ink: '#E4F1F5' },
     items: [
-      produit('spritz', { price: 9, face: true, through: '#FF7A1C',
+      produit('spritz', { face: true, through: '#FF7A1C',
         big: { wide: ['SPR', 'ITZ'], narrow: ['SPR', 'ITZ'] },
         colors: { stage: '#1E5872', panel: '#E2F0F4', ink: '#0B2733', accent: '#1E5872' } }),
-      produit('coca_cola', { price: 4, face: true, through: '#7A2E12',
+      produit('coca_cola', { face: true, through: '#7A2E12',
         big: { wide: ['COCA', 'COLA'], narrow: ['COCA', 'COLA'] },
         colors: { stage: '#EADBC6', panel: '#FBF4EA', ink: '#2B0A08', accent: '#C4141B' } }),
     ] },

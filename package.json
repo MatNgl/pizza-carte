@@ -1,27 +1,39 @@
 {
   "name": "pizza-carte",
   "version": "1.0.0",
-  "description": "Brace Viva : carte 3D d’une pizzeria fictive au feu de bois",
+  "description": "La carte d’un restaurant italien fictif, en 3D : deux collections, onze styles, et la commande en ligne",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "dev:roue": "vite roue",
+    "build": "vite build && vite build roue --outDir ../dist/roue --emptyOutDir",
     "preview": "vite preview"
   },
   "dependencies": {
     "@fontsource-variable/anybody": "^5.3.1",
+    "@fontsource-variable/archivo-narrow": "^6.0.0",
+    "@fontsource-variable/bodoni-moda": "^6.0.0",
     "@fontsource-variable/figtree": "^5.3.1",
+    "@fontsource-variable/georama": "^6.0.0",
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource-variable/josefin-sans": "^5.3.1",
+    "@fontsource-variable/mona-sans": "^6.0.0",
+    "@fontsource-variable/outfit": "^6.0.0",
+    "@fontsource-variable/playfair-display": "^6.0.0",
+    "@fontsource/alfa-slab-one": "^6.0.0",
     "@fontsource/bagel-fat-one": "^5.3.1",
     "@fontsource/forum": "^5.3.1",
     "@fontsource/limelight": "^5.3.1",
+    "@fontsource/lobster": "^6.0.0",
+    "@fontsource/shrikhand": "^6.0.0",
+    "@fontsource/yellowtail": "^6.0.0",
     "gsap": "^3.15.1",
     "three": "^0.188.0"
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
     "@pmndrs/assets": "^1.7.0",
+    "sharp": "^0.35.6",
     "vite": "^8.4.5"
   },
   "private": true,

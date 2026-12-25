@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>Labo</title><style>html,body{margin:0}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import { creerMoteur } from './src/scene/moteur.js';
+import { CARTE } from './src/carte.js';
+// Page de contrôle, hors du site : ?t=côté en px
+const q = new URLSearchParams(location.search), t = +(q.get('t') ?? 900);
+const m = creerMoteur(document.getElementById('c'), { transparent: true });
+m.habiller(null, { env: .62, cle: 2.7, teinte: '#fff4e4', rebond: .35 }); m.taille(t, t, 1); m.cadrer({ rayon: t / 2.1, cx: t / 2, cy: t / 2 });
+window.labo = { m, CARTE, async voir(id, deg = 0, zoom = 1, cx = .5, cy = .5) { const r = CARTE.find((p) => p.id === id); await m.charger(r); m.cadrer({ rayon: zoom * t / 2.1, cx: t * cx, cy: t * cy }); m.dessiner([{ id, x: 0, angle: deg * Math.PI / 180 }]); return m.renderer.info.render.triangles; } };
+</script>
