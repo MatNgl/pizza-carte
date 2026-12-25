@@ -7,12 +7,12 @@ import './giro.css';
 import { gsap } from 'gsap';
 import { FAMILIES, ITEMS } from '../data/carte.js';
 import { photoUrl } from '../data/files.js';
-import { clamp, euros, h, lerp, priceOf } from '../ui/format.js';
+import { heading, clamp, euros, h, lerp, priceOf } from '../ui/format.js';
 import { createIngredients, createMode, createTools } from '../ui/controls.js';
 import { createPrice } from '../ui/price.js';
 import { around, deck, loop } from '../ui/loop.js';
 import { createFamilies } from './families.js';
-import { backLink, createKit, indexOf, isWide, many, reduced, root } from './kit.js';
+import { createKit, indexOf, isWide, many, reduced, root } from './kit.js';
 
 const RAD = Math.PI / 180;
 const ease = (v) => v * v * (3 - 2 * v);
@@ -50,7 +50,7 @@ const mode = createMode((m) => kit.setMode(m)), tools = createTools({ onLayers: 
 const hub = h('button', { type: 'button', class: 'hub', onclick: () => kit.choose() }); // au centre de la roue entière : la famille, et le chemin vers les autres
 const chevron = h('button', { type: 'button', class: 'grip', onclick: () => go(view === 1 ? 2 : 1) });
 chevron.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const brand = h('header', { class: 'brand' }, h('h1', { class: 'brand__name' }, 'Giro', h('span', { class: 'vh' }, ', la carte')), backLink('giro'));
+const brand = h('header', { class: 'brand' }, ...heading('Giro', 'la carte'));
 const wheel = h('nav', { class: 'wheel', 'aria-label': 'La carte, en roue' }, disc);
 const families = createFamilies({ families: FAMILIES, onPick: (f, image) => kit.enter(f, { id: f.hero, image }) });
 const parts = [wheel, info, tools.el, mode.el, chevron, hub];

@@ -18,7 +18,11 @@ export const h = (tag, props = {}, ...kids) => {
   el.append(...kids.filter((x) => x != null));
   return el;
 };
-/** vers la commande en ligne du même style */
-export const orderLink = (style) => h('a', { class: 'go-order', href: `./commande.html#${style}` }, 'Commander');
+/** l’en-tête d’un style : une flèche et le nom, qui ramènent tous deux à l’accueil. what : ce qu’est la page, pour les lecteurs d’écran */
+export const heading = (name, what, { usage = 'carte', tag = 'h1', cls = 'brand__name' } = {}) => {
+  const href = `./index.html#${usage}`, back = h('a', { class: 'back', href, 'aria-label': 'Tous les styles' });
+  back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4.5M11 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  return [back, h(tag, { class: cls }, h('a', { class: 'home', href, title: 'Tous les styles' }, name), h('span', { class: 'vh' }, `, ${what}`))];
+};
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;

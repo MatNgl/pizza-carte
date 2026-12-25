@@ -1,13 +1,13 @@
 // Styles « à la pelle » (Nerofumo, Corso) : les familles, puis trois vues par étapes ; le texte est présenté une fois le plat posé.
 // Tout ce qui se voit est dans la feuille du style ; ici, la structure et les gestes.
 import { FAMILIES, familyOf, ITEMS } from '../data/carte.js';
-import { clamp, h, ingredientLine, lerp, priceOf } from '../ui/format.js';
+import { heading, clamp, h, ingredientLine, lerp, priceOf } from '../ui/format.js';
 import { createIngredients, createMode, createTools } from '../ui/controls.js';
 import { createPanel } from '../ui/panel.js';
 import { createPrice } from '../ui/price.js';
 import { around } from '../ui/loop.js';
 import { createFamilies } from './families.js';
-import { backLink, createKit, indexOf, isWide, many, reduced, root } from './kit.js';
+import { createKit, indexOf, isWide, many, reduced, root } from './kit.js';
 
 const arrow = (d) => { const s = h('span', { class: 'arrow', 'aria-hidden': 'true' }); s.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d < 0 ? 'M15 4 7 12l8 8' : 'M9 4l8 8-8 8'}" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`; return s; };
 
@@ -36,7 +36,7 @@ export async function startStyle({ name, tagline, stage, fonts = [], ground = nu
   const card = h('div', { class: 'card' },
     h('button', { type: 'button', class: 'step', 'aria-label': 'Produit précédent', onclick: () => kit.step(-1) }, arrow(-1)), mode.el, all,
     h('button', { type: 'button', class: 'step', 'aria-label': 'Produit suivant', onclick: () => kit.step(1) }, arrow(1)));
-  const brand = h('header', { class: 'brand' }, h('h1', { class: 'brand__name' }, name, h('span', { class: 'vh' }, ', la carte')), backLink(name.toLowerCase()));
+  const brand = h('header', { class: 'brand' }, ...heading(name, 'la carte'));
 
   /* ---------- la carte entière ---------- */
   const rows = ITEMS.map((p) => {

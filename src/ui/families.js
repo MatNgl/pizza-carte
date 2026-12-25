@@ -1,6 +1,6 @@
 // L’écran des familles : une bande par famille, dans sa couleur, son nom en énorme, un plat qui dépasse du bord.
 // Celle qu’on touche prend tout l’écran ; son plat, lui, s’envole vers sa place (envol.js) et devient le premier produit montré.
-import { h, orderLink } from './format.js';
+import { h, heading } from './format.js';
 import { emWidth } from './dough.js';
 import { photoUrl } from '../data/files.js';
 import { envol } from './envol.js';
@@ -16,7 +16,7 @@ export function createFamilies({ families, brand, onPick, reduced }) {
   });
   const title = h('h2', { class: 'fams__title vh', tabindex: '-1' }, 'La carte');
   const el = h('section', { class: 'fams', 'aria-label': 'Les familles de la carte', hidden: true },
-    h('header', { class: 'fams__top' }, h('span', { class: 'brand__name' }, brand), title, h('nav', { class: 'brand__nav', 'aria-label': 'Navigation' }, orderLink('brace-viva'), h('a', { class: 'brand__back', href: './index.html', 'aria-label': 'Tous les styles' }, 'Styles'))),
+    h('header', { class: 'fams__top' }, ...heading(brand, 'la carte', { tag: 'p' }), title),
     h('div', { class: 'fams__list' }, ...bands.map((b) => b.el)));
   let busy = false, turn = 0; // turn : un retour en arrière pendant la sortie l’annule
   async function pick(f, band) {

@@ -36,8 +36,11 @@
     <div class="texte" aria-hidden="true"><div class="noms"></div><div class="garnitures"></div><div class="prix"></div><div class="repere"></div></div>
     <div class="lecture"><p id="annonce" aria-live="polite"></p><button type="button" id="avant">Pizza précédente</button><button type="button" id="apres">Pizza suivante</button></div>
     <button type="button" class="poignee" aria-expanded="true" aria-label="Informations de la pizza"></button>
-    <div class="rangee"></div>
+    <div class="duo"><button type="button" class="bouton vide" id="perso">Personnaliser</button><div class="rangee"></div></div>
   </main>
+  <div id="detail" role="dialog" aria-labelledby="titre-detail" hidden>
+    <section class="fiche defile"><h2 class="titre" id="titre-detail" tabindex="-1"></h2><p class="cout chiffre"></p><p class="avec"></p><dl></dl><div class="carte-libre" hidden></div><div class="duo"><button type="button" class="bouton vide" id="composer"></button><div class="rangee"></div></div></section>
+  </div>
   <a class="enseigne" href="#" title="Revenir au choix des styles"></a>
 </div>
 <script type="module" src="./src/main.js"></script>

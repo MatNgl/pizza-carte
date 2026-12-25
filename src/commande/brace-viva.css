@@ -15,5 +15,3 @@
 .item--face .item__img { width: 100%; margin: 0; } .item--face .item__pic { width: 184px; left: calc((clamp(210px, 56vw, 300px) - 60px) / 2 - 92px); }
 @media (max-width: 359px) { .item--face .item__pic { left: -27px; } } @media (min-width: 640px) { .item--face .item__pic { width: 214px; left: -19px; } } @media (min-width: 1360px) { .item--face .item__pic { width: 216px; left: 8px; } }
 .opt, .pz__open { border-width: 2px; border-color: var(--ink); font-weight: 600; } .pz__open { font: 700 17px/1 var(--display); font-stretch: 78%; } .opt { --opt-on: var(--ink); --opt-on-ink: var(--panel); }
-.top__card { --go-r: 0; }
-@media (max-width: 359px) { .top__name { font-size: 18px; } .top .top__card { padding: 0 9px; } }

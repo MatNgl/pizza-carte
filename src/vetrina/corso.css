@@ -4,7 +4,7 @@
 /* le store : un lambrequin festonné, son ombre tombe sur les pavés */
 .brand { background: var(--green); color: var(--plaque); filter: drop-shadow(0 7px 7px rgb(60 24 8 / .34)); }
 .brand::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 15px; pointer-events: none; background: radial-gradient(circle at 50% -3px, var(--green) 16px, var(--plaque) 16.6px 17.6px, transparent 18.200px) 50% 0 / 32.500px 15px repeat-x; }
-.brand__name { font: 400 28px/1 var(--display); letter-spacing: .01em; } .back { font-size: 16px; font-weight: 500; padding-top: 3px; } .back svg { margin-top: -4px; } .go-order { font-size: 15px; padding-top: 3px; }
+.brand__name { font: 400 28px/1 var(--display); letter-spacing: .01em; } .home { padding-bottom: .22em; }
 .wait { background: rgb(23 70 58 / .25); }
 
 /* la plaque de rue */

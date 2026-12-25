@@ -7,7 +7,7 @@ import { changements, enCle, enLigne, enToutes, lire, prixDe, ranger } from './c
 import { garderPanier, lirePanier, suivrePanier } from '../../src/commun/panier.js';
 import { EMPORTER, fraisDe, MAX } from '../../src/commun/prix.js';
 
-export const RANGEE = 58; // hauteur prise au bas de la fiche, en px
+export const RANGEE = { large: 58, haute: 74 }; // hauteur prise au bas de la fiche, en px ; sur téléphone, le repère passe au-dessus des boutons
 const DELAI = 30 * 60000, CLE = 'pizza-carte/roue';
 const IMG = `${import.meta.env.BASE_URL}img/`;
 const trait = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;

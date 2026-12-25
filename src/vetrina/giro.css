@@ -1,6 +1,6 @@
 /* Giro : « il giro pizza », la tournée. Une roue lie-de-vin sur un ciel lilas ; le prix prend l’ambre du miel. */
 :root { --ground: #c9b6f0; --ink: #3a0b1e; --on: #eadffb; --amber: #ffc25e; --display: 'Bagel Fat One', system-ui, sans-serif; --text: 'Figtree Variable', system-ui, sans-serif; --k: 1; --safe-px: env(safe-area-inset-bottom, 0px); }
-.brand { color: var(--ink); } .brand__name { font: 400 32px/1 var(--display); } .back { font-size: 15px; font-weight: 600; }
+.brand { color: var(--ink); } .brand__name { font: 400 32px/1 var(--display); }
 .wheel { position: fixed; inset: 0; pointer-events: none; touch-action: none; user-select: none; -webkit-user-select: none; } .wheel > * { pointer-events: auto; }
 .disc { position: absolute; left: 0; top: 0; border-radius: 50%; background: var(--ink); cursor: grab; will-change: transform; touch-action: none; }
 .slot { cursor: pointer; position: absolute; left: 0; top: 0; border-radius: 50%; will-change: transform; touch-action: none; color: var(--on); } .slot__hole { position: absolute; inset: 3%; border-radius: 50%; background: #25050f; box-shadow: inset 0 4px 9px rgb(0 0 0 / .55), 0 1px 0 rgb(255 255 255 / .1); }
@@ -20,7 +20,7 @@ html:not(.is-wide) .tools { position: fixed; z-index: 1; left: 0; top: 0; } .too
 
 .is-wide .info { transform-origin: 0 50%; } .is-wide .dish { text-align: right; } .is-wide .dish__head { justify-content: flex-end; font-size: calc(44px * var(--k)); } .is-wide .dish .ings { font-size: calc(18px * var(--k)); text-wrap: balance; }
 .is-wide .mode { left: auto; top: auto; right: clamp(20px, 2.6vw, 44px); bottom: 26px; width: 250px; background: var(--ink); } .is-wide .tools { position: fixed; z-index: 1; right: calc(clamp(20px, 2.6vw, 44px) + 262px); bottom: 27px; }
-.is-wide .brand { left: auto; right: 0; width: auto; } .is-wide .brand__name { position: fixed; left: clamp(20px, 2.6vw, 44px); top: 22px; font-size: 44px; color: var(--on); }
+.is-wide .brand { right: auto; width: auto; left: clamp(20px, 2.6vw, 44px); top: 14px; padding: 0; color: var(--on); } .is-wide .brand__name { font-size: 44px; }
 
 /* les familles : la roue elle-même, une famille par logement ; elle tourne quand on choisit */
 .fams { --n: 4; --u: min(100vw / 390, (100dvh - 60px) / 590, 1.75px); overflow: hidden; padding: 0; color: var(--on); }
@@ -33,7 +33,7 @@ html:not(.is-wide) .tools { position: fixed; z-index: 1; left: 0; top: 0; } .too
 /* à cinq sur un écran étroit : les logements se rangent en ovale, sinon les deux du milieu sortent de l’écran */
 @media (max-aspect-ratio: 1/1) { .fams[data-n="5"] .fam { --rx: calc(121 * var(--u)); --ry: calc(180 * var(--u)); } .fams[data-n="5"] .fam__pic { width: calc(112 * var(--u)); } }
 .is-leaving .fams__list { transform: rotate(80deg) scale(1.25); transition: transform .6s cubic-bezier(.5,0,.3,1); } .is-leaving .fam:not(.is-chosen), .is-leaving .fams__title { opacity: 0; transition: opacity .25s; }
-.is-choosing.is-wide .brand__name { color: var(--ink); }
+.is-choosing.is-wide .brand { color: var(--ink); }
 html:not(.is-wide) .tools { width: calc(100% - 24px); pointer-events: none; } .tool { pointer-events: auto; } .tool--family { text-decoration: none; } .tool--family::before { content: ''; position: absolute; z-index: -1; inset: 4px 0; border-radius: 99px; border: 2px solid var(--ink); } .tools .tool--family { padding: 0 33px 0 16px; } .tool--family::after { right: 15px; border-width: 2.4px 0 0 2.4px; }
 .is-wide .tools { display: flex; } .is-wide .tool--family { display: block; } .is-wide.is-dish .tools { right: clamp(20px, 2.6vw, 44px); }
 .hub { position: fixed; z-index: 1; left: 0; top: 0; min-height: 44px; padding: 0 14px; font: 400 calc(27px * var(--k))/1 var(--display); color: var(--amber); } .is-wide .hub { display: none; }

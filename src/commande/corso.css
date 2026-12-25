@@ -3,7 +3,7 @@
   --p-bg: #f5efe1; --p-ink: #17463a; --p-dim: #4a5f52; --p-line: rgb(23 70 58 / .28); --field: #fffaf0; --field-line: #17463a; --bad: #a5311f; --go: #a5311f; }
 html { background: #17463a; } body { font-size: 17px; } .app { min-height: 100vh; background: linear-gradient(rgb(255 226 178 / .4), transparent 60vh), url(../vetrina/sampietrini.svg) 50% 0 / 240px 120px #c98f63; }
 .top { filter: drop-shadow(0 6px 6px rgb(60 24 8 / .32)); } .top::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 15px; pointer-events: none; background: radial-gradient(circle at 50% -3px, #17463a 16px, #f5efe1 16.6px 17.6px, transparent 18.2px) 50% 0 / 32.5px 15px repeat-x; }
-.top__name { font-size: 28px; } .top__back, .top__card { padding-top: 3px; } .top .ico { margin-top: -4px; } .seg__b, .cta, .qty__n, .count, .field label { padding-top: 4px; } .cta { padding-top: 11px; } .count { padding-top: 3px; }
+.top__name { font-size: 28px; } .top .home { padding-bottom: .22em; } .seg__b, .cta, .qty__n, .count, .field label { padding-top: 4px; } .cta { padding-top: 11px; } .count { padding-top: 3px; }
 .chip { padding-top: 4px; border-radius: 6px; font-size: clamp(15.5px, 4.6vw, 18px); } .chip[aria-current] { background: #f5efe1; color: #17463a; } .chips { padding-bottom: 6px; }
 .sec__t { width: fit-content; margin: 34px 0 24px calc(var(--gut) - 2px); padding: 9px 18px 5px; background: #17463a; color: #f5efe1; border-radius: 6px; box-shadow: 0 5px 12px rgb(60 24 8 / .3); }
 .service { padding-top: 32px; } .seg { box-shadow: 0 4px 12px rgb(60 24 8 / .26); } .service__info { color: #2c1406; font-weight: 500; font-size: 16px; }

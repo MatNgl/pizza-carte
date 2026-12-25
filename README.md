@@ -64,7 +64,7 @@ Chaque pizza a une référence et cinq alternatives. Le visiteur en voit une, ti
 
 ## La commande en ligne
 
-Le bouton « Commander », en haut de chaque style, ou l'onglet « Commande » de l'accueil, ouvre `commande.html#<style>` ; « La carte » en revient. Même parcours dans les quatre styles (`src/commande/`).
+L'onglet « Commande » de l'accueil ouvre `commande.html#<style>`. La flèche et le nom du style ramènent à l'accueil. Même parcours dans les quatre styles (`src/commande/`).
 
 - Toutes les familles de `src/data/carte.js` s'y trouvent, avec des onglets dans l'en-tête et un seul panier.
 - Carte, fiche en 3D (retirer un ingrédient l'enlève de la pizza), panier, livraison ou à emporter, coordonnées, confirmation.

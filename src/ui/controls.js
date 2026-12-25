@@ -1,11 +1,9 @@
 // Commandes partagées entre bureau et mobile : elles n’existent qu’une fois et changent de parent.
-import { h, ingredientLabels, orderLink } from './format.js';
+import { h, ingredientLabels, heading } from './format.js';
 import { RESTAURANT } from '../data/pizzas.js';
 
 export function createBrand() {
-  return h('header', { class: 'brand' },
-    h('h1', { class: 'brand__name' }, RESTAURANT.name, h('span', { class: 'vh' }, ', la carte')),
-    h('nav', { class: 'brand__nav', 'aria-label': 'Navigation' }, orderLink('brace-viva'), h('a', { class: 'brand__back', href: './index.html', 'aria-label': 'Tous les styles' }, 'Styles')));
+  return h('header', { class: 'brand' }, ...heading(RESTAURANT.name, 'la carte'));
 }
 
 export function createMode(onPick) {

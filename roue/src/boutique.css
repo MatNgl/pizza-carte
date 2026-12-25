@@ -158,10 +158,11 @@ button, input { font: inherit; color: inherit; }
 .bouton:active, .compteur button:active { filter: brightness(.88); }
 .rangee { position: relative; z-index: 2; display: flex; } .fiche .rangee { grid-column: 1 / -1; margin-top: 8px; } .fiche .rangee > * { flex: 1; } .fiche .compteur { justify-content: space-between; } .fiche .compteur button { width: 56px; }
 .vente .article .fiche { grid-template-rows: auto auto 1fr auto; } .article .rangee { padding-top: 8px; margin-top: 0; } .article .rangee > * { height: 46px; } .article .rangee .bouton { padding: 0 10px; } #detail .rangee { order: 5; }
-#mer .rangee { position: absolute; right: var(--marge); bottom: calc(var(--bas) - 50px + env(safe-area-inset-bottom)); transition: opacity .15s; }
-.zoom #mer .rangee, .zoom .coin { opacity: 0; visibility: hidden; }
-#site.vente[data-style] .texte .repere { left: 0; right: auto; width: auto; bottom: -31px; justify-content: flex-start; }
-#site.vente[data-style=nebbia] .texte .repere { width: 44%; }
+#mer .duo { position: absolute; z-index: 2; left: var(--marge); right: var(--marge); bottom: calc(var(--bas) - 66px + env(safe-area-inset-bottom)); transition: opacity .15s; } #site:not(.vente) #mer .duo { display: none; } #mer .duo .compteur { width: 100%; justify-content: space-between; } #mer .duo .rangee > * { flex: 1; }
+.zoom #mer .duo, .zoom .coin { opacity: 0; visibility: hidden; }
+/* dans la roue, l'atelier est une fiche posée devant la pizza : le décor reste celui de la roue */
+#site #detail[data-style] { z-index: 4; background: none; pointer-events: none; overflow: hidden; } #site #detail .fiche { grid-row: 2; pointer-events: auto; box-shadow: 0 -8px 26px rgb(0 0 0 / .22); } #site #detail :is(.avec, dl) { display: none; } #site #detail .titre:focus { outline: 0; }
+#site.vente[data-style] .texte .repere { bottom: -7px; }
 .compteur { display: flex; align-items: center; height: 48px; border-radius: var(--rond); background: rgb(var(--bouton)); color: rgb(var(--sur)); font-size: 18px; }
 .compteur button { width: 46px; height: 100%; display: grid; place-items: center; border: 0; background: none; color: inherit; cursor: pointer; border-radius: inherit; } .compteur button:disabled { opacity: .4; cursor: default; }
 .compteur svg, .fermer svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
@@ -221,7 +222,10 @@ button, input { font: inherit; color: inherit; }
 [data-style=nebbia] .quand .heure { letter-spacing: -.05em; }
 .total + .bouton { margin-top: 14px; }
 @media (min-aspect-ratio: 23/20) {
-  #mer .rangee { bottom: calc(var(--bas) - 52px); } .coin { padding: 20px 24px; } .coin > div { flex-direction: row-reverse; align-items: center; } .coin .bascule { margin-top: 0; height: 46px; } .bascule i { top: 8px; } .coin.efface .sac { transform: translateX(120px); } #site .coin .retour + div { gap: 12px; } .bascule span { display: block; } .sac { height: 52px; font-size: 19px; padding: 0 18px 0 14px; }
+  #mer .duo { left: auto; bottom: calc(var(--bas) - 52px); } #mer .duo > *, #mer .duo .rangee > * { flex: none; } #mer .duo .bouton { padding: 0 24px; } #mer .duo .compteur { width: auto; }
+  #site.vente[data-style] .texte .repere { left: 0; right: auto; width: auto; bottom: -31px; justify-content: flex-start; } #site.vente[data-style=nebbia] .texte .repere { width: 44%; }
+  #site #detail .fiche { grid-row: 1; grid-column: 2; padding-top: 84px; } #site.atelier .bascule { visibility: hidden; } /* la place du sac */ .coin { padding: 20px 24px; } .coin > div { flex-direction: row-reverse; align-items: center; } .coin .bascule { margin-top: 0; height: 46px; } .bascule i { top: 8px; } .coin.efface .sac { transform: translateX(120px); } #site .coin .retour + div { gap: 12px; } .bascule span { display: block; } .sac { height: 52px; font-size: 19px; padding: 0 18px 0 14px; }
   #comptoir section, [data-style=lido] #comptoir section { left: auto; top: 0; width: min(480px, 60vw); max-height: none; --cote: 34px; border-radius: 0; }
   .quand .heure { font-size: calc(88px * var(--t)); }
 }
+@media (min-aspect-ratio: 23/20) and (max-height: 480px) { #site.vente[data-style] .texte .repere { display: none; } } /* téléphone couché : les deux boutons prennent la ligne */

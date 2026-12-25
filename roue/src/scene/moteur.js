@@ -5,6 +5,7 @@ import { creerLumiere } from './lumiere.js';
 import { creerPizza } from './pizza.js';
 
 const CHAMP = 20; // degrés
+const NEUTRE = { env: 0.62, cle: 2.7, teinte: '#fff4e4', rebond: 0.35 }; // la lumière sans style, celle du catalogue
 export const INCLINAISON = 7 * Math.PI / 180;
 
 export function creerMoteur(canvas, { transparent = false, ombre = 2048, plafond, surPerte, surRetour } = {}) {
@@ -19,9 +20,9 @@ export function creerMoteur(canvas, { transparent = false, ombre = 2048, plafond
   const camera = new THREE.PerspectiveCamera(CHAMP, 1, 1, 100);
   const lumiere = creerLumiere(renderer, scene, { ombre });
   const modeles = creerModeles(renderer, { plafond });
-  let fond = null;
+  let fond = null, reglee = null;
   /** Change d'univers : le fond et la lumière ; les pizzas restent en mémoire. */
-  const habiller = (f, reglage) => { fond?.jeter(); fond = f; if (f) scene.add(f.mesh); if (reglage) lumiere.regler(reglage); };
+  const habiller = (f, reglage) => { fond?.jeter(); fond = f; if (f) scene.add(f.mesh); if (reglage) { reglee = reglage; lumiere.regler(reglage); } };
 
   const pizzas = new Map(); // id -> promesse
   const pretes = new Map(), envoyees = new WeakSet();
@@ -89,10 +90,10 @@ export function creerMoteur(canvas, { transparent = false, ombre = 2048, plafond
     renderer.info.reset();
     renderer.render(scene, camera);
   };
-  /** Photo d'une pizza vue de dessus, sur fond transparent : une image carrée de `cote` px. L'appelant redessine sa vue juste après, dans la même image. */
+  /** Photo d'une pizza vue de dessus, sur fond transparent et sous la lumière du catalogue (le canevas doit être transparent) : une image carrée de `cote` px. L'appelant redessine sa vue juste après, dans la même image. */
   const photo = (id, cote) => {
     if (perdu || !pretes.has(id)) return null; const rayon = Math.min(L, H) / 2.16, k = renderer.domElement.width / L, c = document.createElement('canvas'); c.width = c.height = cote;
-    cadrer({ rayon, cx: L / 2, cy: H / 2, pente: 0.001 }); dessiner([{ id, x: 0, angle: 0 }]);
+    if (fond) fond.mesh.visible = false; if (reglee) lumiere.regler(NEUTRE); cadrer({ rayon, cx: L / 2, cy: H / 2, pente: 0.001 }); dessiner([{ id, x: 0, angle: 0 }]); if (fond) fond.mesh.visible = true; if (reglee) lumiere.regler(reglee);
     const g = c.getContext('2d'), d = 2.12 * rayon; g.imageSmoothingQuality = 'high'; g.drawImage(renderer.domElement, (L / 2 - d / 2) * k, (H / 2 - d / 2) * k, d * k, d * k, 0, 0, cote, cote); return c.toDataURL('image/webp', 0.86);
   };
   return { photo, renderer, scene, camera, lumiere, modeles, charger, garder, get perdu() { return perdu; }, pretes, taille, cadrer, dessiner, habiller };

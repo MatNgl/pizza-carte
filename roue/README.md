@@ -56,7 +56,7 @@ Le nom du style marche aussi pour le catalogue, par exemple [catalogue.html#lido
 - L'heure annoncée est toujours celle de la validation plus 30 minutes.
 - Dans la vue 3D du catalogue, un glissement vif à gauche ou à droite fait rouler la pizza suivante ; un glissement posé la fait tourner, vers le haut ou le bas il la penche, à deux doigts on zoome.
 - Sur téléphone, dans la roue comme dans le catalogue : toucher la pizza, ou tirer la fiche vers le bas, la montre en entier avec son nom ; on remonte la fiche pour retrouver les informations. On passe d'une pizza à l'autre dans les deux vues.
-- **Personnaliser**, dans la vue 3D du catalogue : quatre suppléments choisis pour chaque pizza, trois au maximum ; on retire ou on ajoute un ingrédient, la pizza change sous les yeux, et le panier garde sa vraie photo avec ce qui a changé (− olives noires, + basilic).
+- **Personnaliser**, dans la roue comme dans la vue 3D du catalogue : quatre suppléments choisis pour chaque pizza, trois au maximum ; on retire ou on ajoute un ingrédient, la pizza change sous les yeux, et le panier garde sa vraie photo avec ce qui a changé (− olives noires, + basilic).
 - C'est un prototype : rien n'est envoyé ni payé. Le panier reste dans le navigateur de l'appareil.
 
 **Partout**
@@ -114,6 +114,7 @@ Ils demandent Playwright avec Chromium, et un serveur sur le port 5191 (voir plu
 | `node roue/scripts/plein-roue.cjs lido` | la même chose dans la roue |
 | `node roue/scripts/plein.cjs lido` | la pizza en entier dans le catalogue : tirer la fiche, la remonter, toucher la pizza, changer de pizza dans cette vue |
 | `node roue/scripts/perso.cjs lido` | la pizza à la carte : retirer, ajouter, trois au maximum, prix, annuler, vraies photos au panier, rechargement, panne graphique |
+| `node roue/scripts/perso-roue.cjs lido` | la même chose dans la roue, à toutes les largeurs |
 | `node roue/scripts/perte.cjs roue` | la carte graphique est réinitialisée et la mémoire vidée, comme sur iPhone : la photo prend le relais, la 3D revient, rien n'est noir (`roue` ou `catalogue`) |
 | `node roue/scripts/versions.cjs` | une version par visite, la même partout ; images et commande sur la référence |
 | `node roue/scripts/contraste.cjs lido 390x673` | contraste des lettres mesuré sur l'image rendue |
