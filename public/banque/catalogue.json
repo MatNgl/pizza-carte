@@ -1,5 +1,5 @@
 {
- "version": "2.8.0",
+ "version": "2.11.1",
  "anciens": {
   "pizza:margherita_design": "pizza:margherita",
   "pizza:quattro_design": "pizza:quattro",
@@ -98,6 +98,48 @@
     "img/margherita.webp": "e2a5dd9b",
     "img/dessus/margherita.webp": "080cb842",
     "img/dessus/margherita-s.webp": "913495d1"
+   },
+   "perso": {
+    "supplements": [
+     {
+      "id": "spianata",
+      "label": "Spianata piquante",
+      "model": "salami"
+     },
+     {
+      "id": "champignon",
+      "label": "Champignons de Paris",
+      "model": "mushroom"
+     },
+     {
+      "id": "olive",
+      "label": "Olives noires",
+      "model": "olive"
+     },
+     {
+      "id": "roquette",
+      "label": "Roquette",
+      "model": "arugula"
+     }
+    ],
+    "fichiers": {
+     "models/perso/margherita.json": "ac143f4f",
+     "textures/contact/perso/margherita.webp": "0bd2ffe7",
+     "models/perso/margherita_2.json": "251a1f8e",
+     "textures/contact/perso/margherita_2.webp": "ae89c81f",
+     "models/perso/margherita_3.json": "b2fc0fbf",
+     "textures/contact/perso/margherita_3.webp": "8eebc975",
+     "models/perso/margherita_4.json": "209d56f3",
+     "textures/contact/perso/margherita_4.webp": "a0605d0b",
+     "models/perso/margherita_5.json": "4888f67d",
+     "textures/contact/perso/margherita_5.webp": "7347af68",
+     "models/perso/margherita_6.json": "df4956dd",
+     "textures/contact/perso/margherita_6.webp": "b07ddfe6",
+     "models/toppings/salami.glb": "cf6afe5e",
+     "models/toppings/mushroom.glb": "53e86b8e",
+     "models/toppings/olive.glb": "6e97d46d",
+     "models/toppings/arugula.glb": "020c3861"
+    }
    },
    "poids": 1906037
   },
@@ -205,6 +247,48 @@
     "img/dessus/tonno.webp": "47d3b1a5",
     "img/dessus/tonno-s.webp": "8b479ba7"
    },
+   "perso": {
+    "supplements": [
+     {
+      "id": "cerise",
+      "label": "Tomates cerises",
+      "model": "cherry_tomato"
+     },
+     {
+      "id": "piment",
+      "label": "Piment rouge rôti",
+      "model": "chili"
+     },
+     {
+      "id": "basilic",
+      "label": "Basilic frais",
+      "model": "basil"
+     },
+     {
+      "id": "roquette",
+      "label": "Roquette",
+      "model": "arugula"
+     }
+    ],
+    "fichiers": {
+     "models/perso/tonno.json": "f1862876",
+     "textures/contact/perso/tonno.webp": "b4cbef0e",
+     "models/perso/tonno_2.json": "c0a85011",
+     "textures/contact/perso/tonno_2.webp": "d21f706e",
+     "models/perso/tonno_3.json": "dfc08092",
+     "textures/contact/perso/tonno_3.webp": "31375ed3",
+     "models/perso/tonno_4.json": "a09e2966",
+     "textures/contact/perso/tonno_4.webp": "2cd54a89",
+     "models/perso/tonno_5.json": "ee115c2c",
+     "textures/contact/perso/tonno_5.webp": "01d0c5b4",
+     "models/perso/tonno_6.json": "ac358187",
+     "textures/contact/perso/tonno_6.webp": "f3966205",
+     "models/toppings/cherry_tomato.glb": "ab4192e6",
+     "models/toppings/chili.glb": "f37b0c42",
+     "models/toppings/basil.glb": "183ba8a1",
+     "models/toppings/arugula.glb": "020c3861"
+    }
+   },
    "poids": 2542570
   },
   {
@@ -304,6 +388,48 @@
     "img/dessus/regina.webp": "13b23557",
     "img/dessus/regina-s.webp": "bf7b33cd"
    },
+   "perso": {
+    "supplements": [
+     {
+      "id": "basilic",
+      "label": "Basilic frais",
+      "model": "basil"
+     },
+     {
+      "id": "cerise",
+      "label": "Tomates cerises",
+      "model": "cherry_tomato"
+     },
+     {
+      "id": "parmesan",
+      "label": "Copeaux de parmesan",
+      "model": "parmesan"
+     },
+     {
+      "id": "roquette",
+      "label": "Roquette",
+      "model": "arugula"
+     }
+    ],
+    "fichiers": {
+     "models/perso/regina.json": "8b6059a3",
+     "textures/contact/perso/regina.webp": "6f119572",
+     "models/perso/regina_2.json": "28b88076",
+     "textures/contact/perso/regina_2.webp": "49a5754a",
+     "models/perso/regina_3.json": "46fb3ac6",
+     "textures/contact/perso/regina_3.webp": "87cd1ac9",
+     "models/perso/regina_4.json": "e16691bd",
+     "textures/contact/perso/regina_4.webp": "f6c03ba0",
+     "models/perso/regina_5.json": "55c66992",
+     "textures/contact/perso/regina_5.webp": "f417d424",
+     "models/perso/regina_6.json": "a64debd9",
+     "textures/contact/perso/regina_6.webp": "96afb4f9",
+     "models/toppings/basil.glb": "183ba8a1",
+     "models/toppings/cherry_tomato.glb": "ab4192e6",
+     "models/toppings/parmesan.glb": "a80c74f0",
+     "models/toppings/arugula.glb": "020c3861"
+    }
+   },
    "poids": 2821816
   },
   {
@@ -402,6 +528,48 @@
     "img/quattro.webp": "ce02995c",
     "img/dessus/quattro.webp": "f5bbf991",
     "img/dessus/quattro-s.webp": "408f30a1"
+   },
+   "perso": {
+    "supplements": [
+     {
+      "id": "spianata",
+      "label": "Spianata piquante",
+      "model": "salami"
+     },
+     {
+      "id": "champignon",
+      "label": "Champignons de Paris",
+      "model": "mushroom"
+     },
+     {
+      "id": "cerise",
+      "label": "Tomates cerises",
+      "model": "cherry_tomato"
+     },
+     {
+      "id": "roquette",
+      "label": "Roquette",
+      "model": "arugula"
+     }
+    ],
+    "fichiers": {
+     "models/perso/quattro.json": "0a82b7e0",
+     "textures/contact/perso/quattro.webp": "caf16e7b",
+     "models/perso/quattro_2.json": "459bc9ab",
+     "textures/contact/perso/quattro_2.webp": "729fb75d",
+     "models/perso/quattro_3.json": "d3b51759",
+     "textures/contact/perso/quattro_3.webp": "f2f8a62d",
+     "models/perso/quattro_4.json": "bed1afe8",
+     "textures/contact/perso/quattro_4.webp": "d0b4ec63",
+     "models/perso/quattro_5.json": "f91b5f65",
+     "textures/contact/perso/quattro_5.webp": "86bce9e4",
+     "models/perso/quattro_6.json": "263fd955",
+     "textures/contact/perso/quattro_6.webp": "3111092d",
+     "models/toppings/salami.glb": "cf6afe5e",
+     "models/toppings/mushroom.glb": "53e86b8e",
+     "models/toppings/cherry_tomato.glb": "ab4192e6",
+     "models/toppings/arugula.glb": "020c3861"
+    }
    },
    "poids": 2267892
   },
@@ -509,6 +677,48 @@
     "img/dessus/diavola.webp": "82ee06da",
     "img/dessus/diavola-s.webp": "4a185742"
    },
+   "perso": {
+    "supplements": [
+     {
+      "id": "gorgonzola",
+      "label": "Gorgonzola",
+      "model": "gorgonzola"
+     },
+     {
+      "id": "champignon",
+      "label": "Champignons de Paris",
+      "model": "mushroom"
+     },
+     {
+      "id": "poivron",
+      "label": "Poivrons rôtis",
+      "model": "pepper"
+     },
+     {
+      "id": "oignon",
+      "label": "Oignon rouge",
+      "model": "red_onion"
+     }
+    ],
+    "fichiers": {
+     "models/perso/diavola.json": "08230405",
+     "textures/contact/perso/diavola.webp": "515f9293",
+     "models/perso/diavola_2.json": "349672bf",
+     "textures/contact/perso/diavola_2.webp": "3475f450",
+     "models/perso/diavola_3.json": "6fc69978",
+     "textures/contact/perso/diavola_3.webp": "1ec08d47",
+     "models/perso/diavola_4.json": "8746c7aa",
+     "textures/contact/perso/diavola_4.webp": "224ef75c",
+     "models/perso/diavola_5.json": "ab41b9b9",
+     "textures/contact/perso/diavola_5.webp": "1ad0f196",
+     "models/perso/diavola_6.json": "b2487ee2",
+     "textures/contact/perso/diavola_6.webp": "7db70ed8",
+     "models/toppings/gorgonzola.glb": "7f0eb675",
+     "models/toppings/mushroom.glb": "53e86b8e",
+     "models/toppings/pepper.glb": "997eb991",
+     "models/toppings/red_onion.glb": "b59dedc0"
+    }
+   },
    "poids": 3250654
   },
   {
@@ -615,6 +825,48 @@
     "img/dessus/ortolana.webp": "85aeb288",
     "img/dessus/ortolana-s.webp": "42a8926a"
    },
+   "perso": {
+    "supplements": [
+     {
+      "id": "parmesan",
+      "label": "Copeaux de parmesan",
+      "model": "parmesan"
+     },
+     {
+      "id": "olive",
+      "label": "Olives noires",
+      "model": "olive"
+     },
+     {
+      "id": "oignon",
+      "label": "Oignon rouge",
+      "model": "red_onion"
+     },
+     {
+      "id": "basilic",
+      "label": "Basilic frais",
+      "model": "basil"
+     }
+    ],
+    "fichiers": {
+     "models/perso/ortolana.json": "c9e52c1b",
+     "textures/contact/perso/ortolana.webp": "833bc333",
+     "models/perso/ortolana_2.json": "f7a3a7d0",
+     "textures/contact/perso/ortolana_2.webp": "1a86ab9d",
+     "models/perso/ortolana_3.json": "ebcd6041",
+     "textures/contact/perso/ortolana_3.webp": "51a0d08b",
+     "models/perso/ortolana_4.json": "e327ce0e",
+     "textures/contact/perso/ortolana_4.webp": "1e1c3b48",
+     "models/perso/ortolana_5.json": "7ef18b87",
+     "textures/contact/perso/ortolana_5.webp": "b254dc88",
+     "models/perso/ortolana_6.json": "9de8251b",
+     "textures/contact/perso/ortolana_6.webp": "4dc49c7f",
+     "models/toppings/parmesan.glb": "a80c74f0",
+     "models/toppings/olive.glb": "6e97d46d",
+     "models/toppings/red_onion.glb": "b59dedc0",
+     "models/toppings/basil.glb": "183ba8a1"
+    }
+   },
    "poids": 2560678
   },
   {
@@ -708,6 +960,48 @@
     "img/tartufo.webp": "e5785374",
     "img/dessus/tartufo.webp": "499b313c",
     "img/dessus/tartufo-s.webp": "182aa81c"
+   },
+   "perso": {
+    "supplements": [
+     {
+      "id": "gorgonzola",
+      "label": "Gorgonzola",
+      "model": "gorgonzola"
+     },
+     {
+      "id": "oignon",
+      "label": "Oignon rouge",
+      "model": "red_onion"
+     },
+     {
+      "id": "basilic",
+      "label": "Basilic frais",
+      "model": "basil"
+     },
+     {
+      "id": "roquette",
+      "label": "Roquette",
+      "model": "arugula"
+     }
+    ],
+    "fichiers": {
+     "models/perso/tartufo.json": "642eb502",
+     "textures/contact/perso/tartufo.webp": "2aff5dbe",
+     "models/perso/tartufo_2.json": "a5765f93",
+     "textures/contact/perso/tartufo_2.webp": "0de4a16c",
+     "models/perso/tartufo_3.json": "426f5446",
+     "textures/contact/perso/tartufo_3.webp": "bf65b716",
+     "models/perso/tartufo_4.json": "79b106de",
+     "textures/contact/perso/tartufo_4.webp": "3b6bdff3",
+     "models/perso/tartufo_5.json": "1c676f90",
+     "textures/contact/perso/tartufo_5.webp": "c49dd502",
+     "models/perso/tartufo_6.json": "e8759f88",
+     "textures/contact/perso/tartufo_6.webp": "27bd2ffb",
+     "models/toppings/gorgonzola.glb": "7f0eb675",
+     "models/toppings/red_onion.glb": "b59dedc0",
+     "models/toppings/basil.glb": "183ba8a1",
+     "models/toppings/arugula.glb": "020c3861"
+    }
    },
    "poids": 2690442
   },
@@ -815,6 +1109,48 @@
     "img/dessus/parma.webp": "ef41521e",
     "img/dessus/parma-s.webp": "0ccb0f1b"
    },
+   "perso": {
+    "supplements": [
+     {
+      "id": "gorgonzola",
+      "label": "Gorgonzola",
+      "model": "gorgonzola"
+     },
+     {
+      "id": "champignon",
+      "label": "Champignons de Paris",
+      "model": "mushroom"
+     },
+     {
+      "id": "olive",
+      "label": "Olives noires",
+      "model": "olive"
+     },
+     {
+      "id": "basilic",
+      "label": "Basilic frais",
+      "model": "basil"
+     }
+    ],
+    "fichiers": {
+     "models/perso/parma.json": "0a86b851",
+     "textures/contact/perso/parma.webp": "c8a95d52",
+     "models/perso/parma_2.json": "beb502d9",
+     "textures/contact/perso/parma_2.webp": "68678cb0",
+     "models/perso/parma_3.json": "8b00a83a",
+     "textures/contact/perso/parma_3.webp": "22739319",
+     "models/perso/parma_4.json": "dbb1cdf5",
+     "textures/contact/perso/parma_4.webp": "07500eea",
+     "models/perso/parma_5.json": "ad7ffb28",
+     "textures/contact/perso/parma_5.webp": "453893df",
+     "models/perso/parma_6.json": "69a8b7bb",
+     "textures/contact/perso/parma_6.webp": "ca648725",
+     "models/toppings/gorgonzola.glb": "7f0eb675",
+     "models/toppings/mushroom.glb": "53e86b8e",
+     "models/toppings/olive.glb": "6e97d46d",
+     "models/toppings/basil.glb": "183ba8a1"
+    }
+   },
    "poids": 2557108
   },
   {
@@ -823,13 +1159,17 @@
    "type": "plat",
    "nom": "Bruschette al pomodoro",
    "fichiers": {
-    "models/plats/bruschette.glb": "7aee22b2"
+    "models/plats/bruschette.glb": "1aee92b6"
    },
-   "poids": 1480348,
-   "triangles": 42328,
+   "poids": 1493244,
+   "triangles": 58448,
    "formes": [
     "assiette_planche",
-    "bruschette"
+    "basilic",
+    "garniture",
+    "huile",
+    "pain",
+    "tomate"
    ],
    "pizzas": [],
    "recette": {
@@ -865,9 +1205,9 @@
     ]
    },
    "photos": {
-    "img/bruschette.webp": "fcabe800",
-    "img/dessus/bruschette.webp": "f57ee462",
-    "img/dessus/bruschette-s.webp": "4ac2f665"
+    "img/bruschette.webp": "53d2f0d9",
+    "img/dessus/bruschette.webp": "995f2cd6",
+    "img/dessus/bruschette-s.webp": "06533371"
    }
   },
   {

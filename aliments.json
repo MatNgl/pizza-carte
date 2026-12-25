@@ -543,7 +543,7 @@
    ]
   }
  },
- "version": "2.8.0",
+ "version": "2.11.1",
  "prend": [
   "pizza:margherita",
   "pizza:tonno",
@@ -774,10 +774,10 @@
   "img/spritz.webp": "45a8f358",
   "img/dessus/spritz.webp": "99e29a4f",
   "img/dessus/spritz-s.webp": "43b6c388",
-  "models/plats/bruschette.glb": "7aee22b2",
-  "img/bruschette.webp": "fcabe800",
-  "img/dessus/bruschette.webp": "f57ee462",
-  "img/dessus/bruschette-s.webp": "4ac2f665",
+  "models/plats/bruschette.glb": "1aee92b6",
+  "img/bruschette.webp": "53d2f0d9",
+  "img/dessus/bruschette.webp": "995f2cd6",
+  "img/dessus/bruschette-s.webp": "06533371",
   "models/plats/coca_cola.glb": "dd6279ce",
   "img/coca_cola.webp": "3dd40aa5",
   "img/dessus/coca_cola.webp": "384da489",
