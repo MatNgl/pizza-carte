@@ -35,6 +35,7 @@ export function solveFrame(view, insets, what, at) {
   let pitch = (aspect < 0.8 ? lerp(60, 53, clamp((aspect - 0.5) / 0.3)) : lerp(53, 39, wide)) * DEG;
   if (box) pitch += lerp(0, 4, wide) * DEG; // look into the box rather than at its front
   if (what.exploded) pitch = lerp(34, 24, wide) * DEG;
+  if (what.height > 0.8) pitch = lerp(33, 25, wide) * DEG; // a glass is looked at from the table, not from above
   if (at) pitch = at.pitch;
   // The box is only a setting: the pizza keeps the size it has on the table, the cardboard bleeds.
   const fill = what.fill ?? 1;

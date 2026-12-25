@@ -1,5 +1,5 @@
 {
- "version": "2.5.1",
+ "version": "2.6.0",
  "anciens": {
   "pizza:margherita_design": "pizza:margherita",
   "pizza:quattro_design": "pizza:quattro",
@@ -95,9 +95,9 @@
     "models/toppings/basil.glb": "183ba8a1"
    },
    "photos": {
-    "img/margherita.webp": "28b05558",
-    "img/dessus/margherita.webp": "1433fdbb",
-    "img/dessus/margherita-s.webp": "318ab48e"
+    "img/margherita.webp": "f06a58ac",
+    "img/dessus/margherita.webp": "503cd7e4",
+    "img/dessus/margherita-s.webp": "6455c4e3"
    },
    "poids": 1906037
   },
@@ -201,9 +201,9 @@
     "models/toppings/caper.glb": "5b501fec"
    },
    "photos": {
-    "img/tonno.webp": "0de75770",
-    "img/dessus/tonno.webp": "64291c04",
-    "img/dessus/tonno-s.webp": "abcd80ce"
+    "img/tonno.webp": "0c4556d7",
+    "img/dessus/tonno.webp": "6e412045",
+    "img/dessus/tonno-s.webp": "023a12e8"
    },
    "poids": 2542570
   },
@@ -300,9 +300,9 @@
     "models/toppings/olive.glb": "6e97d46d"
    },
    "photos": {
-    "img/regina.webp": "f3f689c4",
-    "img/dessus/regina.webp": "401b63cd",
-    "img/dessus/regina-s.webp": "a54827c0"
+    "img/regina.webp": "672b9efe",
+    "img/dessus/regina.webp": "920a1165",
+    "img/dessus/regina-s.webp": "2e7bf3cf"
    },
    "poids": 2821816
   },
@@ -399,9 +399,9 @@
     "models/toppings/parmesan.glb": "a80c74f0"
    },
    "photos": {
-    "img/quattro.webp": "9212234d",
-    "img/dessus/quattro.webp": "73ca7ba6",
-    "img/dessus/quattro-s.webp": "15be5bf6"
+    "img/quattro.webp": "60f194b0",
+    "img/dessus/quattro.webp": "510a9f25",
+    "img/dessus/quattro-s.webp": "e255feff"
    },
    "poids": 2267892
   },
@@ -505,9 +505,9 @@
     "models/toppings/basil.glb": "183ba8a1"
    },
    "photos": {
-    "img/diavola.webp": "839b8e23",
-    "img/dessus/diavola.webp": "2f829d8f",
-    "img/dessus/diavola-s.webp": "5cc28d1e"
+    "img/diavola.webp": "f179aad9",
+    "img/dessus/diavola.webp": "db200a95",
+    "img/dessus/diavola-s.webp": "b9898e2f"
    },
    "poids": 3250654
   },
@@ -611,9 +611,9 @@
     "models/toppings/cherry_tomato.glb": "ab4192e6"
    },
    "photos": {
-    "img/ortolana.webp": "bacdcd5f",
-    "img/dessus/ortolana.webp": "14160c40",
-    "img/dessus/ortolana-s.webp": "407e9b66"
+    "img/ortolana.webp": "f24994d7",
+    "img/dessus/ortolana.webp": "6f92d71c",
+    "img/dessus/ortolana-s.webp": "ad3e97a6"
    },
    "poids": 2560678
   },
@@ -705,9 +705,9 @@
     "models/toppings/parmesan.glb": "a80c74f0"
    },
    "photos": {
-    "img/tartufo.webp": "84d0a58b",
-    "img/dessus/tartufo.webp": "c587e8c5",
-    "img/dessus/tartufo-s.webp": "940244fb"
+    "img/tartufo.webp": "0584bcca",
+    "img/dessus/tartufo.webp": "fcbbc40b",
+    "img/dessus/tartufo-s.webp": "e6795dbb"
    },
    "poids": 2690442
   },
@@ -811,9 +811,9 @@
     "models/toppings/arugula.glb": "020c3861"
    },
    "photos": {
-    "img/parma.webp": "c1e51107",
-    "img/dessus/parma.webp": "9fb809e3",
-    "img/dessus/parma-s.webp": "2de03186"
+    "img/parma.webp": "8528770e",
+    "img/dessus/parma.webp": "15e2cd77",
+    "img/dessus/parma-s.webp": "46570576"
    },
    "poids": 2557108
   },
@@ -865,9 +865,9 @@
     ]
    },
    "photos": {
-    "img/burrata.webp": "e0495428",
-    "img/dessus/burrata.webp": "010591aa",
-    "img/dessus/burrata-s.webp": "5ab7e1ac"
+    "img/burrata.webp": "984e4cd7",
+    "img/dessus/burrata.webp": "84fe3a8c",
+    "img/dessus/burrata-s.webp": "5641944d"
    }
   },
   {
@@ -912,9 +912,9 @@
     ]
    },
    "photos": {
-    "img/lasagne.webp": "f3ce4177",
-    "img/dessus/lasagne.webp": "df670afc",
-    "img/dessus/lasagne-s.webp": "5511fc30"
+    "img/lasagne.webp": "74253f70",
+    "img/dessus/lasagne.webp": "dd8f0cf5",
+    "img/dessus/lasagne-s.webp": "534f89f9"
    }
   },
   {
@@ -975,9 +975,9 @@
     ]
    },
    "photos": {
-    "img/panna_cotta.webp": "6ee54080",
-    "img/dessus/panna_cotta.webp": "98ea30f7",
-    "img/dessus/panna_cotta-s.webp": "0a18090f"
+    "img/panna_cotta.webp": "00b471bc",
+    "img/dessus/panna_cotta.webp": "2f988145",
+    "img/dessus/panna_cotta-s.webp": "54f86021"
    }
   },
   {
@@ -1022,9 +1022,62 @@
     ]
    },
    "photos": {
-    "img/spaghetti.webp": "3343bb93",
-    "img/dessus/spaghetti.webp": "ef74bb8b",
-    "img/dessus/spaghetti-s.webp": "fe2885d6"
+    "img/spaghetti.webp": "94d30caa",
+    "img/dessus/spaghetti.webp": "a2d5b79a",
+    "img/dessus/spaghetti-s.webp": "cd4cba79"
+   }
+  },
+  {
+   "id": "spritz",
+   "cle": "plat:spritz",
+   "type": "plat",
+   "nom": "Spritz",
+   "fichiers": {
+    "models/plats/spritz.glb": "0ed63ca5"
+   },
+   "poids": 1170468,
+   "triangles": 30840,
+   "formes": [
+    "boisson",
+    "verre"
+   ],
+   "pizzas": [],
+   "recette": {
+    "name": "Spritz",
+    "dish": "spritz",
+    "cold": true,
+    "ing": [
+     {
+      "id": "i0",
+      "label": "Bitter à l’orange",
+      "model": null
+     },
+     {
+      "id": "i1",
+      "label": "Prosecco",
+      "model": null
+     },
+     {
+      "id": "i2",
+      "label": "Eau gazeuse",
+      "model": null
+     },
+     {
+      "id": "i3",
+      "label": "Orange fraîche",
+      "model": null
+     },
+     {
+      "id": "i4",
+      "label": "Glaçons",
+      "model": null
+     }
+    ]
+   },
+   "photos": {
+    "img/spritz.webp": "3de8d33f",
+    "img/dessus/spritz.webp": "e92095fe",
+    "img/dessus/spritz-s.webp": "db8decf2"
    }
   },
   {
@@ -1090,9 +1143,9 @@
     ]
    },
    "photos": {
-    "img/tagliere.webp": "a1fb067b",
-    "img/dessus/tagliere.webp": "3aedef8b",
-    "img/dessus/tagliere-s.webp": "142f816e"
+    "img/tagliere.webp": "b64eb0cd",
+    "img/dessus/tagliere.webp": "1809e22e",
+    "img/dessus/tagliere-s.webp": "605b7b10"
    }
   },
   {
@@ -1138,9 +1191,9 @@
     ]
    },
    "photos": {
-    "img/tiramisu.webp": "86d5225d",
-    "img/dessus/tiramisu.webp": "cea98362",
-    "img/dessus/tiramisu-s.webp": "3acf1cc7"
+    "img/tiramisu.webp": "5f39431c",
+    "img/dessus/tiramisu.webp": "15189af5",
+    "img/dessus/tiramisu-s.webp": "d76c37b3"
    }
   },
   {

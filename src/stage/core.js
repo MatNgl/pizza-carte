@@ -26,6 +26,8 @@ const LID_OPEN = 112 * DEG;
 const BOX_FRONT = 0.24; // the box rests slightly turned, three-quarter view
 const SWING = 0.92; // seconds for one step of the tray
 const DPR_STEPS = [1, 0.85, 0.72, 0.6];
+/** A device that had to lower its picture all the way gets the light shadow on the next pages of the visit. */
+const tired = () => { try { return sessionStorage.getItem('ombre') === 'legere'; } catch { return false; } };
 
 export async function createCore(canvas, opts, emit) {
   const core = new Core(canvas, opts, emit);
@@ -58,7 +60,6 @@ class Core {
     r.toneMapping = THREE.NeutralToneMapping;
     r.toneMappingExposure = this.look.exposure ?? 0.9;
     r.shadowMap.enabled = true;
-    r.shadowMap.type = THREE.PCFShadowMap;
 
     this.scene = new THREE.Scene();
     this.rig = new Rig(); this.rig.fit = (pitch) => this.#fit(pitch);
@@ -72,7 +73,7 @@ class Core {
       box: this.names.box, layoutOf: opts.layoutOf,
       anisotropy: Math.min(8, r.capabilities.getMaxAnisotropy()),
     });
-    this.light = new Lighting(r, this.scene, { shadowSize: this.low ? 1024 : coarse ? 1536 : 2048, look: this.look });
+    this.light = new Lighting(r, this.scene, { shadowSize: this.low ? 1024 : coarse ? 1536 : 2048, look: this.look, soft: !this.low && !tired() }); // sets the kind of shadow map
     this.noise = noiseTexture();
     this.ground = new Ground(); this.steam = new Steam(this.noise, this.low ? 4 : 7);
     this.flour = new Flour(this.noise); this.fade = new Fade();
@@ -219,7 +220,10 @@ class Core {
     if (raw > 400 || this.warming) { this.slow = 0; return; }
     this.avg = (this.avg ?? 16.7) * 0.94 + raw * 0.06;
     if (this.avg > 23) this.slow = (this.slow ?? 0) + 1; else this.slow = Math.max(0, (this.slow ?? 0) - 1);
-    if (this.slow > 30 && this.dprStep < DPR_STEPS.length - 1) { this.dprStep++; this.slow = 0; this.avg = 16.7; this.resize(); }
+    if (this.slow > 30 && this.dprStep < DPR_STEPS.length - 1) {
+      this.dprStep++; this.slow = 0; this.avg = 16.7; this.resize();
+      if (this.dprStep === DPR_STEPS.length - 1) try { sessionStorage.setItem('ombre', 'legere'); } catch { /* private mode */ }
+    }
   }
 
   /** Advance everything by dt seconds. No other place moves the scene. */
@@ -267,12 +271,12 @@ class Core {
     const actors = [this.actor, ...this.leaving].filter(Boolean);
     if (this.change === 'swing') { const R = this.#tray().R; for (const a of actors) a.place(R, a === this.actor && this.mode === 'table' ? this.lean : 0); }
     for (const a of actors) a.update(this.time);
-    light.setSide(fx.side, Math.round((1.5 + 0.95 * (this.peel?.s.visible ? 1 : Math.min(1, fx.side * 4))) * 20) / 20); // the open lid needs a wider shadow map
+    light.setSide(fx.side, Math.round((1.5 + 1.2 * (this.peel?.s.visible ? 1 : Math.min(1, fx.side * 4))) * 20) / 20); // the open lid needs a wider shadow map
     light.bounce.groundColor.copy(this.tint);
     this.ground.setLight(light.key);
     this.ground.u.uTint.value.copy(this.tint).multiplyScalar(0.1).convertLinearToSRGB();
     this.peel?.update();
-    this.ground.update(actors, this.peel);
+    this.ground.update(actors, this.peel, this.tint);
     const s = this.actor?.s;
     const at = this.steamAt ??= new THREE.Vector3();
     if (s) at.set(s.x, s.y + s.inBox * (this.actor.box?.floor ?? 0), s.z);
@@ -485,9 +489,13 @@ class Core {
   /** No show: the pizza is there, seen from above exactly like the picture it replaces, and the camera leans in. */
   #enterQuick(actor) {
     const { s } = actor; const { cine, goal, view } = this.rig; const { fx } = this;
-    const F = view.h / 2 / Math.tan((FOV * DEG) / 2); const low = goal.lookAt - (actor.pizza.dish ? 0.08 : 0.06); // the rim, seen in the picture, is lower than the point aimed at
-    const zoom = this.from ? clamp(((2 * F * actor.radius) / (this.from * 0.993) - low) / goal.dist, 0.6, 2.4) : 1; const { at } = this;
-    const x = at ? at.x - view.w / 2 - goal.ox : 0; const y = at ? at.y - view.h / 2 - goal.oy - (F * low * Math.cos(PITCH_MAX)) / (goal.dist * zoom) : 0;
+    const F = view.h / 2 / Math.tan((FOV * DEG) / 2); const o = actor.bundle.base.outline;
+    // The circle that makes the width of the picture: the nearer to the eye, the wider it looks (the top of a glass, the rim of a plate).
+    const far = this.from ? 2 * F / (this.from * (o?.tall ? 0.937 : 0.993)) : 0; // a glass: its picture is taken from further away (measured)
+    let dist = 0; let low = 0;
+    for (const [y, r] of [[o?.wideY ?? 0.06, actor.radius], ...(o?.tall ? o.cast : [])]) { const d = far * r + y - goal.lookAt; if (!dist || d > dist) { dist = d; low = goal.lookAt - y; } }
+    const zoom = this.from ? clamp(dist / goal.dist, 0.3, 2.4) : 1; const { at } = this;
+    const x = at ? at.x - view.w / 2 - goal.ox : 0; const y = at ? at.y - view.h / 2 - goal.oy - (F * low * Math.cos(PITCH_MAX)) / (goal.dist * zoom) + (o?.tall ? 0.028 * this.from : 0) : 0;
     Object.assign(s, { x: 0, y: 0, z: 0, yaw: 0, tiltX: 0, tiltZ: 0, scale: 1, squash: 0, visible: 1, ground: 1, inBox: 0, rain: RAIN_END, explode: 0 });
     Object.assign(cine, { pitch: Math.PI / 2 - goal.pitch, zoom, yaw: 0, roll: 0, lift: 0, x, y });
     this.#phase('base', actor);

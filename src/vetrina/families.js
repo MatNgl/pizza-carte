@@ -15,7 +15,7 @@ export function createFamilies({ families, onPick }) {
     return { f, el };
   });
   const title = h('h2', { class: 'fams__title', tabindex: '-1' }, 'La carte');
-  const el = h('section', { class: 'fams', 'aria-label': 'Les familles de la carte', hidden: true }, title, h('div', { class: 'fams__list' }, ...list.map((x) => x.el)));
+  const el = h('section', { class: 'fams', 'data-n': families.length, 'aria-label': 'Les familles de la carte', hidden: true }, title, h('div', { class: 'fams__list' }, ...list.map((x) => x.el)));
   let busy = false, turn = 0; // turn : un retour en arrière pendant la sortie l’annule
   async function pick(f, chosen) {
     if (busy) return;

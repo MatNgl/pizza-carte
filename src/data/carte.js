@@ -1,7 +1,7 @@
 // La carte complète : des familles, et dans chacune des produits. Une pizza a une pâte et des garnitures ;
 // un plat a un seul modèle, `dish` = nom du GLB dans public/models/plats. Les recettes viennent de la banque (voir pizzas.js). Une famille vide ne s’affiche pas, et une
 // carte d’une seule famille n’a ni écran de familles ni bouton pour en changer : c’est alors une pizzeria.
-//   big : lignes des lettres géantes { wide, narrow } ; cold, dans la recette : pas de vapeur
+//   big : lignes des lettres géantes { wide, narrow } ; cold, dans la recette : pas de vapeur ; through : couleur de la lumière qui traverse une boisson
 import { PIZZAS, produit } from './pizzas.js';
 
 export const FAMILIES = [
@@ -32,6 +32,12 @@ export const FAMILIES = [
       produit('panna_cotta', { price: 7, note: 'Elle tremble, puis elle fond.',
         big: { wide: ['PANNA', 'COTTA'], narrow: ['PAN', 'NA', 'COTTA'] },
         colors: { stage: '#7E1F3A', panel: '#FBE3E6', ink: '#3A0A18', accent: '#8E2342' } }),
+    ] },
+  { id: 'bevande', name: 'Bevande', one: 'boisson', many: 'boissons', hero: 'spritz', colors: { bg: '#1E5872', ink: '#E4F1F5' },
+    items: [
+      produit('spritz', { price: 9, note: 'Le soleil descend, le verre monte.', through: '#FF7A1C',
+        big: { wide: ['SPR', 'ITZ'], narrow: ['SPR', 'ITZ'] },
+        colors: { stage: '#1E5872', panel: '#E2F0F4', ink: '#0B2733', accent: '#1E5872' } }),
     ] },
 ].filter((f) => f.items.length);
 

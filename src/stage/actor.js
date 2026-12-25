@@ -9,6 +9,16 @@ const _m = new THREE.Matrix4(); const _p = new THREE.Vector3(); const _q = new T
 const _qt = new THREE.Quaternion(); const _d = new THREE.Matrix4();
 let uid = 0;
 
+/** Folded cardboard: layers that touch each other must not draw the dark contact shadow of light.js, which would look like stains. */
+function cardboard(m) {
+  if (m.userData.cardboard) return;
+  m.userData.cardboard = true;
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <shadowmap_pars_fragment>', () => THREE.ShaderChunk.shadowmap_pars_fragment.replace('float gap = sum / all', 'float gap = max( sum / all, 0.024 )'));
+  };
+  m.customProgramCacheKey = () => 'cardboard'; m.needsUpdate = true;
+}
+
 export class PizzaActor {
   constructor(bundle, { maxInstances = Infinity } = {}) {
     this.uid = ++uid;
@@ -147,7 +157,7 @@ export class PizzaActor {
     const group = new THREE.Group(); const turn = new THREE.Group();
     const base = scene.getObjectByName('box_base'); const lid = scene.getObjectByName('box_lid');
     turn.add(scene); group.add(turn);
-    scene.traverse((o) => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
+    scene.traverse((o) => { if (o.isMesh) { cardboard(o.material); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; } });
     // The hinge: node origin, or the back edge when quantisation moved the origin.
     const lb = new THREE.Box3().setFromObject(lid); const bb = new THREE.Box3().setFromObject(base);
     const mid = lb.getCenter(new THREE.Vector3());

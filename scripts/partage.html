@@ -34,13 +34,13 @@ import '@fontsource-variable/anybody/wdth.css'; import '@fontsource/forum/latin-
 #icone { width: 180px; height: 180px; background: #B8321F; } #icone img { inset: 0; width: 100%; }
 </style>
 <section id="accueil"><i><img src="/img/dessus/margherita.webp"></i><i><img src="/img/dessus/spaghetti.webp"></i><i><img src="/img/dessus/panna_cotta.webp"></i><i><img src="/img/dessus/burrata.webp"></i><b>Pizza</b><b>Carte</b></section>
-<section id="brace-viva"><img src="/img/margherita.webp"><b>Brace<br>Viva</b><u>Antipasti, pasta,<br>pizze, dolci</u></section>
+<section id="brace-viva"><img src="/img/margherita.webp"><b>Brace<br>Viva</b><u>Antipasti, pasta, pizze,<br>dolci, bevande</u></section>
 <section id="nerofumo"><img src="/img/panna_cotta.webp"><b>Nerofumo</b></section>
 <section id="corso"><img class="table" src="/img/dessus/table.webp"><img class="plat" src="/img/dessus/tagliere.webp"><span class="store"></span><b>Corso</b></section>
 <section id="giro"><span class="roue"></span><b>Giro</b></section>
 <section id="commande"><img src="/img/cartons/nerofumo-ouvert.webp" style="right:-236px;top:-140px;width:500px"><img src="/img/cartons/brace-viva-ouvert.webp" style="right:84px;top:-172px;width:540px"><b>Commander<br>en ligne</b></section>
 <section id="icone"><img src="/favicon.svg"></section>
 <script>
-{ const g = document.getElementById('giro'), n = ['tiramisu', 'burrata', 'diavola', 'spaghetti', 'panna_cotta'];
+{ const g = document.getElementById('giro'), n = ['tiramisu', 'burrata', 'diavola', 'spaghetti', 'spritz'];
   n.forEach((id, i) => { const a = (i - 2) * 26.5 * Math.PI / 180, t = document.createElement('span'); t.className = 'trou'; t.style.left = 600 + Math.sin(a) * 478 + 'px'; t.style.top = 680 - Math.cos(a) * 478 + 'px'; t.innerHTML = `<img src="/img/dessus/${id}.webp">`; g.append(t); }); }
 </script>

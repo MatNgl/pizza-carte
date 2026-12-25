@@ -67,3 +67,9 @@ Chaque style ouvre sur ses familles, à sa façon : bandes de couleur (Brace Viv
 - **Pizza** : une pâte et des garnitures, dans `pizzas.js`.
 - **Plat** : un seul modèle, `public/models/plats/<dish>.glb` (Y vers le haut, dessous à y = 0, centré, 1 unité = 16 cm). Il est servi à l'assiette : ni pelle, ni carton, ni couches.
 - Photos des produits : elles viennent de la banque, avec les modèles (`"images": true` dans `aliments.json`).
+
+## Les ombres
+
+`src/stage/light.js` et `src/stage/materials.js` sont des copies de la banque (`src/light.js`, `src/materials.js`) : ne pas les modifier ici, et les recopier en même temps que les photos, sinon la photo et la 3D ne se confondent plus. L’ombre sur la table (`Ground`, dans `src/stage/fx.js`) appartient au site : elle suit la même fenêtre (`SOURCE`) et le profil réel de chaque plat, mesuré au chargement (`outline`, dans `src/stage/assets.js`).
+
+Deux qualités : douce par défaut, légère sur les téléphones modestes. Un appareil qui a dû baisser sa résolution au minimum passe en légère à la page suivante, jusqu’à la fermeture de l’onglet.

@@ -51,6 +51,21 @@ async function withRetry(fn) {
   }
 }
 
+/** What the shadow on the table needs to know of a dish (see Ground): its foot, its widest circle, and for a glass the circles of the bowl. */
+function outline(seen, wide, height, full) {
+  const H = 24; const at = new Float32Array(H); let foot = 0; let wideY = 0;
+  for (let i = 0; i < seen.length; i += 2) {
+    const y = seen[i]; const d = seen[i + 1]; const k = Math.min(H - 1, Math.max(0, Math.floor((y / height) * H)));
+    if (d > at[k]) at[k] = d;
+    if (y < 0.012 && d > foot) foot = d;
+    if (d === wide) wideY = y;
+  }
+  const tall = height > 0.8;
+  const cast = (tall ? [0.4, 0.52, 0.64, 0.8, 0.98].map((t) => { const y = t * height; return [y, at[Math.floor(t * H)], y > full ? 0.3 : 1]; })
+    : [0.35, 0.7, 1, 1, 1].map((t) => [wideY * t, foot + (wide - foot) * t, 1]));
+  return { foot: foot || wide * 0.6, wide, wideY, tall: tall ? 0.4 * height : 0, cast };
+}
+
 export class Assets {
   entries = new Map();
   constructor({ budgetMB, limits, anisotropy, box = 'box', layoutOf = (pizza) => pizza.id }) {
@@ -177,15 +192,15 @@ export class Assets {
   /** A dish on its plate, or a drink: every mesh of the file, kept as it is. */
   async #dish(name) {
     const scene = await this.#gltf(`models/plats/${name}.glb`);
-    const parts = []; const box = new THREE.Box3(); const v = new THREE.Vector3(); let r = 0;
+    const parts = []; const box = new THREE.Box3(); const v = new THREE.Vector3(); let r = 0; const seen = []; let full = 0;
     scene.traverse((o) => { if (o.isMesh) parts.push({ geometry: o.geometry, material: o.material, matrix: o.matrixWorld.clone() }); });
     if (!parts.length) throw new Error(`${name}.glb is empty`);
     parts.sort((a, b) => a.material.transparent - b.material.transparent); // food and plate first, glass last
-    for (const { geometry: g, matrix } of parts) {
+    for (const { geometry: g, matrix, material } of parts) {
       const p = g.attributes.position;
-      for (let i = 0; i < p.count; i += 3) { v.fromBufferAttribute(p, i).applyMatrix4(matrix); box.expandByPoint(v); r = Math.max(r, Math.hypot(v.x, v.z)); }
+      for (let i = 0; i < p.count; i += 3) { v.fromBufferAttribute(p, i).applyMatrix4(matrix); box.expandByPoint(v); const d = Math.hypot(v.x, v.z); r = Math.max(r, d); seen.push(v.y, d); if (!material.transparent) full = Math.max(full, v.y); }
     }
-    return this.#finish({ ...parts[0], parts, reach: r, height: box.max.y }, parts.map((p) => p.geometry), [...new Set(parts.map((p) => p.material))], this.limits.base);
+    return this.#finish({ ...parts[0], parts, reach: r, height: box.max.y, outline: outline(seen, r, box.max.y, full) }, parts.map((p) => p.geometry), [...new Set(parts.map((p) => p.material))], this.limits.base);
   }
 
   async #topping(name) {

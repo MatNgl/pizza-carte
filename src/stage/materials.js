@@ -47,6 +47,7 @@ const SHEEN = { salami: 0.55 };
 
 export function toppingMaterial(source, model) {
   const m = source.clone();
+  if (model === 'parmesan') m.shadowSide = THREE.BackSide; // grated, a thin open sheet: shading its every hole would look dirty
   const sheen = SHEEN[model];
   if (sheen) { m.clearcoat *= sheen; if (m.specularIntensity !== undefined) m.specularIntensity *= sheen; }
   const [soft, tint] = SOFT[model] ?? [0.2, '#ffd0a8'];
@@ -55,6 +56,7 @@ export function toppingMaterial(source, model) {
     uProud: { value: PROUD[model] ?? 0.006 },
   };
   m.userData = { u };
+  m.defines = { ...m.defines, WINDOW_CONTACT: '0.3' }; // the pizza has its own contact shadows
   m.onBeforeCompile = (s) => {
     common(s, u);
     // Only the depth moves, towards the eye: the picture itself is unchanged.
@@ -78,6 +80,7 @@ export function baseMaterial(source, matrix, splat, contact) {
     uToPizza: { value: matrix },
   };
   m.userData = { u };
+  if (contact) m.defines = { ...m.defines, WINDOW_CONTACT: '0.3' };
   m.onBeforeCompile = (s) => {
     common(s, u);
     s.vertexShader = s.vertexShader
