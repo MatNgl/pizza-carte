@@ -149,6 +149,7 @@ export class Assets {
     if (kind === 'prop') return this.#prop(name);
     if (kind === 'layout') return withRetry(() => fetchFile(`models/layouts/${name}.json`, 'json')).catch((e) => { if (e instanceof Missing) return { missing: true }; throw e; });
     if (kind === 'tex') return this.#texture(name);
+    if (kind === 'perso') return this.#perso(name);
     return Promise.reject(new Error('unknown asset ' + key));
   }
 
@@ -266,6 +267,13 @@ export class Assets {
       if (e instanceof Missing) return { missing: true };
       throw e;
     }
+  }
+
+  /** To compose a pizza: where the extras go, where the others settle when one is taken off (`sans`), and one contact shadow per ingredient. */
+  async #perso(name) {
+    const [data, blob] = await Promise.all([withRetry(() => fetchFile(`models/perso/${name}.json`, 'json')), withRetry(() => fetchFile(`textures/contact/perso/${name}.webp`, 'blob'))]);
+    const image = await createImageBitmap(blob, { colorSpaceConversion: 'none' });
+    return { ...data, image, bytes: image.width * image.height * 4, dispose() { image.close(); } };
   }
 
   keysFor(pizza, withBox) {

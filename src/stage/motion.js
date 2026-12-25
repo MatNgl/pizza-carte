@@ -33,15 +33,18 @@ export const RAIN_SPAN = 1.42;
 export const RAIN_START = -0.95;
 export const RAIN_END = RAIN_SPAN + 0.8;
 
-export function motionFor(item, model, seed) {
+/** An extra falls on its own clock, faster: the first piece lands EXTRA_SPAN before the last. */
+export const EXTRA_SPAN = 0.55; export const EXTRA_START = -0.5; export const EXTRA_END = EXTRA_SPAN + 0.8;
+
+export function motionFor(item, model, seed, extra = false) {
   const r = rng(seed);
   const f = FEEL[KIND[model] ?? 'thud'];
   const a = r() * TAU;
   return {
     f,
-    land: clamp(item.t ?? 0.5) * RAIN_SPAN + (r() - 0.5) * 0.09,
-    dur: f.dur * (0.9 + r() * 0.2),
-    h: f.h * (0.88 + r() * 0.24),
+    land: clamp(item.t ?? 0.5) * (extra ? EXTRA_SPAN : RAIN_SPAN) + (r() - 0.5) * 0.09,
+    dur: f.dur * (0.9 + r() * 0.2) * (extra ? 0.8 : 1),
+    h: f.h * (0.88 + r() * 0.24) * (extra ? 0.6 : 1),
     axis: new THREE.Vector3(Math.cos(a), (r() - 0.5) * 0.8, Math.sin(a)).normalize(),
     spin: f.spin * (0.6 + r() * 0.8) * (r() < 0.5 ? -1 : 1),
     dir: r() * TAU,

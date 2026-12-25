@@ -2,7 +2,7 @@
 // toppings, its materials and its asset references; dispose() frees them all.
 import * as THREE from 'three';
 import { baseMaterial, toppingMaterial, ContactSplat } from './materials.js';
-import { motionFor, poseAt, RAIN_START } from './motion.js';
+import { motionFor, poseAt, RAIN_START, EXTRA_END } from './motion.js';
 import { clamp, hash, smooth, rng, TAU } from './util.js';
 
 const _m = new THREE.Matrix4(); const _p = new THREE.Vector3(); const _q = new THREE.Quaternion(); const _s = new THREE.Vector3();
@@ -56,53 +56,84 @@ export class PizzaActor {
     const order = pizza.ing.filter((i) => i.model);
     this.layers = order.length;
     for (const [layer, ing] of order.entries()) {
-      const asset = toppings.get(ing.model);
-      const mine = layout.items.filter((i) => i.ing === ing.id && i.p?.length === 3).slice(0, maxInstances);
+      const mine = layout.items.map((it, num) => ({ ...it, num })).filter((i) => i.ing === ing.id && i.p?.length === 3).slice(0, maxInstances);
       this.focus.set(ing.id, { lift: 0, dim: 0, glow: 0, off: 0 });
-      if (!mine.length) continue;
-      const materials = new Map(); // one per source material: some files hold several
-      const materialFor = (source) => {
-        if (!materials.has(source)) {
-          const material = toppingMaterial(source, ing.model);
-          materials.set(source, material);
-          this.materials.push({ ing: ing.id, material });
-        }
-        return materials.get(source);
-      };
-      const byVariant = new Map();
-      mine.forEach((it) => {
-        // A layout may name a variant this file does not have: any other one does, always the same.
-        let v = asset.variants.findIndex((x) => x.name === it.n);
-        if (v < 0) v = hash(`${it.n}/${it.p}`) % asset.variants.length;
-        if (!byVariant.has(v)) byVariant.set(v, []);
-        byVariant.get(v).push(it);
-      });
-      for (const [v, list] of byVariant) {
-        const variant = asset.variants[v];
-        const parts = variant.parts.map((part) => {
-          const mesh = new THREE.InstancedMesh(part.geometry, materialFor(part.material), list.length);
-          mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-          mesh.castShadow = mesh.receiveShadow = true;
-          mesh.frustumCulled = false;
-          mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 4);
-          mesh.userData.ing = ing;
-          this.spin.add(mesh);
-          this.meshes.push(mesh);
-          return { mesh, matrix: part.matrix };
-        });
-        list.forEach((it, i) => {
-          const seed = `${pizza.id}/${ing.id}/${v}/${i}`;
-          const r = rng(seed + 'x');
-          this.items.push({
-            parts, i, variant, layer, ing: ing.id,
-            p: new THREE.Vector3(...it.p), q: new THREE.Quaternion(...(it.q ?? [0, 0, 0, 1])).normalize(), sc: it.s ?? 1,
-            m: motionFor(it, ing.model, seed), ph: r() * TAU, delay: r(),
-          });
-        });
-      }
+      this.#lay(ing, toppings.get(ing.model), mine, layer);
     }
     this.#stack();
     this.lastLanding = this.items.reduce((a, i) => Math.max(a, i.m.land), 0);
+  }
+
+  /** Instances of one ingredient, one mesh per shape. */
+  #lay(ing, asset, mine, layer, extra = false) {
+    const materials = new Map(); // one per source material: some files hold several
+    const materialFor = (source) => {
+      if (!materials.has(source)) {
+        const material = toppingMaterial(source, ing.model);
+        materials.set(source, material);
+        this.materials.push({ ing: ing.id, material });
+      }
+      return materials.get(source);
+    };
+    const byVariant = new Map(); const added = [];
+    mine.forEach((it) => {
+      // A layout may name a variant this file does not have: any other one does, always the same.
+      let v = asset.variants.findIndex((x) => x.name === it.n);
+      if (v < 0) v = hash(`${it.n}/${it.p}`) % asset.variants.length;
+      if (!byVariant.has(v)) byVariant.set(v, []);
+      byVariant.get(v).push(it);
+    });
+    for (const [v, list] of byVariant) {
+      const variant = asset.variants[v];
+      const parts = variant.parts.map((part) => {
+        const mesh = new THREE.InstancedMesh(part.geometry, materialFor(part.material), list.length);
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        mesh.castShadow = mesh.receiveShadow = true;
+        mesh.frustumCulled = false;
+        mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 4);
+        mesh.userData.ing = ing;
+        this.spin.add(mesh);
+        this.meshes.push(mesh); added.push(mesh);
+        return { mesh, matrix: part.matrix };
+      });
+      list.forEach((it, i) => {
+        const seed = `${this.pizza.id}/${ing.id}/${v}/${i}`;
+        const r = rng(seed + 'x');
+        this.items.push({
+          parts, i, variant, layer, ing: ing.id, num: it.num, extra, on: new Set(), drop: 0,
+          p: new THREE.Vector3(...it.p), q: new THREE.Quaternion(...(it.q ?? [0, 0, 0, 1])).normalize(), sc: it.s ?? 1,
+          m: motionFor(it, ing.model, seed, extra), ph: r() * TAU, delay: r(),
+        });
+      });
+    }
+    return added;
+  }
+
+  /** The pizza can now be composed: the bank says where each piece settles when what carried it is gone. */
+  learn(perso) { this.perso = perso; const seat = (v) => ({ p: new THREE.Vector3(v[0], v[1], v[2]), q: new THREE.Quaternion(v[3], v[4], v[5], v[6]).normalize() });
+    this.seats = Object.fromEntries(Object.entries(perso.sans).map(([ing, all]) => [ing, Object.fromEntries(Object.entries(all).map(([num, v]) => [num, seat(v)]))])); // by piece number: the layout, then `plus`
+  }
+  /** An extra, ready to fall. Returns its meshes, still to be compiled. */
+  serve(ing, asset) {
+    const first = this.bundle.layout.items.length; const all = this.perso.plus.map((it, i) => ({ ...it, num: first + i })).filter((it) => it.ing === ing.id);
+    this.focus.set(ing.id, { lift: 0, dim: 0, glow: 0, off: 1, rain: EXTRA_END });
+    const meshes = this.#lay(ing, asset, all.map((it, i) => ({ ...it, t: i / all.length })), this.layers, true);
+    const old = this.splat; this.splat = new ContactSplat(this.items); this.#fillSplat(); old.dispose();
+    this.base.material.userData.u.uSplat.value = this.splat.target.texture; this.dirty = true;
+    return meshes;
+  }
+  /** The contact shadows of what is on the pizza: the full picture as long as nothing changed, else one cell per ingredient, multiplied. */
+  shade(without, plus) {
+    const u = this.base.material.userData.u; const { contact } = this.bundle;
+    if (!this.perso || !contact) return;
+    if (!without.length && !plus.length) { u.uContact.value = contact; return; }
+    if (!this.cloth) { const c = document.createElement('canvas'); c.width = c.height = 512; this.cloth = new THREE.CanvasTexture(c); this.cloth.flipY = false; this.cloth.anisotropy = 4; }
+    const g = this.cloth.image.getContext('2d'); const own = this.pizza.ing.map((i) => i.id);
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 512); g.globalCompositeOperation = 'multiply';
+    if (!without.length) g.drawImage(contact.image, 0, 0, 512, 512);
+    this.perso.ombres.forEach((ing, i) => { if (plus.includes(ing) || (without.length && own.includes(ing) && !without.includes(ing))) g.drawImage(this.perso.image, 512 * i, 0, 512, 512, 0, 0, 512, 512); });
+    g.globalCompositeOperation = 'lighten'; g.fillStyle = 'rgb(77 77 77)'; g.fillRect(0, 0, 512, 512); // never darker than 0.30
+    this.cloth.needsUpdate = true; u.uContact.value = this.cloth;
   }
 
   /** What lies on what: when the ham is taken off, the mushrooms that were on it come down. */
@@ -110,7 +141,7 @@ export class PizzaActor {
     const lowest = new Map();
     for (const it of this.items) lowest.set(it.ing, Math.min(lowest.get(it.ing) ?? 9, it.p.y));
     for (const it of this.items) {
-      it.on = new Set(); it.drop = (it.p.y - lowest.get(it.ing)) * 0.85;
+      it.drop = (it.p.y - lowest.get(it.ing)) * 0.85;
       if (it.drop < 0.004) continue;
       for (const o of this.items) {
         if (o.ing === it.ing || o.p.y >= it.p.y) continue;
@@ -208,15 +239,21 @@ export class PizzaActor {
       const n = this.items.length;
       for (let k = 0; k < n; k++) {
         const it = this.items[k];
-        const o = poseAt(it.m, s.rain);
         const f = this.focus.get(it.ing);
+        const o = poseAt(it.m, it.extra ? f.rain : s.rain);
         const ex = s.explode > 0 ? smooth(0, 1, clamp(s.explode * 1.5 - it.delay * 0.5)) : 0;
         const lift = f.lift * (0.1 + 0.05 * it.delay) + ex * (0.28 + it.layer * 0.33);
         const bob = (f.lift * 0.012 + ex * 0.014) * Math.sin(time * 1.5 + it.ph);
-        let down = 0; for (const ing of it.on) down = Math.max(down, this.focus.get(ing).off);
+        let down = 0; let seat = null; _q.copy(it.q); _p.copy(it.p);
+        if (this.seats) { // the lowest place wins when several ingredients are gone
+          for (const ing in this.seats) {
+            const w = smooth(0.35, 1, this.focus.get(ing)?.off ?? 0); const to = w > 0 && this.seats[ing][it.num]; if (!to) continue;
+            const y = it.p.y + (to.p.y - it.p.y) * w; if (seat && y >= _p.y) continue;
+            seat = to; _p.lerpVectors(it.p, to.p, w); _q.slerpQuaternions(it.q, to.q, w);
+          }
+        } else for (const ing of it.on) down = Math.max(down, this.focus.get(ing).off);
         const up = o.y + lift + bob + f.off * (0.45 + 0.35 * it.delay) - down * it.drop;
-        _p.set(it.p.x + o.dx, it.p.y + up, it.p.z + o.dz);
-        _q.copy(it.q);
+        _p.x += o.dx; _p.y += up; _p.z += o.dz;
         if (o.ang) _q.premultiply(_qt.setFromAxisAngle(it.m.axis, o.ang));
         const sc = it.sc * Math.max(o.seen * (1 - smooth(0.35, 1, f.off)), 0.0001) * (1 + f.lift * 0.05);
         _s.set(sc * o.sx, sc * o.sy, sc * o.sx);
@@ -265,7 +302,7 @@ export class PizzaActor {
     this.meshes.forEach((m) => m.dispose());
     this.materials.forEach(({ material }) => material.dispose());
     this.base.material.dispose();
-    this.splat.dispose();
+    this.splat.dispose(); this.cloth?.dispose();
     this.bundle.release();
   }
 }

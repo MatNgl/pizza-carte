@@ -64,8 +64,16 @@ button, input, select, textarea { font: inherit; color: inherit; } button { back
 .pz__scene { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none !important; } .pz__still img { position: relative; display: block; width: 100%; height: 100%; } .pz__still { position: absolute; transition: opacity .12s .1s; } .is-3d .pz__still { opacity: 0; } .pz__scene { opacity: 0; } .is-3d .pz__scene { opacity: 1; }
 .pz__close { position: absolute; z-index: 3; top: calc(8px + var(--safe-t)); right: 10px; background: var(--p-bg); color: var(--p-ink); }
 .pz__sheet { --dim: var(--p-dim); --line: var(--p-line); position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; max-height: 58%; overflow: hidden auto; padding: 18px var(--gut) calc(14px + var(--safe-b)); background: var(--p-bg); color: var(--p-ink); display: grid; gap: 9px; }
-.pz__name { font: 400 clamp(30px, 8.8vw, 44px)/1.05 var(--display); } .pz__ings { display: flex; flex-wrap: wrap; gap: 7px; padding: 4px 0 6px; } .ing { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; padding: 4px 12px; font-size: 15px; line-height: 1.2; } li.ing { padding-left: 0; padding-right: 6px; color: var(--dim); }
-.ing--opt { padding-right: 8px; border: 1.5px solid var(--chip-line, currentColor); border-radius: var(--chip-r, var(--btn-r)); transition: opacity .2s; } .ing--opt svg { width: 15px; height: 15px; transition: transform .3s cubic-bezier(.3,1.5,.5,1); } .ing--opt[aria-pressed="false"] { text-decoration: line-through; color: var(--dim); border-style: dashed; } .ing--opt[aria-pressed="false"] svg { transform: rotate(45deg); }
+.pz__name { font: 400 clamp(30px, 8.8vw, 44px)/1.05 var(--display); }
+.pz__ings { color: var(--dim); font-size: 15.5px; line-height: 1.35; padding: 0 0 6px; } .pz__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pz__open { flex: none; min-height: 42px; padding: 2px 14px; font-size: 15px; font-weight: 600; line-height: 1.2; border: 1.5px solid var(--chip-line, currentColor); border-radius: var(--chip-r, var(--btn-r)); } .pz__open[hidden], .pz__ings[hidden], .pz__make[hidden] { display: none; }
+/* la pizza à la carte : deux colonnes égales, un bouton garde sa place et sa largeur quoi qu’on touche */
+.pz__make { display: grid; gap: 11px; } .pz__make fieldset { border: 0; min-width: 0; } .pz__make legend { padding: 0 0 6px; font-size: 14px; line-height: 1.2; color: var(--dim); } .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.opt { min-width: 0; min-height: 44px; padding: 3px 9px 3px 8px; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; align-items: center; gap: 6px; font-size: 14.5px; line-height: 1.12; border: 1.5px solid var(--chip-line, currentColor); border-radius: var(--chip-r, var(--btn-r)); transition: background .18s, color .18s, opacity .2s; }
+.opt__mark { position: relative; width: 16px; height: 16px; } .opt__mark svg { position: absolute; inset: 0; width: 16px; height: 16px; transition: opacity .16s, transform .24s cubic-bezier(.3,1.5,.5,1); } .opt__price { font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.opt[aria-pressed="true"] { background: var(--opt-on, var(--ink)); color: var(--opt-on-ink, var(--p-bg)); border-color: var(--opt-on, var(--ink)); } .opt[aria-pressed="true"] .ico:last-child svg, .opt[aria-pressed="false"] .ico:first-child svg { opacity: 0; transform: scale(.4); }
+.opt:not(.opt--plus)[aria-pressed="false"] { border-style: dashed; } .opt:not(.opt--plus)[aria-pressed="false"] .opt__name { text-decoration: line-through; } .opt:disabled { opacity: .42; cursor: default; }
+.is-composing .pz__name { font-size: clamp(22px, 6.2vw, 30px); }
 .pz__buy { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; position: sticky; bottom: 0; } .pz__buy .qty { height: 54px; }
 
 /* grand écran : le panier reste ouvert à droite, la fiche passe en largeur */
@@ -92,3 +100,9 @@ button, input, select, textarea { font: inherit; color: inherit; } button { back
 }
 /* les boissons, de face : entières dans leur cercle */
 .item--face .item__img { width: 82%; margin: 9%; } @media (hover: hover) { .item--face:hover .item__img { transform: rotate(-4deg) scale(1.03); } }
+/* très petits écrans : le prix passe sous le nom */
+@media (max-width: 374px) { .opt { font-size: 13.5px !important; letter-spacing: -.01em; gap: 0 4px; padding-inline: 7px !important; } .opt--plus { min-height: 48px; grid-template-columns: 16px minmax(0, 1fr); } .opt--plus .opt__mark { grid-row: 1 / 3; } .opt--plus .opt__price { grid-column: 2; } .opt--plus .opt__name { white-space: nowrap; } .is-composing .pz__sheet { max-height: 74%; } }
+/* 1px d’arrondi, invisible : sous un panneau opaque à angles droits, Chromium coupe le haut de la scène 3D */
+.pz__sheet { border-radius: 1px 1px 0 0; }
+@media (min-width: 375px) and (max-width: 999px) { .is-composing .pz__sheet { max-height: 66%; } }
+@media (min-width: 1000px) { .pz .pz__sheet { max-height: none; padding-top: 62px; } }

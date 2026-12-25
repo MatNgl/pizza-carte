@@ -18,7 +18,7 @@ import { Peel, BLADE, PEEL_ANGLE } from './peel.js';
 import { Ground, Steam, Flour, Fade, noiseTexture } from './fx.js';
 import { FOV, Rig, solveFrame, offscreen, PITCH_MIN, PITCH_MAX, ZOOM_MAX } from './camera.js';
 import { Controls } from './controls.js';
-import { RAIN_START, RAIN_END } from './motion.js';
+import { RAIN_START, RAIN_END, EXTRA_START, EXTRA_END } from './motion.js';
 import { TAU, clamp, damp, idle, nextFrame, smooth } from './util.js';
 
 const DEG = Math.PI / 180;
@@ -41,7 +41,7 @@ class Core {
     // serve: the peel takes it and comes back with the next ; swing: both ride a big turning tray ;
     // quick: no show at all, the pizza is simply there (ordering).
     this.change = opts.change ?? 'drop'; this.look = opts.look ?? {}; this.names = { peel: 'peel', ...opts.props };
-    this.without = []; this.garnished = opts.garnished ?? this.change !== 'drop'; // toppings already in place on arrival
+    this.recipe = { without: [], plus: [] }; this.garnished = opts.garnished ?? this.change !== 'drop'; // toppings already in place on arrival
     this.manual = !!opts.manual;
     this.reduced = !!opts.reducedMotion;
     const coarse = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
@@ -126,8 +126,8 @@ class Core {
 
   /** The graphics card was reset (a phone short of memory): nothing it held can be trusted. Read everything again, lighter, and show the same dish. */
   async #recover() {
-    const { wanted } = this;
-    this.clear();
+    const { wanted, recipe } = this;
+    this.clear(); this.recipe = recipe; // the pizza being composed comes back as it was
     this.peel?.group.removeFromParent(); this.peel = null; this.table?.dispose(); this.table = null;
     this.assets.forget(); this.dprCap = Math.min(this.dprCap, 1.5); this.resize();
     await this.light.load(SKY);
@@ -411,14 +411,14 @@ class Core {
 
     const actor = new PizzaActor(bundle, { maxInstances: this.low ? 24 : Infinity });
     actor.s.visible = 0;
-    for (const ing of this.without) { const f = actor.focus.get(ing); if (f) f.off = 1; }
     actor.addTo(this.scene);
-    try { await this.#warm(actor); if (this.change === 'serve' && !quick) await this.peelReady; if (this.tableReady) await this.tableReady; if (when) await when; } catch (e) { actor.dispose(); throw e; }
+    try { await this.#settle(actor, stale); if (stale()) { actor.dispose(); return 'interrupted'; } await this.#warm(actor); if (this.change === 'serve' && !quick) await this.peelReady; if (this.tableReady) await this.tableReady; if (when) await when; } catch (e) { actor.dispose(); throw e; }
     if (stale()) { actor.dispose(); return 'interrupted'; }
 
     if (this.reduced) return this.#crossfade(actor, mode);
     leave();
     this.actor = actor;
+    if (pizza.extras?.length) this.compose(this.recipe); // what the visitor touched while it was loading
     this.yaw = this.yawWas = box ? BOX_FRONT : 0; this.yawVel = 0; // a new pizza starts from the front, the table stays as it was left
     const wait = Math.max(0, this.clearAt - this.time); // the previous pizza is still in the way
     const follows = this.clearAt > 0;
@@ -497,10 +497,10 @@ class Core {
     });
   }
 
-  /** No show: the pizza is there, seen exactly like the picture it replaces, and the camera leans in. */
-  #enterQuick(actor) {
-    const { s } = actor; const { cine, goal, view } = this.rig; const { fx } = this;
-    const { at, from } = this; let zoom = 1; let x = 0; let y = 0; let pitch = 0;
+  /** Camera move that shows the product exactly like its picture, `from` px wide, centred on `at`. */
+  #above(actor, from, at) {
+    const { goal, view } = this.rig;
+    let zoom = 1; let x = 0; let y = 0; let pitch = 0;
     if (actor.bundle.base.outline?.tall) { // a drink: its picture is this very view (scripts/face.cjs), 96 % of it high
       const mid = goal.oy - goal.cy; if (from) zoom = clamp(goal.height / (from * 0.96), 0.3, 2.4);
       x = at ? at.x - view.w / 2 - goal.ox : 0; y = (at ? at.y - view.h / 2 - goal.cy : 0) + mid / zoom - mid;
@@ -510,6 +510,13 @@ class Core {
       if (from) zoom = clamp(((2 * F * actor.radius) / (from * 0.993) - low) / goal.dist, 0.3, 2.4);
       if (at) { x = at.x - view.w / 2 - goal.ox; y = at.y - view.h / 2 - goal.oy - (F * low * Math.cos(PITCH_MAX)) / (goal.dist * zoom); }
     }
+    return { pitch, zoom, x, y };
+  }
+
+  /** No show: the pizza is there, seen exactly like the picture it replaces, and the camera leans in. */
+  #enterQuick(actor) {
+    const { s } = actor; const { cine } = this.rig; const { fx } = this;
+    const { pitch, zoom, x, y } = this.#above(actor, this.from, this.at);
     Object.assign(s, { x: 0, y: 0, z: 0, yaw: 0, tiltX: 0, tiltZ: 0, scale: 1, squash: 0, visible: 1, ground: 1, inBox: 0, rain: RAIN_END, explode: 0 });
     Object.assign(cine, { pitch, zoom, yaw: 0, roll: 0, lift: 0, x, y });
     this.#phase('base', actor);
@@ -888,24 +895,100 @@ class Core {
       }
     });
   }
-  /** Ingredients the visitor does not want: they leave the pizza, or come back. */
-  setWithout(list) {
-    this.without = [...list]; this.calm = 0;
-    const a = this.actor; if (!a) return;
-    return this.director.play('without', (tl) => {
+  // ---------------------------------------------------------------- the visitor's own recipe
+
+  /** What the visitor takes off ({ without }) and adds ({ plus }), by ingredient. The last call wins, even while an extra is loading.
+   *  ready: only fetch what composing will need. */
+  compose({ without = [], plus = [], ready = false } = {}) {
+    if (!ready) this.recipe = { without: [...without], plus: [...plus] };
+    this.calm = 0; const a = this.actor; if (!a) return;
+    const turn = ready ? this.turn : this.turn = (this.turn ?? 0) + 1; const { recipe } = this;
+    const work = (async () => {
+      await this.#serve(a, recipe.plus, () => this.turn !== turn);
+      if (this.turn !== turn || a.disposed || this.lost) return 'interrupted';
+      if (!ready) this.#change(a, recipe);
+      return 'done';
+    })();
+    if (!ready) this.composing = work;
+    return work;
+  }
+  /** The bank's places and shadows, then the model of each extra, only when it is asked for. */
+  async #serve(a, plus, stale) {
+    const { pizza } = a; if (!pizza.extras?.length) return;
+    const take = async (key) => {
+      const v = await this.assets.take(key);
+      if (a.disposed) { this.assets.drop(key); return null; }
+      const { release } = a.bundle; a.bundle.release = () => { release(); this.assets.drop(key); };
+      return v;
+    };
+    a.learning ??= take('perso:' + this.assets.layoutOf(pizza)).then((p) => { if (p) a.learn(p); }).catch((e) => { a.learning = null; throw e; });
+    await a.learning;
+    for (const id of plus) {
+      if (a.disposed || stale()) return;
+      const ing = pizza.extras.find((x) => x.id === id); if (!ing || a.focus.has(id)) continue;
+      const asset = await take('topping:' + ing.model); if (!asset || a.focus.has(id)) continue;
+      const { renderer: r } = this;
+      for (const t of asset.textures) { if (a.disposed || this.lost) return; r.initTexture(t); if (!this.manual) await nextFrame(); }
+      if (a.disposed || a.focus.has(id)) continue;
+      const meshes = a.serve(ing, asset); // all of them are still away: nothing shows while the shaders are being made
+      a.update(this.time);
+      if (this.manual || !r.extensions.has('KHR_parallel_shader_compile')) r.compile(a.root, this.rig.camera, this.scene);
+      else { for (const m of meshes) m.visible = false; await Promise.race([r.compileAsync(a.root, this.rig.camera, this.scene), new Promise((ok) => setTimeout(ok, 1500))]); for (const m of meshes) m.visible = true; }
+    }
+  }
+  /** From what is on the pizza now, whatever it is, to the recipe. */
+  #change(a, { without, plus }) {
+    const extra = new Set((a.pizza.extras ?? []).map((x) => x.id)); const quick = this.reduced; const touch = () => { a.dirty = true; this.dirty = true; };
+    this.director.play('recipe', (tl) => {
+      tl.call(() => a.shade(without, plus), null, 0.1);
       for (const [key, f] of a.focus) {
-        const off = this.without.includes(key) ? 1 : 0;
-        if (f.off !== off) tl.to(f, { off, duration: this.reduced ? 0.01 : off ? 0.55 : 0.5, ease: off ? 'power2.in' : 'power2.out', onUpdate: () => { a.dirty = true; this.dirty = true; } }, 0);
+        if (key === 'base') continue;
+        const off = extra.has(key) ? +!plus.includes(key) : +without.includes(key);
+        if (extra.has(key) && !off) { // it falls, piece after piece ; already falling, it goes on
+          if (f.off > 0) { f.off = 0; f.rain = EXTRA_START; }
+          if (f.rain < EXTRA_END) tl.to(f, { rain: EXTRA_END, duration: quick ? 0.01 : EXTRA_END - f.rain, ease: 'none', onUpdate: touch }, 0);
+        } else if (f.off !== off) tl.to(f, { off, duration: quick ? 0.01 : off ? 0.55 : 0.5, ease: off ? 'power2.in' : 'power2.out', onUpdate: touch }, 0);
       }
     });
+    touch();
+  }
+  /** The recipe at once, without a show: a pizza that arrives already composed, or the end of a change. */
+  async #settle(a, stale = () => false) {
+    const { without, plus } = this.recipe;
+    if (without.length || plus.length) await this.#serve(a, plus, stale);
+    this.#finishRecipe(a);
+  }
+  #finishRecipe(a) {
+    const { without, plus } = this.recipe; const extra = new Set((a.pizza.extras ?? []).map((x) => x.id)); this.director.stop('recipe');
+    for (const [key, f] of a.focus) if (key !== 'base') { f.off = extra.has(key) ? +!plus.includes(key) : +without.includes(key); if (extra.has(key)) f.rain = EXTRA_END; }
+    a.shade(without, plus); a.dirty = true; this.dirty = true;
+  }
+  /** The composed pizza from above, on nothing, `side` px wide: drawn and copied within one frame, then the view comes back. null without 3D. */
+  async photo(side = 192) {
+    const a = this.actor; if (!a || this.lost || this.mode !== 'table') return null;
+    await Promise.race([this.composing, new Promise((ok) => setTimeout(ok, 1500))]).catch(() => {});
+    if (this.actor !== a || a.disposed || this.lost) return null;
+    this.director.stop('main'); this.#finishRecipe(a); a.s.rain = Math.max(a.s.rain, RAIN_END);
+    const { rig, fx, ground, table } = this; const { view } = rig; const from = Math.min(view.w, view.h) * 0.9;
+    const kept = { cine: { ...rig.cine }, user: { ...rig.user }, drift: { ...rig.drift }, lens: [rig.lens.z, rig.lens.x, rig.lens.y], frame: rig.frame, steam: fx.steam, yaw: this.yaw };
+    Object.assign(rig.cine, this.#above(a, from, { x: view.w / 2, y: view.h / 2 }), { yaw: 0, roll: 0, lift: 0 }); Object.assign(rig.user, { pitch: 0 }); Object.assign(rig.drift, { x: 0, y: 0 }); rig.frame = { ...rig.goal };
+    Object.assign(rig.lens, { z: 1, x: 0, y: 0 }); fx.steam = 0; this.yaw = 0; a.yaw = 0; ground.mesh.visible = false; if (table) table.group.visible = false;
+    this.render();
+    const c = document.createElement('canvas'); c.width = c.height = side; const g = c.getContext('2d', { willReadFrequently: true }); const k = this.canvas.width / view.w; g.imageSmoothingQuality = 'high';
+    g.drawImage(this.canvas, (view.w / 2 - from / 2) * k, (view.h / 2 - from / 2) * k, from * k, from * k, 0, 0, side, side);
+    Object.assign(rig.cine, { pitch: 0, zoom: 1, x: 0, y: 0, yaw: 0, roll: 0, lift: 0 }); Object.assign(rig.user, kept.user); Object.assign(rig.drift, kept.drift); Object.assign(rig.lens, { z: kept.lens[0], x: kept.lens[1], y: kept.lens[2] });
+    rig.frame = kept.frame; fx.steam = kept.steam; this.yaw = kept.yaw; a.yaw = kept.yaw; ground.mesh.visible = true; if (table) table.group.visible = true;
+    this.render();
+    const d = g.getImageData(side / 2 - 8, side / 2 - 8, 16, 16).data; let lit = 0; for (let i = 0; i < d.length; i += 4) lit += (d[i] + d[i + 1] + d[i + 2]) * (d[i + 3] / 255);
+    return lit / 256 > 60 ? c.toDataURL('image/webp', 0.86) : null; // a black or empty picture is worse than the usual one
   }
 
   /** Nothing left on stage, at once: the page that showed it is closed. */
   clear() {
     this.run++; this.wanted = null; this.playing = null;
-    for (const c of ['main', 'rain', 'focus', 'explode', 'without', 'yaw']) this.director.stop(c);
+    for (const c of ['main', 'rain', 'focus', 'explode', 'recipe', 'yaw']) this.director.stop(c);
     for (const a of [...this.leaving]) this.#gone(a);
-    this.actor?.dispose(); this.actor = null; this.without = []; this.clearAt = 0; this.fx.steam = 0; this.resetView(); this.dirty = true;
+    this.actor?.dispose(); this.actor = null; this.recipe = { without: [], plus: [] }; this.turn = (this.turn ?? 0) + 1; this.clearAt = 0; this.fx.steam = 0; this.resetView(); this.dirty = true;
   }
   #clearFocus() { if (this.focused) this.highlight(null); this.focused = null; }
 

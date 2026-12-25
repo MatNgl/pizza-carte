@@ -7,7 +7,8 @@ import { euros, h, ingredientLabels } from '../ui/format.js';
 import { createPrice } from '../ui/price.js';
 import { setTokens } from '../ui/palette.js';
 import { envol } from '../ui/envol.js';
-import { createCart, DELIVERY, MAX, PICKUP, removable } from './cart.js';
+import { createCart, DELIVERY, MAX, PICKUP } from './cart.js';
+import { extras, MAX_PLUS, removable } from './choix.js';
 import { SHOPS } from './shops.js';
 
 const root = document.documentElement;
@@ -19,7 +20,7 @@ const docked = () => !corner && DOCKED.matches; // panier toujours ouvert à dro
 const modal = () => !DOCKED.matches; // sur téléphone, le panier ouvert prend tout l’écran
 const img = (id, small) => photoUrl(itemById(id), small);
 const svg = (d, w = 2) => { const s = h('span', { class: 'ico', 'aria-hidden': 'true' }); s.innerHTML = `<svg viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/></svg>`; return s; };
-const PLUS = 'M12 5v14M5 12h14', MINUS = 'M5 12h14', CROSS = 'M6 6l12 12M18 6L6 18';
+const PLUS = 'M12 5v14M5 12h14', MINUS = 'M5 12h14', CROSS = 'M6 6l12 12M18 6L6 18', CHECK = 'm5 12.5 4.5 4.5L19 7.5';
 const many = (n) => `${n} article${n > 1 ? 's' : ''}`;
 const minutes = ([a, b]) => `${a} à ${b} min`;
 const lower = (s) => s[0].toLowerCase() + s.slice(1);
@@ -130,14 +131,14 @@ function paintLines() {
     let v = lineEls.get(key);
     if (!v) {
       const price = createPrice('line__price'), qty = stepper(p.name, (d) => cart.setQty(key, (cart.find(key)?.qty ?? 0) + d));
-      const out = l.without.map((i) => lower(p.ing.find((x) => x.id === i).label));
-      const el = h('li', { class: 'line' }, h('img', { src: img(p.id, true), alt: '', width: 192, height: 192 }),
-        h('div', { class: 'line__txt' }, h('h3', {}, p.name), out.length ? h('p', {}, `Sans ${out.join(', sans ')}`) : null), price.el,
+      const name = (list, i) => lower(list.find((x) => x.id === i).short), out = l.without.map((i) => name(removable(p), i)), more = l.plus.map((i) => name(extras(p), i));
+      const el = h('li', { class: 'line' }, h('img', { src: l.photo ?? img(p.id, true), alt: '', width: 192, height: 192 }),
+        h('div', { class: 'line__txt' }, h('h3', {}, p.name), out.length + more.length ? h('p', { class: 'line__diff' }, h('span', { 'aria-hidden': 'true' }, [...out.map((t) => `\u2212\u00a0${t}`), ...more.map((t) => `+\u00a0${t}`)].join(', ')), h('span', { class: 'vh' }, [...out.map((t) => `sans ${t}`), ...more.map((t) => `avec ${t}`)].join(', '))) : null), price.el,
         h('button', { type: 'button', class: 'link', 'aria-label': `Modifier : ${p.name}`, onclick: () => openProduct(p.id, key, el.firstChild) }, 'Modifier'), qty.el);
       v = { el, price, qty }; lineEls.set(key, v); lines.append(el);
       if (!calm()) el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
     }
-    v.qty.set(l.qty); v.price.set(l.qty * cart.unit(l.id), { roll: !calm() });
+    v.qty.set(l.qty); v.price.set(l.qty * cart.unit(l.id, l.plus), { roll: !calm() });
   }
   for (const [key, v] of lineEls) if (!keep.has(key)) {
     lineEls.delete(key);
@@ -185,16 +186,20 @@ function paintBasket() {
 
 /* ---------- la fiche : le produit tout de suite, d’abord en image, puis en 3D au même endroit ---------- */
 const canvas = h('canvas', { class: 'pz__scene', 'aria-hidden': 'true' }), pic = h('img', { alt: '' }), still = h('div', { class: 'pz__still', 'aria-hidden': 'true' }, pic);
-const pzName = h('h2', { class: 'pz__name' }), pzIngs = h('ul', { class: 'pz__ings', role: 'list' });
+const pzName = h('h2', { class: 'pz__name' }), pzIngs = h('p', { class: 'pz__ings' });
+const pzOwn = h('div', { class: 'opts' }), pzMore = h('div', { class: 'opts' });
+const pzOpen = h('button', { type: 'button', class: 'pz__open', 'aria-expanded': 'false', onclick: () => compose(!composing) }, 'Personnaliser');
+const pzExtras = h('fieldset', {}, h('legend', {}, `Ajouter, ${MAX_PLUS} au maximum`), pzMore);
+const pzMake = h('div', { class: 'pz__make', hidden: true }, h('fieldset', {}, h('legend', {}, 'Dans votre pizza'), pzOwn), pzExtras);
 const pzQty = stepper('Quantité', (d) => { cur.qty = Math.max(1, Math.min(MAX, cur.qty + d)); paintProduct(); });
 const pzAdd = h('button', { type: 'button', class: 'cta', onclick: () => confirmProduct() });
 const pzClose = h('button', { type: 'button', class: 'round pz__close', 'aria-label': 'Fermer la fiche', onclick: () => closeLayer() }, svg(CROSS));
-const sheet = h('div', { class: 'pz__sheet' }, pzName, pzIngs, h('div', { class: 'pz__buy' }, pzQty.el, pzAdd));
+const sheet = h('div', { class: 'pz__sheet' }, h('div', { class: 'pz__head' }, pzName, pzOpen), pzIngs, pzMake, h('div', { class: 'pz__buy' }, pzQty.el, pzAdd));
 const dialog = h('dialog', { class: 'pz', 'aria-label': 'Détail du produit' }, still, canvas, pzClose, sheet);
 dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeLayer(); });
 let vol = null; // l’image du plat, en route de sa ligne vers la fiche
 const load = () => import('../stage/index.js');
-let cur = { id: ITEMS[0].id, qty: 1, without: new Set(), key: null, busy: false }, stage = null, flat = false, size = 0;
+let cur = { id: ITEMS[0].id, qty: 1, without: new Set(), plus: new Set(), key: null, busy: false }, stage = null, flat = false, size = 0;
 function insets() {
   const W = dialog.clientWidth, H = dialog.clientHeight; if (!W) return;
   const side = sheet.offsetWidth < W * 0.8, i = side ? { top: H * 0.1, right: sheet.offsetWidth + 10, bottom: H * 0.06, left: 10 } : { top: 34, right: 6, bottom: sheet.offsetHeight + 4, left: 6 };
@@ -218,22 +223,39 @@ async function ensureStage(landed) {
 }
 function openProduct(id, key = null, image = null) {
   vol?.fly.cancel(); vol = null;
-  if (image && !calm()) { const line = image.closest('li'); vol = { fly: envol(image, { band: line, src: img(id), top: line.closest('.menu') ? top.getBoundingClientRect().bottom : 0 }) }; }
   const l = key && cart.find(key);
-  cur = { id, key: l ? key : null, qty: l?.qty ?? 1, without: new Set(l?.without ?? []), busy: false };
-  const p = itemById(id), free = removable(p);
+  if (image && !calm()) { const line = image.closest('li'); vol = { fly: envol(image, { band: line, src: l?.photo ?? img(id), top: line.closest('.menu') ? top.getBoundingClientRect().bottom : 0 }) }; }
+  cur = { id, key: l ? key : null, qty: l?.qty ?? 1, without: new Set(l?.without ?? []), plus: new Set(l?.plus ?? []), busy: false };
+  const p = itemById(id);
   dialog.dataset.pizza = id; dialog.classList.toggle('is-face', !!p.face); if (shopId === 'brace-viva') setTokens(dialog, id);
-  pzName.textContent = p.name; pic.src = img(id);
-  if (!free.length) pzIngs.replaceChildren(h('li', { class: 'ing' }, ingredientLabels(p).join(', '))); // un plat : rien à retirer
-  else pzIngs.replaceChildren(...[...p.ing.filter((i) => !free.includes(i)), ...free].map((i) => { // la base, puis ce qui se retire
-    if (!free.includes(i)) return h('li', { class: 'ing' }, i.label);
-    const b = h('button', { type: 'button', class: 'ing ing--opt', onclick: () => { if (!cur.without.delete(i.id)) cur.without.add(i.id); stage?.setWithout([...cur.without]); set(); } }, i.label, svg(CROSS));
-    const set = () => { const on = !cur.without.has(i.id); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? `${i.label}, retirer` : `${i.label} retiré, remettre`); };
-    set(); return h('li', {}, b);
-  }));
+  pzName.textContent = p.name; pic.src = l?.photo ?? img(id); pzIngs.textContent = ingredientLabels(p).join(', ');
+  const own = removable(p), more = extras(p); pzOpen.hidden = !own.length; pzExtras.hidden = !more.length; // un plat ou une boisson se prend tel quel
+  pzOwn.replaceChildren(...own.map((x) => option(x))); pzMore.replaceChildren(...more.map((x) => option(x, true)));
+  compose(cur.without.size + cur.plus.size > 0, false); // une ligne déjà personnalisée se rouvre sur ses choix
   paintProduct(); openLayer('product');
 }
-function paintProduct() { pzQty.set(cur.qty, 1); pzAdd.textContent = `${cur.key ? 'Mettre à jour' : 'Ajouter'} · ${euros(cur.qty * cart.unit(cur.id))}`; }
+/* « Personnaliser » : la liste des ingrédients laisse la place à deux groupes de boutons. On touche, la pizza et le prix changent. */
+let composing = false;
+function option(i, plus = false) {
+  const set = plus ? cur.plus : cur.without, words = plus ? [`Ajouter ${lower(i.label)}, ${euros(i.price)}`] : [i.label];
+  const b = h('button', { type: 'button', class: plus ? 'opt opt--plus' : 'opt', 'data-ing': i.id, 'aria-label': words[0], onclick: () => { if (!set.delete(i.id)) set.add(i.id); changed(); } },
+    h('span', { class: 'opt__mark', 'aria-hidden': 'true' }, svg(CHECK, 2.6), svg(PLUS, 2.4)), h('span', { class: 'opt__name' }, i.short), plus ? h('span', { class: 'opt__price' }, `+${euros(i.price)}`) : null);
+  return b;
+}
+const recipe = () => ({ without: [...cur.without], plus: [...cur.plus] });
+function changed() { stage?.compose(recipe()); paintProduct(); }
+function compose(on, back = true) {
+  composing = on; pzMake.hidden = !on; pzIngs.hidden = on; dialog.classList.toggle('is-composing', on);
+  pzOpen.textContent = on ? 'Annuler' : 'Personnaliser'; pzOpen.setAttribute('aria-expanded', on);
+  if (!on && back) { cur.without.clear(); cur.plus.clear(); changed(); } // « Annuler » revient à la pizza de la carte
+  if (on) stage?.compose({ ready: true }); // places et ombres arrivent pendant qu’on lit
+  if (dialog.open) { sheet.scrollTop = 0; insets(); } paintProduct();
+}
+function paintProduct() {
+  pzQty.set(cur.qty, 1); pzAdd.textContent = `${cur.key ? 'Mettre à jour' : 'Ajouter'} · ${euros(cur.qty * cart.unit(cur.id, [...cur.plus]))}`;
+  for (const b of pzOwn.children) b.setAttribute('aria-pressed', !cur.without.has(b.dataset.ing));
+  for (const b of pzMore.children) { const on = cur.plus.has(b.dataset.ing); b.setAttribute('aria-pressed', on); b.disabled = !on && cur.plus.size >= MAX_PLUS; }
+}
 async function showProduct() {
   const mine = vol; dialog.classList.remove('is-3d'); for (const c of ['is-flying', 'with-flight']) dialog.classList.toggle(c, !!mine); // with-flight reste : sinon la fiche rejouerait son ouverture à l’arrivée du plat
   dialog.showModal(); insets(); sheet.scrollTop = 0;
@@ -249,14 +271,17 @@ async function showProduct() {
   }
   await ensureStage(landed);
   if (!stage || layer !== 'product' || cur.id !== id) return;
-  insets(); stage.resume(); await stage.clear(); await stage.setWithout([...cur.without]); stage.show(id, { mode: 'table', from: size, at, when: landed });
+  insets(); stage.resume(); await stage.clear(); await stage.compose(recipe()); stage.show(id, { mode: 'table', from: size, at, when: landed });
 }
-function confirmProduct() {
+async function confirmProduct() {
   if (cur.busy) return;
   cur.busy = true;
-  const { id, key, qty, without } = cur;
-  if (key) cart.replace(key, [...without], qty);
-  else { cart.add(id, [...without], qty); if (!under) fly(pic); }
+  const { id, key, qty, without, plus } = cur, mine = cur, made = without.size + plus.size > 0;
+  const photo = made && itemById(id).extras.length && stage && dialog.classList.contains('is-3d') ? await stage.photo(192) : null; // la vraie photo de la pizza composée
+  if (cur !== mine || layer !== 'product') return; // fermée entre-temps
+  const line = { without: [...without], plus: [...plus], ...(typeof photo === 'string' && photo.startsWith('data:image/') && { photo }) };
+  if (key) cart.replace(key, qty, line);
+  else { cart.add(id, qty, line); if (!under) fly(pic, line.photo); }
   closeLayer();
 }
 
@@ -288,10 +313,10 @@ if (history.state?.layer) history.replaceState(null, '');
 
 /* ---------- vers le panier ---------- */
 function bump() { for (const el of [cartN, barN]) if (!calm()) el.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.55)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.3,1.6,.5,1)' }); }
-function fly(pic) {
+function fly(pic, src = null) {
   if (calm()) return;
   const a = pic.getBoundingClientRect(), t = (docked() || layer === 'cart' ? title : corner || cart.count ? bar : topCart).getBoundingClientRect();
-  const ghost = pic.cloneNode(); ghost.className = 'ghost'; ghost.removeAttribute('loading'); document.body.append(ghost);
+  const ghost = pic.cloneNode(); ghost.className = 'ghost'; ghost.removeAttribute('loading'); if (src) ghost.src = src; document.body.append(ghost);
   Object.assign(ghost.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px' });
   const dx = t.left + Math.min(40, t.width / 2) - (a.left + a.width / 2), dy = t.top + t.height / 2 - (a.top + a.height / 2), k = 30 / a.width;
   ghost.animate([{ transform: 'none', easing: 'cubic-bezier(.3,0,.6,1)' }, { transform: `translate(${dx * 0.45}px,${Math.min(dy * 0.35, 0) - 50}px) scale(${(1 + k) / 2.2}) rotate(-120deg)`, offset: 0.45, easing: 'cubic-bezier(.5,0,.8,.6)' }, { transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(-300deg)`, opacity: 0.9 }],

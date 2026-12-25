@@ -1,11 +1,14 @@
 // Ce qui est propre à ce site : prix, textes et couleurs. La recette (nom, pâte, ingrédients) vient de la banque, par aliments.json :
 // on ne la corrige jamais ici. Un champ écrit ici l’emporte sur celui de la banque, `name` par exemple.
-import { recettes } from '../../aliments.json';
+import { recettes, supplements } from '../../aliments.json';
+
+/** les pizzas qu’on peut composer dans la commande (suppléments, places et ombres de la banque) : la Regina à l’essai, puis les autres */
+const A_LA_CARTE = ['regina'];
 
 /** un produit du site : la recette de la banque, habillée. ing[].model = garniture posée ; null = fondue dans la pâte */
 export const produit = (id, propre) => {
   if (!recettes[id]) throw new Error(`Recette absente de aliments.json : ${id}. Relancer prendre.mjs depuis la banque.`);
-  return { id, ...recettes[id], ...propre };
+  return { id, ...recettes[id], extras: A_LA_CARTE.includes(id) ? supplements[id] ?? [] : [], ...propre };
 };
 
 export const RESTAURANT = {
