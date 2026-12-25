@@ -105,5 +105,6 @@ button, input, select, textarea { font: inherit; color: inherit; } button { back
 /* 1px d’arrondi, invisible : sous un panneau opaque à angles droits, Chromium coupe le haut de la scène 3D */
 .pz__sheet { border-radius: 1px 1px 0 0; }
 @media (min-width: 375px) and (max-width: 999px) { .is-composing .pz__sheet { max-height: 66%; } }
-@media (min-width: 1000px) { .pz .pz__sheet { max-height: none; padding-top: 62px; } }
-.opt--plus { padding-inline: 7px; gap: 5px; } .opt--plus .opt__name { font-size: .94em; } .opt--plus .opt__price { letter-spacing: -.02em; }
+@media (min-width: 1000px) { .pz .pz__sheet { max-height: none; padding: 62px 26px 40px; } }
+/* « Champignons +1,50 € » tient sur une ligne dans les quatre styles */
+@media (min-width: 375px) { .opts .opt--plus { padding-inline: 6px 7px; gap: 4px; } .opt--plus .opt__name { font-size: .94em; letter-spacing: -.01em; } .opt--plus .opt__price { letter-spacing: -.03em; } }
