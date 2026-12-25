@@ -27,8 +27,6 @@ const BOX_FRONT = 0.24; // the box rests slightly turned, three-quarter view
 const SWING = 0.92; // seconds for one step of the tray
 const SKY = import.meta.env.BASE_URL + 'hdri/apartment.webp';
 const DPR_STEPS = [1, 0.85, 0.72, 0.6];
-/** The window shadow of the bank is too heavy for phones (it ends in a reset of the graphics card): off, except to test it with ?ombres=douces. */
-const SOFT = new URLSearchParams(location.search).get('ombres') === 'douces';
 
 export async function createCore(canvas, opts, emit) {
   const core = new Core(canvas, opts, emit);
@@ -74,8 +72,7 @@ class Core {
       box: this.names.box, layoutOf: opts.layoutOf,
       anisotropy: Math.min(8, r.capabilities.getMaxAnisotropy()),
     });
-    this.light = new Lighting(r, this.scene, { shadowSize: this.low ? 1024 : coarse ? 1536 : 2048, look: this.look, soft: SOFT }); // sets the kind of shadow map
-    if (!SOFT) this.light.key.shadow.radius = 8; // a softer edge at the same cost (light.js: 2.2)
+    this.light = new Lighting(r, this.scene, { shadowSize: this.low ? 1024 : coarse ? 1536 : 2048, look: this.look }); // sets the kind of shadow map
     this.noise = noiseTexture();
     this.ground = new Ground(); this.steam = new Steam(this.noise, this.low ? 4 : 7);
     this.flour = new Flour(this.noise); this.fade = new Fade();
@@ -285,7 +282,7 @@ class Core {
     const actors = [this.actor, ...this.leaving].filter(Boolean);
     if (this.change === 'swing') { const R = this.#tray().R; for (const a of actors) a.place(R, a === this.actor && this.mode === 'table' ? this.lean : 0); }
     for (const a of actors) a.update(this.time);
-    light.setSide(fx.side, Math.round((1.5 + 1.2 * (this.peel?.s.visible ? 1 : Math.min(1, fx.side * 4))) * 20) / 20); // the open lid needs a wider shadow map
+    light.setSide(fx.side, Math.round((1.5 + 0.95 * (this.peel?.s.visible ? 1 : Math.min(1, fx.side * 4))) * 20) / 20); // the open lid needs a wider shadow map
     light.bounce.groundColor.copy(this.tint);
     this.ground.setLight(light.key);
     this.ground.u.uTint.value.copy(this.tint).multiplyScalar(0.1).convertLinearToSRGB();

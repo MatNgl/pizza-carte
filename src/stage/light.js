@@ -72,21 +72,21 @@ function install(search, blur) {
   const basic = '#if ! defined( SHADOWMAP_TYPE_PCF ) && ! defined( SHADOWMAP_TYPE_VSM )';
   C.shadowmap_pars_fragment = C.shadowmap_pars_fragment.slice(0, at) + windowShadow(search, blur) + C.shadowmap_pars_fragment.slice(at).replace('getShadow(', 'hardShadow(');
   C.lights_fragment_begin = C.lights_fragment_begin.replace(line, () => `${basic}\n${soft}\n#else\n${line}\n#endif`);
-  // WINDOW_CONTACT: how much a material takes of it, see materials.js
-  C.aomap_fragment += `\n#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0\n${basic}\n#ifndef WINDOW_CONTACT\n#define WINDOW_CONTACT 1.0\n#endif\n  { vec3 c = mix( vec3( 1.0 ), windowContact, WINDOW_CONTACT ); reflectedLight.indirectDiffuse *= c; reflectedLight.indirectSpecular *= c; }\n#endif\n#endif\n`;
+  // WINDOW_CONTACT: how much a material takes of it, see materials.js. Only the materials that define it get this code: the others (MeshBasicMaterial...) have no shadow map to read.
+  C.aomap_fragment += `\n#if defined( WINDOW_CONTACT ) && defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0\n${basic}\n  { vec3 c = mix( vec3( 1.0 ), windowContact, WINDOW_CONTACT ); reflectedLight.indirectDiffuse *= c; reflectedLight.indirectSpecular *= c; }\n#endif\n#endif\n`;
   installed = true;
 }
 
 export class Lighting {
-  /** soft: window shadow; false: the light version for modest phones. By default, soft unless the shadow map is small. fine: more samples, for still pictures. */
-  constructor(renderer, scene, { shadowSize, look = {}, soft = shadowSize > 1024, fine = false }) {
+  /** The light shadow, with a softened edge, is the one of every site and of the pictures. soft: true asks for the window shadow: never on a phone (page jerks, then black pizzas on an iPhone). fine: more samples for it. */
+  constructor(renderer, scene, { shadowSize, look = {}, soft = false, fine = false }) {
     this.renderer = renderer; this.scene = scene; this.look = look; this.soft = soft;
     if (soft) install(fine ? 64 : 20, fine ? 160 : 32);
     renderer.shadowMap.type = soft ? THREE.BasicShadowMap : THREE.PCFShadowMap;
     this.key = new THREE.DirectionalLight(look.keyColor ?? '#fff7ee', look.key ?? 3.1);
     this.key.castShadow = true;
     this.key.shadow.mapSize.set(shadowSize, shadowSize);
-    this.key.shadow.radius = 2.2;
+    this.key.shadow.radius = 8;
     this.key.shadow.bias = -0.0004;
     this.key.shadow.normalBias = 0.005;
     this.rim = new THREE.DirectionalLight(look.rimColor ?? '#ffe4c8', look.rim ?? 0.8);

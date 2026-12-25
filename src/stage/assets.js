@@ -61,9 +61,10 @@ function outline(seen, wide, height, full) {
     if (d === wide) wideY = y;
   }
   const tall = height > 0.8;
-  const cast = (tall ? [0.4, 0.52, 0.64, 0.8, 0.98].map((t) => { const y = t * height; return [y, at[Math.floor(t * H)], y > full ? 0.3 : 1]; })
+  const stem = tall && at[Math.floor(0.2 * H)] < foot * 0.4 ? 0.4 * height : 0; // a glass stands on one, a bottle does not
+  const cast = (tall ? (stem ? [0.4, 0.52, 0.64, 0.8, 0.98] : [0.06, 0.26, 0.46, 0.68, 0.94]).map((t) => { const y = t * height; return [y, at[Math.floor(t * H)], y > full ? 0.3 : 1]; })
     : [0.35, 0.7, 1, 1, 1].map((t) => [wideY * t, foot + (wide - foot) * t, 1]));
-  return { foot: foot || wide * 0.6, wide, wideY, tall: tall ? 0.4 * height : 0, cast };
+  return { foot: foot || wide * 0.6, wide, wideY, tall, stem, cast };
 }
 
 export class Assets {

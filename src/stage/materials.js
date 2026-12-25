@@ -80,7 +80,7 @@ export function baseMaterial(source, matrix, splat, contact) {
     uToPizza: { value: matrix },
   };
   m.userData = { u };
-  if (contact) m.defines = { ...m.defines, WINDOW_CONTACT: '0.3' };
+  m.defines = { ...m.defines, WINDOW_CONTACT: contact ? '0.3' : '1.0' };
   m.onBeforeCompile = (s) => {
     common(s, u);
     s.vertexShader = s.vertexShader

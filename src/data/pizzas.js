@@ -24,21 +24,21 @@ export const RESTAURANT = {
 export const TAKEAWAY_DISCOUNT = 1; // € de moins à emporter
 
 export const PIZZAS = [
-  produit('margherita', { price: 11, tags: ['Végétarienne'], note: 'Celle qui juge toutes les autres.',
+  produit('margherita', { price: 11, tags: ['Végétarienne'],
     colors: { stage: '#B8321F', panel: '#F2E0C6', ink: '#3A110A', accent: '#A92A18' } }),
-  produit('tonno', { price: 14, tags: [], note: 'Le large, côté braise.',
+  produit('tonno', { price: 14, tags: [],
     colors: { stage: '#93C7E2', panel: '#E6F3F9', ink: '#0F2C3B', accent: '#17618C' } }),
-  produit('regina', { price: 13.5, tags: [], note: 'Jambon, champignons, aucun débat.',
+  produit('regina', { price: 13.5, tags: [],
     colors: { stage: '#AD3560', panel: '#F8DCE5', ink: '#3B0D1E', accent: '#92204A' } }),
-  produit('quattro', { price: 14.5, tags: ['Végétarienne'], note: 'Quatre fromages, un filet de miel.',
+  produit('quattro', { price: 14.5, tags: ['Végétarienne'],
     colors: { stage: '#E8AE34', panel: '#FCEFCB', ink: '#372404', accent: '#8F4F00' } }),
-  produit('diavola', { price: 14, tags: ['Pimentée'], note: 'Elle mord avant vous.',
+  produit('diavola', { price: 14, tags: ['Pimentée'],
     colors: { stage: '#2A0E0A', panel: '#F25A24', ink: '#220803', accent: '#220803' } }),
-  produit('ortolana', { price: 13, tags: ['Végétarienne'], note: 'Le potager passé au four.',
+  produit('ortolana', { price: 13, tags: ['Végétarienne'],
     colors: { stage: '#6C9A54', panel: '#E6F0D9', ink: '#162709', accent: '#3E6A25' } }),
-  produit('tartufo', { price: 18, tags: ['Végétarienne'], note: 'Le sous-bois après la pluie.',
+  produit('tartufo', { price: 18, tags: ['Végétarienne'],
     colors: { stage: '#54443A', panel: '#DFD3C6', ink: '#211711', accent: '#6B4423' } }),
-  produit('parma', { price: 16, tags: [], note: 'Tout le frais arrive après le feu.',
+  produit('parma', { price: 16, tags: [],
     colors: { stage: '#1D6A61', panel: '#D7ECE6', ink: '#06302B', accent: '#125A51' } }),
 ];
 

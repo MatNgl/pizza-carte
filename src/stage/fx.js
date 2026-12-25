@@ -23,7 +23,7 @@ export function noiseTexture() {
 }
 
 /** Outline of a pizza, dough on the table. foot: radius that touches ; cast: height, radius, opacity of what stops the light. */
-const PIZZA = { foot: 0.93, wide: 1, tall: 0, cast: [[0.03, 0.96, 1], [0.08, 1, 1], [0.12, 1, 1], [0.12, 1, 1], [0.12, 1, 1]] };
+const PIZZA = { foot: 0.93, wide: 1, stem: 0, cast: [[0.03, 0.96, 1], [0.08, 1, 1], [0.12, 1, 1], [0.12, 1, 1], [0.12, 1, 1]] };
 /** Shadow catcher computed from the shapes themselves: no shadow map, no noise, any softness.
  *  Same window as light.js: the blur grows with the distance (SOURCE), the foot is dark, the far end is light. */
 export class Ground {
@@ -34,7 +34,7 @@ export class Ground {
       uTint: { value: new THREE.Color('#200500') },
       uL: { value: new THREE.Vector2(0.5, 0.5) },          // shadow offset per unit of height
       uDisc: { value: Array.from({ length: M }, () => new THREE.Vector4(0, 0, 0, 0)) },   // x z height strength
-      uFoot: { value: Array.from({ length: M }, () => new THREE.Vector3(1, 1, 0)) },      // radius on the table, widest radius, height of a stem
+      uFoot: { value: Array.from({ length: M }, () => new THREE.Vector4(1, 1, 0, 2)) },   // radius on the table, widest radius, height of a stem, how far the shadow goes
       uCast: { value: Array.from({ length: M * N }, () => new THREE.Vector3(0, 0, 0)) },  // height, radius, opacity
       uDrink: { value: Array.from({ length: M }, () => new THREE.Vector3(0, 0, 0)) },     // light that goes through a drink
       uBox: { value: Array.from({ length: M }, () => new THREE.Vector4(0, 0, 0, 0)) },    // x z yaw strength
@@ -47,7 +47,7 @@ export class Ground {
       ...PREMUL, transparent: false, uniforms: this.u, // drawn first: a tilted pizza dipping under the table must not be shaded
       vertexShader: 'varying vec2 w; void main(){ vec4 p=modelMatrix*vec4(position,1.); w=p.xz; gl_Position=projectionMatrix*viewMatrix*p; }',
       fragmentShader: /* glsl */`
-        uniform vec3 uTint; uniform vec2 uL; uniform vec4 uDisc[${M}]; uniform vec3 uFoot[${M}]; uniform vec3 uCast[${M * N}]; uniform vec3 uDrink[${M}]; uniform vec4 uBox[${M}]; uniform vec3 uHalf; uniform vec4 uPeel; uniform float uPeelY; uniform float uEdge; varying vec2 w;
+        uniform vec3 uTint; uniform vec2 uL; uniform vec4 uDisc[${M}]; uniform vec4 uFoot[${M}]; uniform vec3 uCast[${M * N}]; uniform vec3 uDrink[${M}]; uniform vec4 uBox[${M}]; uniform vec3 uHalf; uniform vec4 uPeel; uniform float uPeelY; uniform float uEdge; varying vec2 w;
         float soft(float d,float r){ return 1.-smoothstep(-r,r,d); }
         float boxd(vec2 p){ vec2 q=abs(p)-uHalf.xy+.03; return length(max(q,0.))+min(max(q.x,q.y),0.)-.03; }
         float peeld(vec2 q){ vec2 a=abs(q-vec2(-.12,0.))-vec2(1.1,1.12)+.55; vec2 h=abs(q-vec2(3.3,0.))-vec2(2.03,.17);
@@ -61,8 +61,8 @@ export class Ground {
           }
           for(int i=0;i<${M};i++){
             vec4 d=uDisc[i];
-            if(d.w>0.&&length(w-d.xy)<uFoot[i].y+1.+d.z*2.+uFoot[i].z*3.){
-              float h=d.z; vec3 f=uFoot[i]; vec2 p=w-d.xy; float l=length(p);
+            if(d.w>0.&&length(w-d.xy)<uFoot[i].w+d.z*2.){
+              float h=d.z; vec4 f=uFoot[i]; vec2 p=w-d.xy; float l=length(p);
               float direct=0.; float through=0.;
               for(int k=0;k<${N};k++){ // half the width of the window, seen along the ray that comes down to the table
                 vec3 c=uCast[i*${N}+k]; float y=h+c.x; float v=soft(length(p+uL*y)-c.y,.03+y*${(SOURCE / 2 / Math.sin(0.86) * 1.35).toFixed(3)});
@@ -70,7 +70,8 @@ export class Ground {
               }
               if(f.z>0.){ float t=clamp(dot(-p,uL)/(dot(uL,uL)*f.z),0.,1.); direct=max(direct,soft(length(p+uL*f.z*t)-.022,.015+.10*t)*mix(.5,.2,t)); }
               float e=max(l-f.x,0.); // from the foot: very dark where it touches, lighter as the gap opens
-              float contact=exp(-e*(8./(1.+h*7.)))*exp(-h*3.2);
+              float broad=smoothstep(.75,.95,f.x/f.y); // a board or a dough touches the table up to its edge: a thin line, fainter on the side of the light
+              float contact=exp(-e*(mix(8.,15.,broad)/(1.+h*7.)))*exp(-h*3.2)*(1.-broad*.6*(.5+.5*dot(p,uL)/max(l*length(uL),1e-4)));
               float ambient=soft(l-f.y*.98,.42+h*.4)*exp(-h*1.1);
               if(f.z>0.){ contact=exp(-abs(l-f.x)*26.)*exp(-h*3.2)*.5; ambient*=.35; } // the foot of a glass is clear and thin
               float dark=d.w*(1.-(1.-direct)*(1.-contact*.66)*(1.-ambient*.22));
@@ -106,7 +107,7 @@ export class Ground {
       uDisc.value[i].set(s?.x ?? 0, s?.z ?? 0, Math.max(0, s?.y ?? 0), on ? s.ground * Math.min(1, s.visible) * (1 - s.inBox) : 0);
       if (a) {
         const o = a.bundle.base.outline ?? PIZZA; const k = s.scale;
-        uFoot.value[i].set(o.foot * k, o.wide * k, o.tall * k);
+        uFoot.value[i].set(o.foot * k, o.wide * k, o.stem * k, (o.wide + 0.9 + o.cast.at(-1)[0] * 1.2) * k);
         o.cast.forEach(([y, r, c], j) => uCast.value[i * Ground.CAST + j].set(y * k, r * k, c));
         const c = a.pizza.through ? (a.through ??= new THREE.Color(a.pizza.through).convertLinearToSRGB()) : null;
         const m = 0.3 * Math.min(1, 2.2 * Math.sqrt(0.3 * tint.r + 0.6 * tint.g + 0.1 * tint.b)); // a dark table sends little back

@@ -181,11 +181,11 @@ function paintBasket() {
 
 /* ---------- la fiche : le produit tout de suite, d’abord en image, puis en 3D au même endroit ---------- */
 const canvas = h('canvas', { class: 'pz__scene', 'aria-hidden': 'true' }), pic = h('img', { alt: '' }), still = h('div', { class: 'pz__still', 'aria-hidden': 'true' }, pic);
-const pzName = h('h2', { class: 'pz__name' }), pzNote = h('p', { class: 'pz__note' }), pzIngs = h('ul', { class: 'pz__ings', role: 'list' });
+const pzName = h('h2', { class: 'pz__name' }), pzIngs = h('ul', { class: 'pz__ings', role: 'list' });
 const pzQty = stepper('Quantité', (d) => { cur.qty = Math.max(1, Math.min(MAX, cur.qty + d)); paintProduct(); });
 const pzAdd = h('button', { type: 'button', class: 'cta', onclick: () => confirmProduct() });
 const pzClose = h('button', { type: 'button', class: 'round pz__close', 'aria-label': 'Fermer la fiche', onclick: () => closeLayer() }, svg(CROSS));
-const sheet = h('div', { class: 'pz__sheet' }, pzName, pzNote, pzIngs, h('div', { class: 'pz__buy' }, pzQty.el, pzAdd));
+const sheet = h('div', { class: 'pz__sheet' }, pzName, pzIngs, h('div', { class: 'pz__buy' }, pzQty.el, pzAdd));
 const dialog = h('dialog', { class: 'pz', 'aria-label': 'Détail du produit' }, still, canvas, pzClose, sheet);
 dialog.addEventListener('cancel', (e) => { e.preventDefault(); closeLayer(); });
 let cur = { id: ITEMS[0].id, qty: 1, without: new Set(), key: null, busy: false }, stage = null, flat = false, size = 0;
@@ -215,7 +215,7 @@ function openProduct(id, key = null) {
   cur = { id, key: l ? key : null, qty: l?.qty ?? 1, without: new Set(l?.without ?? []), busy: false };
   const p = itemById(id), free = removable(p);
   dialog.dataset.pizza = id; if (shopId === 'brace-viva') setTokens(dialog, id);
-  pzName.textContent = p.name; pzNote.textContent = p.note; pic.src = img(id);
+  pzName.textContent = p.name; pic.src = img(id);
   if (!free.length) pzIngs.replaceChildren(h('li', { class: 'ing' }, ingredientLabels(p).join(', '))); // un plat : rien à retirer
   else pzIngs.replaceChildren(...[...p.ing.filter((i) => !free.includes(i)), ...free].map((i) => { // la base, puis ce qui se retire
     if (!free.includes(i)) return h('li', { class: 'ing' }, i.label);
