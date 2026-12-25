@@ -61,7 +61,7 @@ export class Ground {
           }
           for(int i=0;i<${M};i++){
             vec4 d=uDisc[i];
-            if(d.w>0.){
+            if(d.w>0.&&length(w-d.xy)<uFoot[i].y+1.+d.z*2.+uFoot[i].z*3.){
               float h=d.z; vec3 f=uFoot[i]; vec2 p=w-d.xy; float l=length(p);
               float direct=0.; float through=0.;
               for(int k=0;k<${N};k++){ // half the width of the window, seen along the ray that comes down to the table

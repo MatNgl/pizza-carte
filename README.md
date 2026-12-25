@@ -72,4 +72,6 @@ Chaque style ouvre sur ses familles, à sa façon : bandes de couleur (Brace Viv
 
 `src/stage/light.js` et `src/stage/materials.js` sont des copies de la banque (`src/light.js`, `src/materials.js`) : ne pas les modifier ici, et les recopier en même temps que les photos, sinon la photo et la 3D ne se confondent plus. L’ombre sur la table (`Ground`, dans `src/stage/fx.js`) appartient au site : elle suit la même fenêtre (`SOURCE`) et le profil réel de chaque plat, mesuré au chargement (`outline`, dans `src/stage/assets.js`).
 
-Deux qualités : la légère sur tous les appareils ; la douce seulement avec `?ombres=douces`, pour l’essayer. Elle noircit la pâte des pizzas sur iPhone et y est trop lourde.
+Deux qualités : la légère sur tous les appareils, adoucie par `radius` dans `core.js` ; la douce seulement avec `?ombres=douces`, pour l’essayer. Elle est trop lourde pour un téléphone.
+
+Quand un téléphone manque de mémoire, il réinitialise sa carte graphique et vide les images déjà lues : la pâte devenait noire. `#recover`, dans `core.js`, relit alors tout, en plus léger, et remontre le même produit.

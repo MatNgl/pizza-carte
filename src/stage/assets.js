@@ -129,6 +129,12 @@ export class Assets {
       e.value.dispose?.();
     }
   }
+  /** After a graphics reset the decoded pictures may be empty (iOS keeps them on the card): everything is read again, smaller from now on. */
+  forget() {
+    this.dispose();
+    this.budget *= 0.6;
+    this.limits = Object.fromEntries(Object.entries(this.limits).map(([k, l]) => [k, { color: Math.min(1024, l.color), data: Math.min(1024, l.data) }]));
+  }
   dispose() {
     for (const e of this.entries.values()) e.promise.then((v) => v.dispose?.(), () => {});
     this.entries.clear();
@@ -200,7 +206,7 @@ export class Assets {
       const p = g.attributes.position;
       for (let i = 0; i < p.count; i += 3) { v.fromBufferAttribute(p, i).applyMatrix4(matrix); box.expandByPoint(v); const d = Math.hypot(v.x, v.z); r = Math.max(r, d); seen.push(v.y, d); if (!material.transparent) full = Math.max(full, v.y); }
     }
-    return this.#finish({ ...parts[0], parts, reach: r, height: box.max.y, outline: outline(seen, r, box.max.y, full) }, parts.map((p) => p.geometry), [...new Set(parts.map((p) => p.material))], this.limits.base);
+    return this.#finish({ ...parts[0], parts, reach: r, height: box.max.y, outline: outline(seen, r, box.max.y, full) }, parts.map((p) => p.geometry), [...new Set(parts.map((p) => p.material))], this.limits.dish);
   }
 
   async #topping(name) {

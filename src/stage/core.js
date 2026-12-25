@@ -25,8 +25,9 @@ const DEG = Math.PI / 180;
 const LID_OPEN = 112 * DEG;
 const BOX_FRONT = 0.24; // the box rests slightly turned, three-quarter view
 const SWING = 0.92; // seconds for one step of the tray
+const SKY = import.meta.env.BASE_URL + 'hdri/apartment.webp';
 const DPR_STEPS = [1, 0.85, 0.72, 0.6];
-/** The window shadow of the bank draws the dough black on iPhone and is too heavy there: off, except to test it with ?ombres=douces. */
+/** The window shadow of the bank is too heavy for phones (it ends in a reset of the graphics card): off, except to test it with ?ombres=douces. */
 const SOFT = new URLSearchParams(location.search).get('ombres') === 'douces';
 
 export async function createCore(canvas, opts, emit) {
@@ -65,15 +66,16 @@ class Core {
     this.rig = new Rig(); this.rig.fit = (pitch) => this.#fit(pitch);
     this.director = new Director();
     this.assets = new Assets({
-      budgetMB: coarse ? 170 : 420,
+      budgetMB: coarse ? 130 : 420,
       // Phones: a base weighs 64 MB with its three 2048 maps. Colour carries the look, the others are halved.
       limits: coarse || this.low
-        ? { base: { color: 2048, data: 1024 }, prop: { color: 1024, data: 1024 }, topping: { color: 1024, data: 1024 } }
-        : { base: { color: 4096, data: 4096 }, prop: { color: 4096, data: 4096 }, topping: { color: 4096, data: 4096 } },
+        ? { base: { color: 2048, data: 1024 }, dish: { color: 1536, data: 1024 }, prop: { color: 1024, data: 1024 }, topping: { color: 1024, data: 1024 } }
+        : { base: { color: 4096, data: 4096 }, dish: { color: 4096, data: 4096 }, prop: { color: 4096, data: 4096 }, topping: { color: 4096, data: 4096 } },
       box: this.names.box, layoutOf: opts.layoutOf,
       anisotropy: Math.min(8, r.capabilities.getMaxAnisotropy()),
     });
     this.light = new Lighting(r, this.scene, { shadowSize: this.low ? 1024 : coarse ? 1536 : 2048, look: this.look, soft: SOFT }); // sets the kind of shadow map
+    if (!SOFT) this.light.key.shadow.radius = 8; // a softer edge at the same cost (light.js: 2.2)
     this.noise = noiseTexture();
     this.ground = new Ground(); this.steam = new Steam(this.noise, this.low ? 4 : 7);
     this.flour = new Flour(this.noise); this.fade = new Fade();
@@ -94,7 +96,7 @@ class Core {
 
   async init() {
     this.resize();
-    await this.light.load(import.meta.env.BASE_URL + 'hdri/apartment.webp');
+    await this.light.load(SKY);
     const { canvas } = this;
     this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(canvas);
     this.controls = new Controls(canvas, {
@@ -114,9 +116,7 @@ class Core {
     });
     this.onLost = (e) => { e.preventDefault(); this.lost = true; this.emit('error', { code: 'context-lost', message: 'Contexte WebGL perdu' }); };
     this.onBack = () => {
-      this.lost = false; this.light.build();
-      for (const a of [this.actor, ...this.leaving]) if (a) { a.dirty = true; a.splat.dirty = true; }
-      this.dirty = true; this.emit('restored', {});
+      this.#recover().catch((e) => this.emit('error', { code: 'webgl', message: String(e?.message ?? e) }));
     };
     this.onVis = () => { this.last = 0; };
     canvas.addEventListener('webglcontextlost', this.onLost);
@@ -125,6 +125,21 @@ class Core {
     this.peelReady = this.#fetchPeel();
     if (this.names.table) this.tableReady = this.#fetchTable();
     if (!this.manual) this.renderer.setAnimationLoop((t) => this.loop(t));
+  }
+
+  /** The graphics card was reset (a phone short of memory): nothing it held can be trusted. Read everything again, lighter, and show the same dish. */
+  async #recover() {
+    const { wanted } = this;
+    this.clear();
+    this.peel?.group.removeFromParent(); this.peel = null; this.table?.dispose(); this.table = null;
+    this.assets.forget(); this.dprCap = Math.min(this.dprCap, 1.5); this.resize();
+    await this.light.load(SKY);
+    if (this.disposed) return;
+    this.lost = false; this.last = 0;
+    this.peelReady = this.#fetchPeel(); if (this.names.table) this.tableReady = this.#fetchTable();
+    this.recovering = true; // 'restored' is sent when the dish is back, the page shows its picture until then
+    const again = this.wanted ?? wanted; this.wanted = null;
+    if (again) await this.#start(itemById(again.id), again.mode, { quick: again.mode === 'table' });
   }
 
   /** Kept for the whole visit. Without it, pizzas slide away on their own. */
@@ -444,7 +459,7 @@ class Core {
     const to = new THREE.Color(pizza.colors.stage);
     this.director.play('tint', (tl) => tl.to(this.tint, { r: to.r, g: to.g, b: to.b, duration, ease: 'power2.inOut' }));
   }
-  #phase(name, actor) { this.emit('phase', { phase: name, id: actor.pizza.id, mode: this.mode }); }
+  #phase(name, actor) { if (this.recovering) { this.recovering = false; this.emit('restored', {}); } this.emit('phase', { phase: name, id: actor.pizza.id, mode: this.mode }); }
 
   /** The toppings run on their own channel so that other moves never cut the rain. */
   #rain(actor, delay = 0) {
@@ -961,7 +976,7 @@ class Core {
     if (this.manual || navigator.connection?.saveData) return;
     const run = this.run; const here = () => run === this.run && !this.disposed; const { assets } = this;
     const keys = [...new Set(ids.map(itemById).flatMap((p) => assets.keysFor(p, false)))].filter((k) => !assets.has(k));
-    this.#ahead(keys, () => here() && assets.bytes < assets.budget * 0.6);
+    this.#ahead(keys, () => here() && assets.bytes < assets.budget * 0.5);
     assets.fetchAhead(ids.map(itemById), here);
   }
   pause() { this.paused = true; }
