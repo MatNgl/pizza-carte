@@ -48,5 +48,3 @@ html:not(.is-wide) .menu__scroll { padding: 0 var(--gut) calc(18px + var(--safe-
 html:not(.is-wide) .menu:has(.chips) { grid-template-rows: auto minmax(0, 1fr); } html:not(.is-wide) .chips { padding: 0 var(--gut); touch-action: pan-x; } .is-wide .menu:has(.chips) { grid-template-rows: auto minmax(0, 1fr); } .is-wide .chips { flex-wrap: wrap; }
 .all { min-height: 44px; text-align: center; } .is-wide .all, .is-wide .tool--family { display: none; } html:not(.is-wide) .card.is-single { grid-template-columns: minmax(0, 1fr); } .card.is-single .step { display: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
-.tools .ar { align-self: center; height: 36px; margin-inline: auto; box-shadow: none; --ar-bg: color-mix(in srgb, var(--ground) 90%, transparent); --ar-fg: var(--ink); } .tools .ar:first-child, .tools .tool[hidden] + .ar { margin-left: 0; }
-@media (max-width: 374px) { .tools .ar { padding: 0 9px; } .tools .ar b { display: none; } }

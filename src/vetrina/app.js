@@ -69,7 +69,6 @@ export async function startStyle({ name, tagline, stage, fonts = [], ground = nu
 
   /* ---------- présentation ---------- */
   function mark() {
-    tools.item(kit.pizza());
     rows.forEach((r) => { const on = r.p.id === state.id; r.el.classList.toggle('is-on', on); if (on) r.btn.setAttribute('aria-current', 'true'); else r.btn.removeAttribute('aria-current'); });
   }
   function retire() { for (const d of dishes) { if (d.el.classList.contains('is-on')) d.el.classList.add('is-off'); d.el.classList.remove('is-on'); d.el.setAttribute('aria-hidden', 'true'); } root.classList.add('is-serving'); }

@@ -1,8 +1,6 @@
 // Commandes partagées entre bureau et mobile : elles n’existent qu’une fois et changent de parent.
 import { h, ingredientLabels, heading } from './format.js';
 import { RESTAURANT } from '../data/pizzas.js';
-import { surTable } from '../commun/table.js';
-import '../commun/table.css';
 
 export function createBrand() {
   return h('header', { class: 'brand' }, ...heading(RESTAURANT.name, 'la carte'));
@@ -29,12 +27,9 @@ export function createMode(onPick) {
 /** onFamily : bouton qui dit la famille ouverte et ramène à toutes les autres */
 export function createTools({ onLayers, onFamily }) {
   const layers = h('button', { type: 'button', class: 'tool tool--layers', onclick: onLayers });
-  const table = surTable('./');
   const family = onFamily ? h('button', { type: 'button', class: 'tool tool--family', onclick: onFamily }) : null;
   return {
-    el: h('div', { class: 'tools' }, layers, table.el, family),
-    /** le plat affiché, pour « Sur ma table » */
-    item(p) { table.montrer(p.id, p.name); },
+    el: h('div', { class: 'tools' }, layers, family),
     family(f, layered) { layers.hidden = !layered; if (family) { family.textContent = f.name; family.setAttribute('aria-label', `${f.name}, changer de famille`); } },
     set(exploded) { layers.textContent = exploded ? 'Rassembler' : 'Voir les couches'; },
   };

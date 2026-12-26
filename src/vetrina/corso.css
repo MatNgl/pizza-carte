@@ -59,4 +59,3 @@ html:not(.is-wide) .menu__scroll { margin: 4px 8px 0; padding-left: calc(var(--g
 /* cinq onglets sur une ligne : leur taille suit la largeur du panneau */
 .is-wide .chips { container-type: inline-size; } .is-wide .chip { font-size: clamp(13px, 4cqw, 19px); padding: 4px clamp(4px, 1.9cqw, 10px) 0; }
 .fam--face .fam__pic { background: radial-gradient(circle, #f0d6ac 0 64%, #b98a2e 65% 69%, transparent 70%); } 
-.tools .ar { --ar-bg: var(--green); --ar-fg: var(--plaque); --ar-r: 4px; font-size: 15px; } .tools .ar b { padding-top: 4px; font-weight: 500; }

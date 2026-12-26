@@ -127,7 +127,6 @@ function place(it, x, y, size, full, a, alpha, label, side) {
 /* ---------- actions ---------- */
 let aim = s.t;
 function mark() {
-  tools.item(kit.pizza());
   title.textContent = kit.pizza().name;
   items.forEach((it) => { const on = it.p.id === state.id; it.el.classList.toggle('is-on', on); if (on) it.el.setAttribute('aria-current', 'true'); else it.el.removeAttribute('aria-current'); });
 }

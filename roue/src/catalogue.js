@@ -4,8 +4,6 @@ import './boutique.css';
 import { CARTE, FAMILLES } from './carte.js';
 import { creerFamilles, placeEnseigne } from './familles.js';
 import { ajuster, nomDe } from '../../src/commun/resto.js';
-import { surTable } from '../../src/commun/table.js';
-import '../../src/commun/table.css';
 import { STYLES } from './styles/index.js';
 import { prixEcrit, listeEcrite } from './texte.js';
 import { peindreHaut } from './haut.js';
@@ -24,7 +22,6 @@ const sommaire = $('#sommaire'), catalogue = $('#catalogue'), etal = $('.etal'),
 const image = (src, classe) => { const im = new Image(); im.alt = ''; im.className = classe; im.decoding = 'async'; im.draggable = false; im.src = src; return im; };
 const garnir = (plat, style, id) => { plat.replaceChildren(image(assiette(style, id), 'assiette'), image(`${IMG}ronde-${id}.webp`, 'pizza')); return plat; };
 let [grand, voisin] = scene.querySelectorAll('.plat'); // la photo de la pizza ouverte, et celle de sa voisine pendant un passage : elles servent quand la 3D n'est pas prête
-const table = surTable('../'); scene.append(table.el); // la 3D devant soi, au bas de la photo
 const nouveau = (nom, classe, texte = '') => { const e = document.createElement(nom); e.className = classe; e.textContent = texte; return e; };
 
 const peindreAccueil = creerSommaire(sommaire, { vignette: (s) => garnir(nouveau('div', 'plat'), s, s.vitrine), commander: (oui) => panier.regler(oui) });
@@ -196,7 +193,7 @@ function egaliser(r) {
 }
 /** Toute la fiche passe à cette pizza. */
 function remplir(r) {
-  table.montrer(r.id, r.nom); ecrireFiche(r); atelier.recevoir(r); atelier.activer(panier.actif); panier.brancher($('#detail .rangee'), r, () => depuisPlat(grand)(), composee); panier.repeindre($('#detail .rangee')); fiche.scrollTop = 0; for (const e of detail.querySelectorAll('.duo, .carte-libre')) e.inert = versQ > 0;
+  ecrireFiche(r); atelier.recevoir(r); atelier.activer(panier.actif); panier.brancher($('#detail .rangee'), r, () => depuisPlat(grand)(), composee); panier.repeindre($('#detail .rangee')); fiche.scrollTop = 0; for (const e of detail.querySelectorAll('.duo, .carte-libre')) e.inert = versQ > 0;
 }
 
 async function ouvrir(id, depuis) {
@@ -242,7 +239,7 @@ const distance = () => { const [a, b] = [...doigts.values()]; return Math.hypot(
 const tenir = (e) => { try { detail.setPointerCapture(e.pointerId); } catch { /* pointeur déjà parti */ } };
 const prendre = (e) => { doigts.clear(); geste.mode = 'passer'; geste.x = e.clientX; tenir(e); if (!reduit) { partir(); roue.saisir(e.timeStamp); reveiller(); } };
 detail.addEventListener('pointerdown', (e) => {
-  if (!ouverte || e.button > 0 || (e.pointerType === 'touch' && e.clientX < 24) || geste?.mode === 'passer' || table.el.contains(e.target)) return; // le bord gauche reste au geste « retour »
+  if (!ouverte || e.button > 0 || (e.pointerType === 'touch' && e.clientX < 24) || geste?.mode === 'passer') return; // le bord gauche reste au geste « retour »
   const dessus = scene.contains(e.target); if (geste && !(dessus && geste.dessus)) return;
   if (!geste) { geste = { id: e.pointerId, dessus, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, mode: null, tire: tirable() && (dessus ? e.clientY > fiche.getBoundingClientRect().top - 30 : !detail.classList.contains('long') || q > 0 || !!e.target.closest('.poignee, .titre, .cout')) }; if (roule) return prendre(e); } // rattrapée en route
   if (!dessus || !vive) return;

@@ -1,3 +1,0 @@
-/* le bouton « Sur ma table » ; chaque endroit donne --ar-bg, --ar-fg et --ar-r */
-.ar { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 13px 0 9px; border-radius: var(--ar-r, 20px); background: var(--ar-bg, #fff); color: var(--ar-fg, #111); font-size: 14px; line-height: 1; white-space: nowrap; text-decoration: none; box-shadow: 0 1px 8px rgb(0 0 0 / .18); } .ar[hidden] { display: none; }
-.ar svg { width: 22px; height: 22px; flex: none; } .ar b { font-weight: 600; } .ar::after { content: ''; position: absolute; inset: -3px 0; } .ar:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

@@ -140,7 +140,7 @@ function followPanel(t) {
 /* ---------- peinture ---------- */
 function paintFront() {
   const p = itemById(state.id);
-  setTokens(front, p.id); tools.item(p);
+  setTokens(front, p.id);
   price.set(priceOf(p, state.mode));
 }
 function paintPage() {

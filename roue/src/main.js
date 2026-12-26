@@ -12,8 +12,6 @@ import { creerPanier, RANGEE } from './panier.js';
 import { creerAtelier } from './atelier.js';
 import { tirer } from './versions.js';
 import { ajuster, nomDe } from '../../src/commun/resto.js';
-import { surTable } from '../../src/commun/table.js';
-import '../../src/commun/table.css';
 import { placeEnseigne } from './familles.js';
 
 const $ = (s) => document.querySelector(s);
@@ -26,7 +24,6 @@ tirer(params);
 
 const site = $('#site'), sommaire = $('#sommaire'), canvas = $('#ciel'), mer = $('#mer'), eclats = $('.eclats'), poignee = $('.poignee'), fixes = $('#fixes'), enseigne = $('.enseigne');
 const roue = creerRoue(0);
-const table = surTable('../'); let sur = null; site.append(table.el); // « Sur ma table », sous le menu des familles
 let style = null, texte = null, fond = null, extra = null, decor = null; // l'univers ouvert
 let moteur = null, creerFond = null, g = null;
 let maree = 0;       // 0 : le verre est sous l'écran ; 1 : en place (à l'ouverture seulement)
@@ -96,7 +93,7 @@ function peindre() {
   for (const k in style.teintes) site.style.setProperty(k, fondre(style.teintes[k](a.id), style.teintes[k](b.id), f));
   const plonge = Math.max(1 - maree, compo.z); mer.style.transform = maree >= 1 && !compo.z ? '' : `translateY(${(plonge * (g.H - g.horizon + 20)).toFixed(1)}px)`;
   texte.poser(entree ? 0 : p, leve); texte.reperer(entree ? 0 : p, doux(leve * 1.4 - 0.4));
-  const ici = CARTE[entree ? 0 : modulo(Math.round(p))]; peindreHaut(style.haut(ici.id)); if (secours) site.style.background = style.haut(ici.id); panier.brancher($('#mer .rangee'), ici, auCentre); perso.hidden = !panier.actif || !ici.supplements.length; familles.montrer(ici.famille); if (sur !== ici.id) { sur = ici.id; table.montrer(ici.id, ici.nom); }
+  const ici = CARTE[entree ? 0 : modulo(Math.round(p))]; peindreHaut(style.haut(ici.id)); if (secours) site.style.background = style.haut(ici.id); panier.brancher($('#mer .rangee'), ici, auCentre); perso.hidden = !panier.actif || !ici.supplements.length; familles.montrer(ici.famille);
 }
 
 /* ---------- horloge : elle s'arrête dès que rien ne bouge ---------- */

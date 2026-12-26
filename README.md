@@ -70,16 +70,6 @@ Chaque pizza a une référence et cinq alternatives. Le visiteur en voit une, ti
 - `src/commun/carton.js` imprime le nom sur le couvercle du carton, dans les lettres du style.
 - La couleur habille les en-têtes, les boutons et les fonds. Les couleurs propres à chaque plat ne changent pas.
 
-## Sur ma table
-
-Sur téléphone, ce bouton ouvre `table.html` : la caméra s'affiche dans la page et le plat se pose sur la table. Rien à télécharger, rien n'est enregistré ni envoyé.
-
-- `src/table/suivi.js` retrouve la place du téléphone : le gyroscope pour la rotation, une centaine de détails de la table suivis dans l'image pour le reste. L'iPhone ne donne pas sa réalité augmentée aux sites, d'où ce calcul maison.
-- Les premières secondes, téléphone en mouvement, mesurent ce que voit l'objectif, le retard de l'image et la distance à la table (par l'accéléromètre). La taille est alors la vraie, à quelques centièmes près en simulation ; sans capteur, la page dit « Taille approximative » et deux doigts la règlent.
-- Sur une table toute lisse, seul le gyroscope tient le plat : la page le dit.
-- Les modèles sont dans `public/ar` : après une mise à jour de la banque, les refaire avec `scripts/ar.sh [id...]`. C'est le plat de la carte, pas la pizza que le client compose.
-- Pour voir le bouton sur ordinateur : `?table=1`.
-
 ## La commande en ligne
 
 L'onglet « Commande » de l'accueil ouvre `commande.html#<style>`. La flèche et le nom du style ramènent à l'accueil. Même parcours dans les quatre styles (`src/commande/`).
